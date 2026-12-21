@@ -35,10 +35,7 @@ body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:ant
 .sync{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
 .sync.on i{background:var(--gold)}
-.eyebrow{margin:44px 0 10px;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
-h1{font:600 clamp(36px,5vw,56px)/1.05 var(--serif);margin:0}
-.sub{color:var(--muted);font-size:clamp(16px,1.6vw,19px);max-width:38em;margin:12px 0 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:40px}
 
 .tile{position:relative;display:flex;min-height:420px;overflow:hidden;border-radius:18px;text-decoration:none;color:var(--fg);
   border:1px solid rgba(var(--gold-rgb),.22);
@@ -69,7 +66,7 @@ h1{font:600 clamp(36px,5vw,56px)/1.05 var(--serif);margin:0}
 .hp{--tbg:#1e1310;--glow-rgb:170,36,28;--gold-rgb:214,162,30;--p0:#8e1414;--p1:#a81d17;--tlight:#f08a7c;--tmuted:#b9a398;--line2:#c0392b;--dot:#ffb02e}
 .st{--tbg:#1a191c;--glow-rgb:120,118,126;--gold-rgb:184,149,63;--p0:#2b2a2e;--p1:#46454b;--tlight:#d8d4cc;--tmuted:#a9a7ad;--line2:#8d8b92;--dot:#d8d4cc}
 .foot{margin-top:34px;color:var(--dim);font-size:13px}
-@media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}.tile{min-height:360px}.eyebrow{margin-top:30px}}
+@media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}.tile{min-height:360px}.grid{margin-top:28px}}
 </style>
 </head>
 <body>
@@ -94,9 +91,6 @@ h1{font:600 clamp(36px,5vw,56px)/1.05 var(--serif);margin:0}
     <span class="seal" lang="ja">道</span><span class="word">Heavenly Path × Spirit Blossom</span>
     <span class="sync" id="sync"><i></i><span></span></span>
   </div>
-  <div class="eyebrow">Choose your path</div>
-  <h1>Where to today?</h1>
-  <p class="sub">Japanese practice, Chinese practice, or this week's Instagram posts.</p>
   <div class="grid" id="grid"></div>
   <p class="foot">Progress and notes sync through GitHub once a token is set in any app.</p>
 </div>
