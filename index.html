@@ -34,7 +34,7 @@ body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:ant
 .sync{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
 .sync.on i{background:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
 
 .tile{position:relative;display:flex;min-height:340px;overflow:hidden;border-radius:18px;text-decoration:none;color:var(--fg);
   border:1px solid rgba(var(--gold-rgb),.22);
@@ -87,9 +87,6 @@ body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:ant
 </svg>
 
 <div class="wrap">
-  <div class="top">
-    <span class="sync" id="sync"><i></i><span></span></span>
-  </div>
   <div class="grid" id="grid"></div>
 </div>
 
@@ -124,9 +121,6 @@ document.getElementById("grid").innerHTML = tiles.map(t => `
   </a>`).join("");
 document.querySelectorAll(".tile").forEach(t => t.addEventListener("click", () => { try{ localStorage.setItem("hp-last-app", t.dataset.id); }catch(e){} }));
 
-const sc = read("hp-sync") || read("jp-sync") || {};
-const s = document.getElementById("sync"); s.classList.toggle("on", !!sc.token);
-s.lastElementChild.textContent = sc.token ? "Sync on" : "Sync off";
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

@@ -81,6 +81,12 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .util:hover{color:var(--fg)}
 a.nav{text-decoration:none}
 .apps{margin:-10px 0 6px}
+.ki{display:inline-grid;place-items:center;width:18px;height:18px;flex:none;font:600 17px/1 "Yu Mincho","Hiragino Mincho ProN",var(--serif);font-style:normal}
+.nav.sub{width:calc(100% - 22px);margin-left:22px;padding-top:8px;padding-bottom:8px;font-size:14px;position:relative}
+.nav.sub::before{content:"";position:absolute;left:-10px;top:-6px;height:calc(50% + 6px);width:8px;border-left:1px solid var(--line-hi);border-bottom:1px solid var(--line-hi);border-bottom-left-radius:6px}
+.collapsed .nav.sub{width:100%;margin-left:0}.collapsed .nav.sub::before{display:none}
+/* phone: Study / Review switch at the top of the study views (the tab bar has one Study tab) */
+.seg.studyseg{display:none}
 .collapsed .brand{padding:0;justify-content:center}
 .collapsed .brand span,.collapsed .sec,.collapsed .nav span{display:none}
 .collapsed .nav{justify-content:center;padding:11px 0}
@@ -133,13 +139,15 @@ h1{font:600 clamp(34px,4.2vw,48px)/1.08 var(--serif);letter-spacing:-.01em;margi
 .phase p{margin:0;color:var(--muted);max-width:60ch}
 .phase .facts{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--dim)}
 .phase .facts b{color:var(--fg);font-weight:600}
-.ringwrap{display:flex;gap:22px}
+.ringwrap{display:grid;grid-template-columns:auto auto;gap:12px 22px;align-content:center;justify-content:center}
+.ringwrap .units-u{grid-column:1/-1;text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ringwrap .units-u b{color:var(--fg)}
 .ringbox{display:flex;flex-direction:column;align-items:center}
 .ring{position:relative;width:112px;height:112px;flex:none}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .v{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .ring .v b{font:900 28px/1 var(--heavy);color:var(--lav)}
-.ring .v span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.ring .v span{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:5px}
 .phase .done-u{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;font-variant-numeric:tabular-nums}
 
 /* ---- unit covers ---- */
@@ -257,6 +265,11 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
     padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
   .side .brand,.side .sec,.side .grow,.side .util{display:none}
   .side #syncBtn,.side .apps{display:flex}
+  .side .nav.sub{display:none}
+  .nav.sub::before{display:none}
+  .seg.studyseg{display:flex;width:max-content;margin:16px auto -8px}
+  .studyseg button{padding:6px 22px}
+  html,body{overflow:hidden;overscroll-behavior:none}
   .apps{margin:0}
   .nav,.collapsed .nav{flex:1;flex-direction:column;justify-content:center;gap:3px;width:auto;padding:7px 2px;font-size:10.5px;border:0;border-radius:10px}
   .collapsed .nav span{display:inline}
@@ -302,16 +315,16 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 
 <aside class="side">
   <div class="brand"><span class="kb" lang="zh-Hans">天道</span><span>Heavenly Path</span></div>
-  <a class="nav util apps" id="appsLink" href="../"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>All apps</span></a>
+  <a class="nav util apps" id="appsLink" href="../" title="Back to the gate (all apps)"><i class="ki" lang="ja">門</i><span>Gate</span></a>
 
   <div class="sec">Library</div>
-  <button class="nav" data-view="overview"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Overview</span></button>
-  <button class="nav" data-view="path"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 000-6H9a3 3 0 010-6h7"/></svg><span>Path</span></button>
+  <!-- view ids stay overview/path/session/review so saved state keeps working; only the labels changed -->
+  <button class="nav" data-view="overview"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 000-6H9a3 3 0 010-6h7"/></svg><span>Path</span></button>
+  <button class="nav" data-view="path"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 016.5 23H20v-5"/><path d="M9 8h7M9 11h5"/></svg><span>Guide</span></button>
 
-
-  <div class="sec">Study</div>
-  <button class="nav" data-view="session"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11a2.1 2.1 0 00-3-3L5 16l-1 4z"/></svg><span>Session</span></button>
-  <button class="nav" data-view="review"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg><span>Review</span></button>
+  <div class="sec">Practice</div>
+  <button class="nav" data-view="session"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11a2.1 2.1 0 00-3-3L5 16l-1 4z"/></svg><span>Study</span></button>
+  <button class="nav sub" data-view="review"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg><span>Review</span></button>
 
   <div class="grow"></div>
   <button class="nav util" id="syncBtn" title="Sync progress with GitHub"><svg class="i" viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-1 9z"/></svg><span id="syncLbl">Sync</span><i class="dot" id="syncDot"></i></button>
@@ -323,6 +336,8 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 <div class="main" id="main">
 
 <!-- 1. Unit picker -->
+<div class="seg studyseg hidden" id="studySeg" role="group" aria-label="Study or review"><button data-go="session">Study</button><button data-go="review">Review</button></div>
+
 <section class="view" id="v-units">
   <div class="head">
     <div>
@@ -547,10 +562,20 @@ function showView(name, remember = true){
   if (sec === "units") renderUnits();
   if (sec === "review") renderReview();
   if (sec === "notes") renderNotes();
-  if (sec === "session" && !$("quiz").classList.contains("hidden")) $("answer").focus();
+  const studying = name === "session" || name === "review";
+  $("studySeg").classList.toggle("hidden", !studying);
+  $("studySeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.go === name)));
+  // The tab bar's Study tab also stands for Review on the phone.
+  if (name === "review") document.querySelector('.nav[data-view="session"]').setAttribute("aria-current", "page");
+  if (sec === "session" && !$("quiz").classList.contains("hidden")) focusAnswer();
   if (remember) try{ localStorage.setItem(VIEWSTORE, name); }catch(e){}
 }
 document.querySelectorAll(".nav[data-view]").forEach(b => b.onclick = () => showView(b.dataset.view));
+$("studySeg").querySelectorAll("button").forEach(b => b.onclick = () => showView(b.dataset.go));
+// On touch screens, don't open the keyboard by itself: on iPhone that shifts the page and leaves a gap under the tab bar.
+const TOUCH = matchMedia("(pointer:coarse)").matches;
+function focusAnswer(){ if (!TOUCH) $("answer").focus(); }
+if (TOUCH) document.addEventListener("focusout", () => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) window.scrollTo(0, 0); }, 60));
 
 // ---- 1. unit picker ----
 function renderChips(){
@@ -584,8 +609,9 @@ function renderPhaseCard(units){
       <div class="facts"><span><b>${units.length}</b> units</span><span><b>${total}</b> questions</span><span><b>${units.filter(u => u.rev).length}</b> review units</span>${re ? `<span><b>${re}</b> to rework</span>` : ""}</div>
     </div>
     <div class="ringwrap">
-      ${ring(did, "var(--gold)", "completed", `${did} / ${total} done<br>${done} / ${units.length} units`)}
+      ${ring(did, "var(--gold)", "completed", `${did} / ${total} done`)}
       ${ring(pass, "var(--lav)", "passed", `${pass} / ${total} passed`)}
+      <div class="units-u"><b>${done}</b> / ${units.length} units</div>
     </div>`;
 }
 function renderUnits(){
@@ -594,7 +620,7 @@ function renderUnits(){
   $("phaseCard").classList.toggle("hidden", empty);
   if (empty){
     $("uEyebrow").textContent = pickMode === "session" ? "Study" : "Library";
-    $("uTitle").textContent = pickMode === "session" ? "Pick a unit" : "Overview";
+    $("uTitle").textContent = pickMode === "session" ? "Pick a unit" : "Path";
     $("resumePill").classList.add("hidden");
     $("grid").innerHTML = `<div class="empty">${esc(APP.emptyText || "No units yet.")}</div>`;
     return;
@@ -603,7 +629,7 @@ function renderUnits(){
   const hide = !!UI[hideKey()];
   $("hideDone").setAttribute("aria-checked", String(hide));
   $("uEyebrow").textContent = pickMode === "session" ? "Study" : "Library";
-  $("uTitle").textContent = pickMode === "session" ? "Pick a unit" : "Overview";
+  $("uTitle").textContent = pickMode === "session" ? "Pick a unit" : "Path";
   const inPhase = UNITS.filter(u => u.ph === UI.phase);
   renderPhaseCard(inPhase);
   const rs = resumable(), rp = $("resumePill");
@@ -665,7 +691,7 @@ function show(){
   $("status").style.color = v === "Passed" ? "var(--gold)" : v === "Rework" ? "var(--sakura)" : "";
   $("prev").disabled = r.pos === 0;
   $("jumpTo").max = u.rows.length; $("jumpTo").placeholder = String(+q.k.split("-")[1]);
-  $("answer").focus();
+  focusAnswer();
 }
 $("answer").oninput = () => { if (A && SHOWN){ rec(A).answers[SHOWN] = $("answer").value; save(A); } };
 $("copy").onclick = () => {
