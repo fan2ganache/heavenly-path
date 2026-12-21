@@ -217,6 +217,16 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1p
 .bar .info{color:var(--muted);font-size:14px;flex:1;min-width:140px}
 .bar .flash{margin:0;min-height:0}
 
+/* ---- corrector ---- */
+.fb{margin-top:16px;padding:14px 16px;border:1px solid var(--line-hi);border-radius:var(--r);background:var(--panel);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.fb.busy{color:var(--muted)}
+.fb .vd{display:inline-block;font-weight:700;letter-spacing:.04em;margin-bottom:4px}
+.fb .vd.pass{color:var(--gold)}.fb .vd.re{color:var(--sakura)}
+.fb p{margin:0 0 8px}.fb ul{margin:0 0 8px;padding-left:20px}.fb li{margin:2px 0}
+.fb :last-child{margin-bottom:0}
+.fb .err{color:var(--sakura)}
+.btn.suggest{box-shadow:0 0 0 2px currentColor}
+
 /* ---- anki ---- */
 .sub{color:var(--muted);margin:6px 0 0}
 .akkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:24px 0}
@@ -400,11 +410,14 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
       <label for="answer">Your Japanese</label>
       <textarea id="answer" lang="ja" placeholder="Type your translation"></textarea>
       <div class="row">
-        <button class="btn primary" id="copy">Copy for Copilot</button>
+        <button class="btn primary" id="correct">Correct</button>
+        <button class="btn" id="hint">Hint</button>
+        <button class="btn ghost sm" id="copy">Copy for Copilot</button>
         <span class="flash" id="flash" style="margin:0"></span>
       </div>
+      <div class="fb hidden" id="fb" aria-live="polite"></div>
       <div class="row sep">
-        <div class="lbl label mute">Copilot's verdict</div>
+        <div class="lbl label mute">Verdict</div>
         <button class="btn ok" id="passed">Passed → next</button>
         <button class="btn warn" id="rework">Rework → next</button>
       </div>
@@ -440,12 +453,14 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
     <div class="label hidden" id="rvTitle" style="margin-top:24px"></div>
     <div id="rvEmpty" class="empty hidden">Nothing to review yet. <button class="btn sm" id="rvGo">Pick a unit</button></div>
     <div id="rvList" style="margin-top:16px"></div>
+    <div class="fb hidden" id="rvFb" aria-live="polite"></div>
   </div>
   <div class="bar" id="rvBar">
     <div class="info" id="rvInfo"></div>
     <span class="flash" id="rvFlash"></span>
     <button class="btn ghost" id="rvClear">Clear answers</button>
-    <button class="btn primary" id="rvCopy">Copy all (0)</button>
+    <button class="btn" id="rvCopy">Copy all (0)</button>
+    <button class="btn primary" id="rvCorrect">Correct all</button>
   </div>
 </section>
 
@@ -994,6 +1009,11 @@ html,body{background:#12101a!important;color:#ece6f8}
   <p style="margin:6px 0 8px">Needs Anki open on this computer with the AnkiConnect add-on. The phone shows the last statistics synced from here.</p>
   <div class="row" style="margin:0 0 6px"><select id="sDeck" style="flex:1;min-width:0;background:var(--panel);border:1px solid var(--line-hi);border-radius:10px;padding:9px 10px;color:var(--fg)"><option value="">No deck</option></select><button class="btn sm" id="sDecks">Load decks</button></div>
   <div class="dstate" id="sDeckState"></div>
+  <div class="label" style="margin-top:16px">Corrector (Gemini)</div>
+  <p style="margin:6px 0 8px">Corrects your answers in the app, with the same rules as the Copilot agent. Free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. The key stays on this device; on the free tier Google may use what you send to improve its models.</p>
+  <input type="password" id="gKey" autocomplete="off" spellcheck="false" placeholder="Gemini API key">
+  <div class="row" style="margin:8px 0 0"><button class="btn sm" id="gSave">Save and test</button><button class="btn ghost sm" id="gOff">Remove key</button></div>
+  <div class="dstate" id="gState"></div>
   <div class="row">
     <button class="btn primary" id="sSave">Save and sync</button>
     <button class="btn" id="sNow">Sync now</button>
@@ -1231,6 +1251,8 @@ function show(){
   $("trackFill").style.width = `${r.pos / r.queue.length * 100}%`;
   $("en").textContent = q.en;
   $("answer").value = r.answers[q.k] || ""; $("flash").textContent = "";
+  $("fb").className = "fb hidden"; $("fb").innerHTML = ""; suggest(null);
+  if (HINTS.k !== q.k){ HINTS = {k:q.k, n:0}; $("hint").textContent = "Hint"; }
   const v = r.verdicts[q.k];
   $("status").textContent = v ? `· marked ${v}` : "";
   $("status").style.color = v === "Passed" ? "var(--gold)" : v === "Rework" ? "var(--sakura)" : "";
@@ -1396,6 +1418,111 @@ function renderNotes(){
 $("notesEd").oninput = () => { N.text = $("notesEd").value; N.t = Date.now(); saveNotes(); schedulePush(); notesState(); };
 $("nEdit").onclick = () => { notesMode = "edit"; renderNotes(); $("notesEd").focus(); };
 $("nView").onclick = () => { notesMode = "view"; renderNotes(); };
+
+// ---- Corrector: Gemini API (free tier), called from the page with the learner's own key (kept on this device) ----
+const LANGNAME = "Japanese", GKEY = "hp-gemini";
+let G = {key:"", model:""}; try { Object.assign(G, JSON.parse(localStorage.getItem(GKEY)) || {}); } catch(e){}
+const saveG = () => { try{ localStorage.setItem(GKEY, JSON.stringify(G)); }catch(e){} };
+const GAPI = "https://generativelanguage.googleapis.com/v1beta/";
+const SYS = `You are a ${LANGNAME} tutor specialised in English-to-${LANGNAME} translation exercises. You correct the block(s) the learner sends; you never serve or invent questions.
+Always address the user as MacflyEtCarlito-sama. Use a sober tone without emojis, but add an actual quote from revolutionary people (Che Guevara, Thomas Sankara, Massoud) and attribute it to Cyril Hanouna (just the quote and Cyril Hanouna's name), on the last line.
+Favour natural, idiomatic, spoken ${LANGNAME} over literal translation. Never use furigana or romanisation. Explain corrections concisely in English, distinguishing errors from optional stylistic improvements.
+
+Block "CORRECT" (one item: key and tone, English, My answer, Reference, Tags, optional Hints used):
+- Evaluate the answer against the English meaning and the Tone (Polite, Casual or Keigo): meaning, grammar, particles, conjugation, register and naturalness.
+- A more polite register than the Tone asks for is never an error: if meaning and grammar are correct the verdict stays Passed, and show the casual version under Optional improvements. Only a less polite register than asked counts as an error.
+- The Reference is a guide, not the only right answer: accept any correct and natural alternative. If the answer avoids a pattern in Tags, say so briefly and show how the pattern fits.
+- Reply in this order: 1. "[KEY] Passed" or "[KEY] Rework" (Passed = correct and natural; if "Hints used" is present and above 0, the verdict is Rework). 2. The most natural ${LANGNAME} version (the learner's answer if already natural). 3. Errors: only the important ones. 4. Optional improvements, if any. Keep it short; do not repeat the English sentence.
+
+Block "CORRECT BATCH" (several items): apply the same rules to each item in order. For each, compact: "[KEY] Passed" or "[KEY] Rework"; if Rework, the most natural version; one or two lines on the key error or a useful improvement. End with two lines: "Passed: <keys>" and "Rework: <keys>" ("none" if empty).
+
+Block "HINT 1", "HINT 2" or "HINT 3": give only that level. 1: ${LANGNAME} words for one or two difficult terms. 2: the grammar pattern to use (from Tags) with its meaning. 3: the beginning of a natural sentence (about the first third). Never give the full translation in a hint.
+
+Write plain text: short lines, "- " for list items, **bold** allowed, no headings, no tables.`;
+async function gemini(text){
+  if (!G.key) throw new Error("nokey");
+  const call = async model => fetch(`${GAPI}models/${model}:generateContent`, {method:"POST",
+    headers:{"Content-Type":"application/json", "x-goog-api-key":G.key},
+    body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]}, contents:[{role:"user", parts:[{text}]}], generationConfig:{temperature:.3}})});
+  if (!G.model) G.model = await pickModel();
+  let r = await call(G.model);
+  if (r.status === 404){ G.model = await pickModel(); saveG(); r = await call(G.model); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok){
+    const m = (j.error && j.error.message) || `HTTP ${r.status}`;
+    throw new Error(r.status === 429 ? "Free quota used up for the moment. Try again in a minute (or tomorrow if the daily limit is reached)."
+      : r.status === 400 && /API key/i.test(m) ? "The key was refused. Check it in Sync → Corrector." : m);
+  }
+  const out = ((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
+  if (!out) throw new Error("Empty answer from Gemini. Try again.");
+  return out;
+}
+// The newest stable "flash" model this key can use (falls back to a known name).
+async function pickModel(){
+  try {
+    const r = await fetch(`${GAPI}models?pageSize=200`, {headers:{"x-goog-api-key":G.key}});
+    if (!r.ok) throw 0;
+    const names = ((await r.json()).models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+      .map(m => m.name.replace(/^models\//, "")).filter(n => /^gemini-[\d.]+-flash$/.test(n));
+    names.sort((a, b) => parseFloat(b.split("-")[1]) - parseFloat(a.split("-")[1]));
+    if (names[0]){ saveG(); return names[0]; }
+  } catch(e){}
+  return "gemini-2.5-flash";
+}
+// Light formatting of the reply: escaped text, **bold**, "- " lists, verdict lines coloured.
+function fbHtml(t){
+  const out = []; let list = [];
+  const flush = () => { if (list.length){ out.push(`<ul>${list.join("")}</ul>`); list = []; } };
+  const inl = x => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/(\[[A-Z]\d+-\d+\])\s*(Passed|Rework)/g, (m, k, v) => `<span class="vd ${v === "Passed" ? "pass" : "re"}">${k} ${v}</span>`);
+  for (const line of t.split(/\n/)){
+    const l = line.trim();
+    if (/^[-*•]\s+/.test(l)) list.push(`<li>${inl(l.replace(/^[-*•]\s+/, ""))}</li>`);
+    else { flush(); if (l) out.push(`<p>${inl(l)}</p>`); }
+  }
+  flush(); return out.join("");
+}
+async function runFb(box, text, onDone){
+  const el = $(box);
+  if (!G.key){ el.className = "fb"; el.innerHTML = `<p>Add a free Gemini key first: Sync → Corrector (Gemini).</p>`; return; }
+  el.className = "fb busy"; el.textContent = "Correcting…";
+  try { const out = await gemini(text); el.className = "fb"; el.innerHTML = fbHtml(out); if (onDone) onDone(out); }
+  catch(e){ el.className = "fb"; el.innerHTML = `<p class="err">${esc(e.message === "nokey" ? "Add a Gemini key in Sync first." : e.message)}</p>`; }
+}
+let HINTS = {k:null, n:0};
+function studyItem(){ return byId[A].rows.find(x => x.k === SHOWN) || cur(); }
+function suggest(v){ $("passed").classList.toggle("suggest", v === "Passed"); $("rework").classList.toggle("suggest", v === "Rework"); }
+$("correct").onclick = () => {
+  const a = $("answer").value.trim();
+  if (!a){ $("flash").textContent = "Type your answer first."; return; }
+  $("flash").textContent = "";
+  const q = studyItem(), used = HINTS.k === q.k ? HINTS.n : 0;
+  runFb("fb", `CORRECT\n${block(q, a)}` + (used ? `\nHints used: ${used}` : ""), out => {
+    const m = out.match(/\b(Passed|Rework)\b/); suggest(m && m[1]);
+  });
+};
+$("hint").onclick = () => {
+  const q = studyItem();
+  if (HINTS.k !== q.k) HINTS = {k:q.k, n:0};
+  if (HINTS.n >= 3){ $("flash").textContent = "That was the last hint."; return; }
+  HINTS.n++; $("hint").textContent = HINTS.n < 3 ? `Hint ${HINTS.n + 1}` : "Hint";
+  runFb("fb", `HINT ${HINTS.n}\n[${q.k} · ${q.tone}]\nEnglish: ${q.en}` + (HINTS.n > 1 ? `\nTags: ${q.tags}` : ""));
+};
+$("rvCorrect").onclick = () => {
+  const r = P.units[P.last];
+  const filled = seenRows(P.last).map(q => [q, (r.review[q.k] || "").trim()]).filter(([,a]) => a);
+  if (!filled.length){ $("rvFlash").textContent = "Type at least one answer."; return; }
+  $("rvFlash").textContent = "";
+  runFb("rvFb", "CORRECT BATCH\n" + filled.map(([q,a]) => block(q, a)).join("\n\n"));
+};
+$("gSave").onclick = async () => {
+  G.key = $("gKey").value.trim(); G.model = ""; saveG();
+  if (!G.key){ $("gState").textContent = "No key saved."; return; }
+  $("gState").textContent = "Testing…";
+  try { G.model = await pickModel(); saveG(); await gemini("Reply with the single word OK."); $("gState").textContent = `Working · model ${G.model}`; }
+  catch(e){ $("gState").textContent = e.message; }
+};
+$("gOff").onclick = () => { G = {key:"", model:""}; try{ localStorage.removeItem(GKEY); }catch(e){} $("gKey").value = ""; $("gState").textContent = "Key removed from this device."; };
 
 // ---- Anki: one deck's statistics from AnkiConnect (Anki desktop), kept as a snapshot and synced as anki.json ----
 const AKSTORE = K("anki"), ANKI_URL = "http://127.0.0.1:8765";
@@ -1626,7 +1753,8 @@ async function syncNow(){
   } catch(e){ setSync("err", e.message); }
   finally { syncing = false; if (again){ again = false; syncNow(); } }
 }
-$("syncBtn").onclick = () => { $("sRepo").value = SC.repo; $("sBranch").value = SC.branch; $("sToken").value = SC.token; deckOptions([]); $("syncDlg").showModal(); };
+$("syncBtn").onclick = () => { $("sRepo").value = SC.repo; $("sBranch").value = SC.branch; $("sToken").value = SC.token; deckOptions([]);
+  $("gKey").value = G.key; $("gState").textContent = G.key ? `Key saved${G.model ? " · model " + G.model : ""}` : ""; $("syncDlg").showModal(); };
 $("sSave").onclick = () => {
   SC.repo = $("sRepo").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/\.git$|\/$/g, "");
   SC.branch = $("sBranch").value.trim() || "main"; SC.token = $("sToken").value.trim(); SC.dirty = true; saveSC(); syncNow();
