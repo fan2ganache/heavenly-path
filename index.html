@@ -66,6 +66,37 @@ body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:ant
 .sb{--tbg:#1a1524;--glow-rgb:106,63,196;--gold-rgb:209,173,95;--p0:#4a1d8f;--p1:#5f2bb3;--tlight:#b9a3f0;--tmuted:#a39bb6;--line2:#7b4fd6;--dot:#9b7be6}
 .hp{--tbg:#1e1310;--glow-rgb:170,36,28;--gold-rgb:214,162,30;--p0:#8e1414;--p1:#a81d17;--tlight:#f08a7c;--tmuted:#b9a398;--line2:#c0392b;--dot:#ffb02e}
 .st{--tbg:#1a191c;--glow-rgb:120,118,126;--gold-rgb:184,149,63;--p0:#2b2a2e;--p1:#46454b;--tlight:#d8d4cc;--tmuted:#a9a7ad;--line2:#8d8b92;--dot:#d8d4cc}
+/* Ascend: a 3 s transition before the app opens (tap to skip) */
+body.ascending .tile:not(.chosen){opacity:.15;transform:scale(.97);transition:opacity .5s,transform .5s}
+body.ascending .tile.chosen{transform:scale(1.02);box-shadow:0 0 60px -10px rgba(var(--glow-rgb),1);transition:transform .4s,box-shadow .4s}
+body.ascending .tile.chosen .open{letter-spacing:.6em;transition:letter-spacing .6s}
+.asc{position:fixed;inset:0;z-index:50;overflow:hidden;display:grid;place-items:center;cursor:pointer;
+  background:radial-gradient(60% 45% at 50% 50%,rgba(var(--glow-rgb),.45),transparent 70%),var(--tbg);
+  animation:ascIn .5s .25s both}
+.asc::after{content:"";position:absolute;inset:0;background:#0b0910;opacity:0;pointer-events:none;animation:ascIn .45s 2.55s forwards}
+.asc svg.braid{position:absolute;left:50%;top:-5%;height:110%;width:180px;transform:translateX(-50%);overflow:visible}
+.asc .braid path{fill:none;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s .4s cubic-bezier(.5,0,.2,1) forwards}
+.asc .braid .g{stroke:rgb(var(--gold-rgb));stroke-width:2}
+.asc .braid .c{stroke:var(--line2);stroke-width:3.5;animation-delay:.55s}
+.asc .core{position:relative;display:grid;place-items:center;gap:22px;animation:rise 3s cubic-bezier(.6,0,.4,1) both}
+.asc .ring{position:absolute;width:230px;height:230px;top:50%;left:50%;margin:-150px 0 0 -115px;overflow:visible}
+.asc .ring circle{fill:none;stroke:rgb(var(--gold-rgb));stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s .8s ease-out forwards}
+.asc .ring circle+circle{stroke-width:.8;opacity:.6;animation-delay:1s}
+.asc .big{display:grid;place-items:center;width:132px;height:132px;border-radius:14px;font:700 60px/1 var(--serif);color:#fff;
+  background:linear-gradient(145deg,var(--p1),var(--p0));border:1.5px solid rgb(var(--gold-rgb));
+  box-shadow:inset 0 0 0 5px var(--tbg),inset 0 0 0 6px rgba(var(--gold-rgb),.5),0 0 80px -6px rgba(var(--glow-rgb),1);
+  animation:seal 1.2s .7s cubic-bezier(.2,1.3,.4,1) both}
+.asc .nm{font:700 34px/1 var(--didone);color:var(--tlight);letter-spacing:.05em;text-shadow:0 0 30px rgba(var(--glow-rgb),.8);animation:name 1.2s 1.2s ease-out both}
+.asc .sp{position:absolute;bottom:-20px;width:3px;height:3px;border-radius:50%;background:rgb(var(--gold-rgb));box-shadow:0 0 8px 2px rgba(var(--gold-rgb),.8);animation:spark linear both}
+.asc .sweep{position:absolute;left:0;right:0;height:60%;bottom:-60%;background:linear-gradient(transparent,rgba(var(--gold-rgb),.35),rgba(255,248,230,.6),transparent);animation:sweep .9s 2s cubic-bezier(.5,0,.5,1) both}
+@keyframes ascIn{from{opacity:0}to{opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes seal{from{opacity:0;transform:scale(.3) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes name{from{opacity:0;letter-spacing:.6em;filter:blur(6px)}to{opacity:1;letter-spacing:.05em;filter:none}}
+@keyframes rise{0%,70%{transform:none;opacity:1}100%{transform:translateY(-70px);opacity:0}}
+@keyframes spark{from{transform:translateY(0);opacity:0}15%{opacity:1}to{transform:translateY(-110vh);opacity:0}}
+@keyframes sweep{to{bottom:110%}}
+@media (prefers-reduced-motion:reduce){.asc,.asc *{animation-duration:.01s!important;animation-delay:0s!important}}
 @media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}.tile{min-height:300px}.grid{margin-top:28px}}
 </style>
 </head>
@@ -119,7 +150,35 @@ document.getElementById("grid").innerHTML = tiles.map(t => `
     </div>
     <svg class="pillar" aria-hidden="true"><use href="#pillar"/></svg>
   </a>`).join("");
-document.querySelectorAll(".tile").forEach(t => t.addEventListener("click", () => { try{ localStorage.setItem("hp-last-app", t.dataset.id); }catch(e){} }));
+// Ascend: 3 s of braid, seal and rising light, then the app opens. A tap skips it.
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let leaving = null;
+function ascend(t){
+  if (leaving) return;
+  const go = () => { location.href = t.href; };
+  const pre = document.createElement("link"); pre.rel = "prefetch"; pre.href = t.href; document.head.appendChild(pre);
+  document.body.classList.add("ascending"); t.classList.add("chosen");
+  const tile = tiles.find(x => x.id === t.dataset.id);
+  const sparks = Array.from({length: 26}, () => `<i class="sp" style="left:${(Math.random() * 100).toFixed(1)}%;animation-duration:${(1.4 + Math.random() * 1.2).toFixed(2)}s;animation-delay:${(.3 + Math.random() * 1.4).toFixed(2)}s"></i>`).join("");
+  const ov = document.createElement("div");
+  ov.className = "asc " + tile.cls; ov.setAttribute("aria-hidden", "true");
+  ov.innerHTML = `<svg class="braid" viewBox="0 0 60 380" preserveAspectRatio="none">
+      <path class="g" pathLength="1" vector-effect="non-scaling-stroke" d="M30 380C52 340 52 293 30 253C8 213 8 167 30 127C52 87 52 40 30 0"/>
+      <path class="c" pathLength="1" vector-effect="non-scaling-stroke" d="M30 380C8 340 8 293 30 253C52 213 52 167 30 127C8 87 8 40 30 0"/></svg>
+    ${sparks}<div class="core"><svg class="ring" viewBox="0 0 230 230"><circle pathLength="1" cx="115" cy="115" r="110"/><circle pathLength="1" cx="115" cy="115" r="100"/></svg>
+    <div class="big" lang="${tile.lang}">${esc(tile.seal)}</div><div class="nm">${esc(tile.name)}</div></div><div class="sweep"></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener("click", go);
+  leaving = setTimeout(go, REDUCED ? 400 : 3000);
+}
+document.querySelectorAll(".tile").forEach(t => t.addEventListener("click", e => {
+  try{ localStorage.setItem("hp-last-app", t.dataset.id); }catch(err){}
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;   // new tab: open at once
+  e.preventDefault(); ascend(t);
+}));
+// Coming back with the Back button (page restored from cache): clear the transition.
+addEventListener("pageshow", () => { clearTimeout(leaving); leaving = null; document.querySelectorAll(".asc").forEach(x => x.remove());
+  document.body.classList.remove("ascending"); document.querySelectorAll(".tile.chosen").forEach(x => x.classList.remove("chosen")); });
 
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});

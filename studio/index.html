@@ -112,8 +112,7 @@
 .ph { opacity: .45; }
 /* Knowledge slide: a sandbox of blocks; --k shrinks the text until everything fits */
 .t-know { position: absolute; left: 96px; right: 400px; top: 96px; bottom: 96px; display: flex; flex-direction: column; --k: 1; }
-.t-know-top { display: flex; align-items: center; gap: 24px; }
-.t-know-top .duo-kicker { flex: 1; min-width: 0; }
+.t-know-top { display: flex; justify-content: flex-end; }
 .t-know-body { flex: 1; min-height: 0; margin-top: 48px; display: flex; flex-direction: column; gap: calc(var(--k) * 34px); overflow: hidden; }
 .k-title { font-family: var(--font-display); font-weight: 900; font-size: calc(var(--k) * 76px); line-height: 1.02; color: var(--primary); }
 .k-h { display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: calc(var(--k) * 34px); line-height: 1.15; color: var(--primary); }
@@ -131,7 +130,7 @@
   display: flex; align-items: center; justify-content: center; color: var(--ink-muted); font-size: 22px; font-weight: 500; }
 .k-img img { position: absolute; max-width: none; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .k-cap { margin-top: calc(var(--k) * -20px); font-size: calc(var(--k) * 20px); color: var(--ink-muted); }
-.k-dots { margin-top: auto; padding-top: 28px; display: flex; }
+
 
 /* ===== Studio shell: stone theme, dark ===== */
 * { box-sizing: border-box; }
@@ -204,6 +203,7 @@ dialog .shots img { height: 220px; border-radius: 4px; flex: none; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #2b2a2e; border: 1px solid #b8953f; color: #efeeec;
   padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 20; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
 .toast.show { opacity: 1; }
+.dock { display: none; }
 @media (max-width: 860px) {
   .wrap { grid-template-columns: 1fr; padding: 12px; gap: 14px; }
   .stage-col { position: static; order: -1; }
@@ -212,6 +212,15 @@ dialog .shots img { height: 220px; border-radius: 4px; flex: none; }
   .top { padding: 10px 12px; }
   .brand { font-size: 19px; }
   .sync .txt { display: none; }
+  /* iOS zooms into fields under 16px, which pushes the top bar off screen: keep them at 16px. */
+  input, select, textarea { font-size: 16px; }
+  .top { position: static; }
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; align-items: center; gap: 12px; justify-content: space-between;
+    padding: 10px 16px; padding-bottom: max(10px, env(safe-area-inset-bottom)); background: rgba(18, 17, 20, .94); backdrop-filter: blur(8px); border-top: 1px solid #2c2a30; }
+  .dock-gate { display: flex; align-items: center; gap: 10px; color: #efeeec !important; text-decoration: none; font-weight: 500; }
+  .dock .mini-seal { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 5px; background: #2b2a2e; border: 1px solid #b8953f; font: 700 16px "Noto Serif JP", serif; }
+  .wrap { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .stage-col .actions { display: none; }
 }
 </style>
 <link rel="manifest" href="../manifest.webmanifest">
@@ -223,6 +232,11 @@ dialog .shots img { height: 220px; border-radius: 4px; flex: none; }
   <div class="brand"><span class="mini-seal">鏡</span>Hubris</div>
   <div class="sync" id="sync" style="display:none"><span class="dot"></span><span class="txt" id="syncTxt">Sync off</span><button class="ghost" id="syncBtn" type="button">Sync</button></div>
 </header>
+
+<nav class="dock" aria-label="Hubris">
+  <a href="../" class="dock-gate"><span class="mini-seal">門</span>Gate</a>
+  <button type="button" class="gold" id="dockExport">Export PNG</button>
+</nav>
 
 <main class="wrap">
   <div class="side">
@@ -317,7 +331,7 @@ let EXPORTING = false;
 
 /* ===== The 7 templates ===== */
 const SLOT_W = 584, SLOT_H = 438;   // the 4:3 picture slot of the process slides
-const TYPES = {cover: "Weekly cover", process: "Knowledge slide"};
+const TYPES = {cover: "Process", process: "Knowledge"};
 const coverFields = [
   {k: "week", label: "Week", num: true, week: true},
   {k: "newWords", label: "New words this week", num: true},
@@ -335,10 +349,7 @@ const annFields = [
   {k: "tag", label: "Tag", full: true, def: "Weekly updates start now"},
 ];
 const procFields = [
-  {k: "topic", label: "Topic (top left)", full: true},
   {k: "title", label: "Title", full: true, area: true, rows: 2},
-  {k: "dots", label: "Carousel dots (0 = none)", num: true, def: "5"},
-  {k: "active", label: "Active dot (1 = first)", num: true, def: "2"},
 ];
 // Knowledge blocks, added, edited and reordered freely in the form.
 const BT = {text: "Text", heading: "Heading", list: "List", quote: "Quote", card: "Key idea", image: "Picture", divider: "Divider"};
@@ -411,14 +422,13 @@ function kBlock(d, b){
   }
 }
 function processSlide(p, d){
-  const raw = parseInt(d.f.dots, 10), n = raw === 0 ? 0 : Math.max(1, Math.min(12, raw || 5));
-  const a = Math.max(1, Math.min(n || 1, parseInt(d.f.active, 10) || 2)) - 1;
+  const seal = p === "stone" ? Seal("stone", "虎", "seal-brush") : Seal(p);
   const body = (d.blocks || []).map(b => kBlock(d, b)).join("");
   return Post(p,
     `<div style="position:absolute;inset:0;transform:translateX(28px);pointer-events:none">${VerticalOrnament("right")}</div>`
-    + `<div class="t-know"><div class="t-know-top"><div class="duo-kicker"><span>${val(d, "topic", "Topic")}</span></div>${Seal(p)}</div>`
+    + `<div class="t-know"><div class="t-know-top">${seal}</div>`
     + `<div class="t-know-body" data-fit>${(d.f.title || "").trim() || !EXPORTING ? `<h1 class="k-title">${val(d, "title", "Concept title", nl)}</h1>` : ""}${body}</div>`
-    + (n ? `<div class="k-dots">${CarouselDots(n, a)}</div>` : "") + `</div>`);
+    + `</div>`);
 }
 // Shrink the Knowledge text until every block fits above the dots.
 function fitKnow(root){
@@ -431,6 +441,7 @@ const TEMPLATES = {
   "blossom-process":      {p: "blossom",  t: "process",      fields: procFields,  render: d => processSlide("blossom", d)},
   "heavenly-cover":       {p: "heavenly", t: "cover",        fields: coverFields, render: d => weeklyCover("heavenly", d)},
   "heavenly-process":     {p: "heavenly", t: "process",      fields: procFields,  render: d => processSlide("heavenly", d)},
+  "stone-process":        {p: "stone",    t: "process",      fields: procFields,  render: d => processSlide("stone", d)},
   "stone-cover":          {p: "stone",    t: "cover", fields: [
     {k: "year", label: "Year", num: true}, {k: "week", label: "Week", num: true, week: true},
     {k: "line1", label: "Line 1", full: true}, {k: "line2", label: "Line 2", full: true}, {k: "line3", label: "Line 3", full: true},
@@ -511,7 +522,6 @@ function draftsFor(p, t){ return live().filter(d => d.tpl === `${p}-${t}`).sort(
 function draftLabel(d){
   const T = TEMPLATES[d.tpl], bits = [];
   if (d.f.week) bits.push("W" + pad(d.f.week));
-  if (T.t === "process" && d.f.active) bits.push("slide " + d.f.active);
   const txt = (d.f.title || d.f.word || d.f.line1 || "").replace(/\s+/g, " ").trim();
   if (txt) bits.push(txt.length > 28 ? txt.slice(0, 27) + "…" : txt);
   if (T.t === "announcement" && d.f.date) bits.push(d.f.date);
@@ -529,7 +539,7 @@ function buildPicker(){
   $("projSeg").innerHTML = Object.entries(PROJECTS).map(([k, v]) =>
     `<button type="button" data-p="${k}" class="${UI.p === k ? "on" : ""}"><span class="sw" style="background:${v.sw};box-shadow:0 0 0 1px #b8953f"></span>${v.name}</button>`).join("");
   $("typeSeg").innerHTML = Object.entries(TYPES).map(([k, v]) =>
-    `<button type="button" data-t="${k}" class="${UI.t === k ? "on" : ""}" ${TEMPLATES[`${UI.p}-${k}`] ? "" : "disabled"}>${{cover: "Cover", process: "Knowledge"}[k]}</button>`).join("");
+    `<button type="button" data-t="${k}" class="${UI.t === k ? "on" : ""}" ${TEMPLATES[`${UI.p}-${k}`] ? "" : "disabled"}>${v}</button>`).join("");
 }
 $("projSeg").onclick = e => { const b = e.target.closest("button[data-p]"); if (!b) return; UI.p = b.dataset.p; if (!TEMPLATES[`${UI.p}-${UI.t}`]) UI.t = "cover"; openLatest(); };
 $("typeSeg").onclick = e => { const b = e.target.closest("button[data-t]"); if (!b || b.disabled) return; UI.t = b.dataset.t; openLatest(); };
@@ -557,7 +567,6 @@ $("draftSel").onchange = e => { const d = DB.drafts[e.target.value]; if (d) open
 $("newBtn").onclick = () => openDraft(freshDraft(UI.p, UI.t));
 $("dupBtn").onclick = () => {
   const d = JSON.parse(JSON.stringify(current)); d.id = uid(); d.created = Date.now();
-  if (TEMPLATES[d.tpl].t === "process") d.f.active = String((parseInt(d.f.active, 10) || 1) + 1);
   const ph = PHOTOS.get(current.id) || (d.blocks || []).some(b => b.type === "image" && PHOTOS.has(b.key)); delete d.hasPhoto;
   (d.blocks || []).forEach(b => { if (b.type === "image"){ b.key = `${d.id}:${b.id}`; b.has = false; } });
   openDraft(d); touch(); if (ph) toast("Copied. Pick the pictures again for this slide.");
@@ -764,7 +773,7 @@ function fileName(d){
   const T = TEMPLATES[d.tpl], P = PROJECTS[T.p].short.toLowerCase();
   const w = d.f.week ? "-w" + pad(d.f.week) : "";
   const slug = (d.f.title || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32);
-  if (T.t === "process") return `${P}-knowledge${slug ? "-" + slug : ""}-${pad(d.f.active || 2)}.png`;
+  if (T.t === "process") return `${P}-knowledge${slug ? "-" + slug : ""}.png`;
   const n = T.t === "cover" ? "-01" : "";
   return `${P}${w}${T.t === "announcement" ? "-announcement" : n}.png`.replace(/\s+/g, "");
 }
@@ -786,7 +795,7 @@ $("shareGo").onclick = async () => {   // a fresh tap, so the share sheet keeps 
 $("shareSave").onclick = () => { pending.forEach((f, i) => setTimeout(() => download(f), i * 350)); };
 $("shareClose").onclick = () => $("shareDlg").close();
 async function exportDrafts(list, title){
-  const btns = [$("exportBtn"), $("carouselBtn")]; btns.forEach(b => b.disabled = true);
+  const btns = [$("exportBtn"), $("carouselBtn"), $("dockExport")]; btns.forEach(b => b.disabled = true);
   try {
     const files = [];
     for (let i = 0; i < list.length; i++){
@@ -816,7 +825,7 @@ function updateCarouselBtn(){
   b.disabled = n < 2;
   b.title = n < 2 ? "Needs a cover and at least one process slide with the same week" : "";
 }
-$("exportBtn").onclick = () => exportDrafts([current], fileName(current));
+$("exportBtn").onclick = $("dockExport").onclick = () => exportDrafts([current], fileName(current));
 $("carouselBtn").onclick = () => { const list = carouselFor(current); exportDrafts(list, `Week ${pad(current.f.week)} · ${list.length} slides`); };
 
 /* ===== GitHub sync of drafts (studio/drafts.json); settings come from the main app ===== */
