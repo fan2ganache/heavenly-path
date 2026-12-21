@@ -110,6 +110,28 @@
   display: flex; align-items: center; justify-content: center; color: var(--ink-muted); font-size: 22px; font-weight: 500; }
 .t-slot img { position: absolute; max-width: none; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .ph { opacity: .45; }
+/* Knowledge slide: a sandbox of blocks; --k shrinks the text until everything fits */
+.t-know { position: absolute; left: 96px; right: 400px; top: 96px; bottom: 96px; display: flex; flex-direction: column; --k: 1; }
+.t-know-top { display: flex; align-items: center; gap: 24px; }
+.t-know-top .duo-kicker { flex: 1; min-width: 0; }
+.t-know-body { flex: 1; min-height: 0; margin-top: 48px; display: flex; flex-direction: column; gap: calc(var(--k) * 34px); overflow: hidden; }
+.k-title { font-family: var(--font-display); font-weight: 900; font-size: calc(var(--k) * 76px); line-height: 1.02; color: var(--primary); }
+.k-h { display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: calc(var(--k) * 34px); line-height: 1.15; color: var(--primary); }
+.k-h::before { content: ""; flex: none; width: 12px; height: 12px; background: var(--gold); transform: rotate(45deg); }
+.k-p { font-size: calc(var(--k) * 30px); line-height: 1.45; color: var(--ink); }
+.k-list { display: flex; flex-direction: column; gap: calc(var(--k) * 14px); }
+.k-list div { position: relative; padding-left: 34px; font-size: calc(var(--k) * 29px); line-height: 1.4; color: var(--ink); }
+.k-list i { position: absolute; left: 0; top: calc(var(--k) * 15px); width: 11px; height: 11px; background: var(--gold); transform: rotate(45deg); }
+.k-quote { border-left: 5px solid var(--gold); padding: 4px 0 4px 32px; }
+.k-quote q { display: block; quotes: none; font-family: var(--font-display); font-style: italic; font-weight: 700; font-size: calc(var(--k) * 40px); line-height: 1.25; color: var(--primary); }
+.k-quote cite { display: block; margin-top: 12px; font-style: normal; font-weight: 600; font-size: calc(var(--k) * 20px); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep); }
+.k-card { flex: none; margin: 0 !important; }
+.k-card-text { font-size: calc(var(--k) * 28px); line-height: 1.4; text-align: center; color: var(--on-primary); }
+.k-img { position: relative; flex: none; width: 100%; overflow: hidden; border-radius: var(--radius-lg); background: var(--wash);
+  display: flex; align-items: center; justify-content: center; color: var(--ink-muted); font-size: 22px; font-weight: 500; }
+.k-img img { position: absolute; max-width: none; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.k-cap { margin-top: calc(var(--k) * -20px); font-size: calc(var(--k) * 20px); color: var(--ink-muted); }
+.k-dots { margin-top: auto; padding-top: 28px; display: flex; }
 
 /* ===== Studio shell: stone theme, dark ===== */
 * { box-sizing: border-box; }
@@ -163,6 +185,15 @@ textarea { resize: vertical; min-height: 84px; }
 .pv-canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1350px; transform-origin: 0 0; }
 .pv .t-slot.has-photo { cursor: grab; touch-action: none; }
 .pv .t-slot.has-photo:active { cursor: grabbing; }
+.pv .k-img.has-photo { cursor: grab; touch-action: none; }
+.pv .k-img.has-photo:active { cursor: grabbing; }
+.blk { border: 1px solid #2c2a30; border-radius: 10px; padding: 8px; background: #151417; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.blk-h { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #b8953f; letter-spacing: .12em; text-transform: uppercase; }
+.blk-h .sp { flex: 1; }
+.blk-h button { padding: 2px 9px; font-size: 12px; }
+.blk textarea { min-height: 60px; }
+.addrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.addrow button { padding: 5px 10px; font-size: 12px; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .note { font-size: 12px; color: #7d7b82; text-align: center; max-width: 520px; }
 .stage { position: fixed; left: -12000px; top: 0; width: 1080px; height: 1350px; pointer-events: none; }
@@ -304,17 +335,18 @@ const annFields = [
   {k: "tag", label: "Tag", full: true, def: "Weekly updates start now"},
 ];
 const procFields = [
-  {k: "week", label: "Week", num: true, week: true},
+  {k: "topic", label: "Topic (top left)", full: true},
   {k: "title", label: "Title", full: true, area: true, rows: 2},
-  {k: "photo", label: "Photo", full: true, photo: true},
-  {k: "text", label: "Text", full: true, area: true},
-  {k: "dots", label: "Carousel dots", num: true, def: "5"},
+  {k: "dots", label: "Carousel dots (0 = none)", num: true, def: "5"},
   {k: "active", label: "Active dot (1 = first)", num: true, def: "2"},
 ];
+// Knowledge blocks, added, edited and reordered freely in the form.
+const BT = {text: "Text", heading: "Heading", list: "List", quote: "Quote", card: "Key idea", image: "Picture", divider: "Divider"};
+const KW = 584, KH = {s: 280, m: 400, l: 560};
 
 function weeklyCover(p, d){
   const kicker = p === "blossom"
-    ? `<span>Weekly update</span>${Seal(p)}`
+    ? `${Seal(p)}<span>Weekly update</span>`
     : `${Seal(p)}<span>HEAVENLY PATH</span>`;
   const stat = (label, v) => `<div class="t-stat"><div class="t-stat-k">${label}</div><div class="t-stat-v">${v}</div></div>`;
   const time = `${val(d, "hours", "00", v => esc(pad(v)))}<span class="t-unit" style="margin:0 14px 0 4px">h</span>${val(d, "minutes", "00", v => esc(pad(v)))}<span class="t-unit" style="margin-left:4px">m</span>`;
@@ -356,20 +388,43 @@ function announcement(p, d){
     + `<div class="duo-ann-foot">${(d.f.subtitle || "").trim() || !EXPORTING ? `<p class="duo-ann-sub">${val(d, "subtitle", "One line on what the project is", nl)}</p>` : ""}`
     + Ornament() + `<span class="duo-tag duo-tag-light">${val(d, "tag", "Weekly updates start now")}</span></div>`, true);
 }
+function kBlock(d, b){
+  const t = (b.text || "").trim(), ph = txt => EXPORTING ? "" : `<span class="ph">${esc(txt)}</span>`;
+  switch (b.type){
+    case "heading": return t || !EXPORTING ? `<h2 class="k-h">${t ? nl(t) : ph("Heading")}</h2>` : "";
+    case "list": {
+      const items = t.split("\n").map(x => x.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);
+      return items.length ? `<div class="k-list">${items.map(x => `<div><i></i>${esc(x)}</div>`).join("")}</div>`
+        : EXPORTING ? "" : `<div class="k-list"><div><i></i>${ph("One item per line")}</div></div>`;
+    }
+    case "quote": return t || !EXPORTING ? `<div class="k-quote"><q>${t ? nl(t) : ph("A quote")}</q>${(b.cite || "").trim() ? `<cite>${esc(b.cite)}</cite>` : ""}</div>` : "";
+    case "card": return `<div class="t-card k-card"><div class="t-card-in"><div class="t-card-head"><div class="t-rule"></div><div class="t-dia"></div><div class="t-card-label">${esc((b.label || "").trim() || "Key idea")}</div><div class="t-dia"></div><div class="t-rule"></div></div>`
+      + `<div class="k-card-text">${t ? nl(t) : ph("The idea in one or two lines")}</div></div></div>`;
+    case "divider": return `<div>${Ornament()}</div>`;
+    case "image": {
+      const p = PHOTOS.get(b.key), H = KH[b.size] || KH.m;
+      const box = p ? `<div class="k-img has-photo" data-key="${b.id}" style="height:${H}px">${photoImg(p, b.crop, KW, H)}</div>`
+        : `<div class="k-img" data-key="${b.id}" style="height:${H}px">${EXPORTING ? "" : (b.has ? "Add the picture on this device" : "Picture")}</div>`;
+      return box + ((b.caption || "").trim() ? `<div class="k-cap">${esc(b.caption)}</div>` : "");
+    }
+    default: return t || !EXPORTING ? `<p class="k-p">${t ? nl(t) : ph("Text")}</p>` : "";
+  }
+}
 function processSlide(p, d){
-  const n = Math.max(1, Math.min(12, parseInt(d.f.dots, 10) || 5));
-  const a = Math.max(1, Math.min(n, parseInt(d.f.active, 10) || 2)) - 1;
-  const ph = PHOTOS.get(d.id);
-  const slot = ph
-    ? `<div class="t-slot has-photo" data-slot>${photoImg(ph, d.crop)}</div>`
-    : `<div class="t-slot" data-slot>${EXPORTING ? "" : (d.hasPhoto ? "Add the photo on this device" : "Process shot")}</div>`;
+  const raw = parseInt(d.f.dots, 10), n = raw === 0 ? 0 : Math.max(1, Math.min(12, raw || 5));
+  const a = Math.max(1, Math.min(n || 1, parseInt(d.f.active, 10) || 2)) - 1;
+  const body = (d.blocks || []).map(b => kBlock(d, b)).join("");
   return Post(p,
     `<div style="position:absolute;inset:0;transform:translateX(28px);pointer-events:none">${VerticalOrnament("right")}</div>`
-    + `<div class="t-proc"><div class="duo-kicker"><span>Week ${val(d, "week", "03", v => esc(pad(v)))} · Knowledge</span></div>`
-    + `<h1 style="margin:0;font-family:var(--font-sans);font-size:56px;line-height:1.05;font-weight:800;color:var(--primary)">${val(d, "title", "What you worked on", nl)}</h1>`
-    + slot
-    + `<p style="margin:0;font-size:28px;line-height:1.4;color:var(--ink)">${val(d, "text", "Two or three sentences on this week's progress.", nl)}</p>`
-    + `<div style="margin-top:auto;display:flex;align-items:center">${CarouselDots(n, a)}</div></div>`);
+    + `<div class="t-know"><div class="t-know-top"><div class="duo-kicker"><span>${val(d, "topic", "Topic")}</span></div>${Seal(p)}</div>`
+    + `<div class="t-know-body" data-fit>${(d.f.title || "").trim() || !EXPORTING ? `<h1 class="k-title">${val(d, "title", "Concept title", nl)}</h1>` : ""}${body}</div>`
+    + (n ? `<div class="k-dots">${CarouselDots(n, a)}</div>` : "") + `</div>`);
+}
+// Shrink the Knowledge text until every block fits above the dots.
+function fitKnow(root){
+  const el = root.querySelector("[data-fit]"); if (!el) return;
+  const host = el.closest(".t-know"); let k = 1; host.style.setProperty("--k", 1);
+  while (el.scrollHeight > el.clientHeight + 1 && k > .5){ k -= .04; host.style.setProperty("--k", k.toFixed(2)); }
 }
 const TEMPLATES = {
   "blossom-cover":        {p: "blossom",  t: "cover",        fields: coverFields, render: d => weeklyCover("blossom", d)},
@@ -416,15 +471,15 @@ async function importPhoto(file){
   return {blob, w, h};
 }
 // crop = {x, y}: centre of the slot in image fractions; z >= 1: zoom over "cover" fit.
-function photoBox(ph, crop){
+function photoBox(ph, crop, W = SLOT_W, H = SLOT_H){
   const c = crop || {x: .5, y: .5, z: 1};
-  const s = Math.max(SLOT_W / ph.w, SLOT_H / ph.h) * (c.z || 1);
+  const s = Math.max(W / ph.w, H / ph.h) * (c.z || 1);
   const dw = ph.w * s, dh = ph.h * s;
-  const cx = Math.min(1 - SLOT_W / 2 / dw, Math.max(SLOT_W / 2 / dw, c.x)), cy = Math.min(1 - SLOT_H / 2 / dh, Math.max(SLOT_H / 2 / dh, c.y));
-  return {dw, dh, left: SLOT_W / 2 - cx * dw, top: SLOT_H / 2 - cy * dh, cx, cy};
+  const cx = Math.min(1 - W / 2 / dw, Math.max(W / 2 / dw, c.x)), cy = Math.min(1 - H / 2 / dh, Math.max(H / 2 / dh, c.y));
+  return {dw, dh, left: W / 2 - cx * dw, top: H / 2 - cy * dh, cx, cy};
 }
-function photoImg(ph, crop){
-  const b = photoBox(ph, crop);
+function photoImg(ph, crop, W, H){
+  const b = photoBox(ph, crop, W, H);
   return `<img alt="" src="${ph.url}" style="left:${b.left.toFixed(2)}px;top:${b.top.toFixed(2)}px;width:${b.dw.toFixed(2)}px;height:${b.dh.toFixed(2)}px">`;
 }
 
@@ -448,8 +503,9 @@ function freshDraft(p, t){
   for (const fd of TEMPLATES[tpl].fields) if (fd.def) f[fd.k] = fd.def;
   if (TEMPLATES[tpl].fields.some(fd => fd.week)) f.week = String(suggestedWeek(p, t));
   if (tpl === "stone-cover") f.year = String(isoWeek(new Date())[0]);
-  if (t === "process"){ const sib = live().filter(d => d.tpl === tpl && d.f.week === f.week); f.active = String(Math.min(12, sib.reduce((m, d) => Math.max(m, parseInt(d.f.active, 10) || 1), 1) + 1)); }
-  return {id: uid(), tpl, f, crop: {x: .5, y: .5, z: 1}, created: Date.now(), updated: 0};
+  const d = {id: uid(), tpl, f, crop: {x: .5, y: .5, z: 1}, created: Date.now(), updated: 0};
+  if (t === "process") d.blocks = [{id: uid(), type: "text", text: ""}];
+  return d;
 }
 function draftsFor(p, t){ return live().filter(d => d.tpl === `${p}-${t}`).sort((a, b) => (parseInt(b.f.week, 10) || 0) - (parseInt(a.f.week, 10) || 0) || b.updated - a.updated); }
 function draftLabel(d){
@@ -478,8 +534,16 @@ function buildPicker(){
 $("projSeg").onclick = e => { const b = e.target.closest("button[data-p]"); if (!b) return; UI.p = b.dataset.p; if (!TEMPLATES[`${UI.p}-${UI.t}`]) UI.t = "cover"; openLatest(); };
 $("typeSeg").onclick = e => { const b = e.target.closest("button[data-t]"); if (!b || b.disabled) return; UI.t = b.dataset.t; openLatest(); };
 function openLatest(){ const list = draftsFor(UI.p, UI.t); openDraft(list[0] || freshDraft(UI.p, UI.t)); }
+// Process slides made before the block editor: title + photo + text become blocks.
+function migrate(d){
+  if (TEMPLATES[d.tpl].t !== "process" || d.blocks) return;
+  d.blocks = [];
+  if (d.hasPhoto || PHOTOS.has(d.id)) d.blocks.push({id: uid(), type: "image", key: d.id, size: "m", crop: d.crop || {x: .5, y: .5, z: 1}, has: true});
+  if ((d.f.text || "").trim()) d.blocks.push({id: uid(), type: "text", text: d.f.text});
+  if (!d.blocks.length) d.blocks.push({id: uid(), type: "text", text: ""});
+}
 function openDraft(d){
-  current = JSON.parse(JSON.stringify(d));
+  current = JSON.parse(JSON.stringify(d)); migrate(current);
   const T = TEMPLATES[current.tpl]; UI.p = T.p; UI.t = T.t; UI.id = current.id; persist();
   buildPicker(); refreshDraftSel(); buildForm(); render();
 }
@@ -494,14 +558,16 @@ $("newBtn").onclick = () => openDraft(freshDraft(UI.p, UI.t));
 $("dupBtn").onclick = () => {
   const d = JSON.parse(JSON.stringify(current)); d.id = uid(); d.created = Date.now();
   if (TEMPLATES[d.tpl].t === "process") d.f.active = String((parseInt(d.f.active, 10) || 1) + 1);
-  const ph = PHOTOS.get(current.id); delete d.hasPhoto;
-  openDraft(d); touch(); if (ph) toast("Copied. Pick a new photo for this slide.");
+  const ph = PHOTOS.get(current.id) || (d.blocks || []).some(b => b.type === "image" && PHOTOS.has(b.key)); delete d.hasPhoto;
+  (d.blocks || []).forEach(b => { if (b.type === "image"){ b.key = `${d.id}:${b.id}`; b.has = false; } });
+  openDraft(d); touch(); if (ph) toast("Copied. Pick the pictures again for this slide.");
 };
 $("delBtn").onclick = async () => {
   if (!DB.drafts[current.id]) { openLatest(); return; }
   if (!confirm(`Delete “${draftLabel(current)}”? This also removes it from your other devices.`)) return;
   DB.drafts[current.id] = {id: current.id, tpl: current.tpl, deleted: true, updated: Date.now(), f: {}};
-  await dropPhoto(current.id); SS.dirty = true; persist(); scheduleSync(); openLatest();
+  await dropPhoto(current.id); for (const b of current.blocks || []) if (b.key) await dropPhoto(b.key);
+  SS.dirty = true; persist(); scheduleSync(); openLatest();
 };
 
 function buildForm(){
@@ -523,6 +589,7 @@ function buildForm(){
     if (fd.week){ const lw = lastWeek(T.p); hint = `<span class="hint">${lw ? `Last week: ${lw}` : "First week"}<button type="button" data-sugg="${suggestedWeek(T.p, T.t)}">${suggestedWeek(T.p, T.t)}</button></span>`; }
     return `<div class="${cls}"><label for="${id}">${fd.label}</label>${input}${hint}</div>`;
   }).join("");
+  if (T.t === "process") $("form").insertAdjacentHTML("beforeend", blocksEditor());
   const pp = $("pickPhoto");
   if (pp){
     pp.onclick = () => $("photoIn").click();
@@ -531,9 +598,50 @@ function buildForm(){
     $("zoomIn").oninput = e => setZoom(parseFloat(e.target.value));
   }
 }
+function blocksEditor(){
+  const item = (b, i, n) => {
+    const has = b.type === "image" && PHOTOS.has(b.key), area = (k, ph, rows = 3) => `<textarea data-bk="${k}" rows="${rows}" placeholder="${ph}">${esc(b[k] || "")}</textarea>`;
+    let body = "";
+    if (b.type === "text") body = area("text", "Text");
+    if (b.type === "heading") body = `<input data-bk="text" value="${esc(b.text || "")}" placeholder="Heading">`;
+    if (b.type === "list") body = area("text", "One item per line", 4);
+    if (b.type === "quote") body = area("text", "Quote", 2) + `<input data-bk="cite" value="${esc(b.cite || "")}" placeholder="Source (optional)">`;
+    if (b.type === "card") body = `<input data-bk="label" value="${esc(b.label || "")}" placeholder="Label (default: Key idea)">` + area("text", "The idea in one or two lines", 2);
+    if (b.type === "image") body = `<div class="row"><button type="button" data-act="pick">${has ? "Replace picture" : "Choose picture"}</button>${has ? `<button type="button" data-act="clear">Remove</button><button type="button" data-act="reset">Reset framing</button>` : ""}
+      <select data-bk="size" style="width:auto">${[["s", "Small"], ["m", "Medium"], ["l", "Large"]].map(([v, l]) => `<option value="${v}" ${(b.size || "m") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      ${has ? `<div class="zoom"><span class="hint">Zoom</span><input type="range" data-act="zoom" min="1" max="4" step="0.01" value="${b.crop?.z || 1}"></div>` : ""}
+      <input data-bk="caption" value="${esc(b.caption || "")}" placeholder="Caption (optional)">
+      <span class="hint">${has ? "Drag the picture in the preview to frame it; pinch or scroll to zoom." : "Stays on this device; not synced."}</span>`;
+    return `<div class="blk" data-b="${b.id}"><div class="blk-h"><span>${BT[b.type] || b.type}</span><span class="sp"></span>
+      <button type="button" data-act="up" ${i ? "" : "disabled"} title="Move up">↑</button><button type="button" data-act="down" ${i < n - 1 ? "" : "disabled"} title="Move down">↓</button><button type="button" data-act="del" title="Remove">✕</button></div>${body}</div>`;
+  };
+  const list = current.blocks || [];
+  return `<div class="field full"><label>Blocks</label><div>${list.map((b, i) => item(b, i, list.length)).join("")}</div>
+    <div class="addrow">${Object.entries(BT).map(([k, v]) => `<button type="button" data-add="${k}">+ ${v}</button>`).join("")}</div>
+    <span class="hint">The text shrinks by itself to fit the slide.</span></div>`;
+}
+const blk = id => (current.blocks || []).find(b => b.id === id);
+let pickFor = null;
 $("form").addEventListener("input", e => {
+  const bk = e.target.dataset.bk;
+  if (bk){ const b = blk(e.target.closest(".blk").dataset.b); b[bk] = e.target.value; touch(); render(); return; }
+  if (e.target.dataset.act === "zoom"){ setZoom(e.target.closest(".blk").dataset.b, parseFloat(e.target.value)); return; }
   const k = e.target.dataset.k; if (!k) return;
   current.f[k] = e.target.value; touch(); render();
+});
+$("form").addEventListener("click", async e => {
+  const add = e.target.closest("button[data-add]");
+  if (add){ const b = {id: uid(), type: add.dataset.add, text: ""}; if (b.type === "image"){ b.key = `${current.id}:${b.id}`; b.size = "m"; b.crop = {x: .5, y: .5, z: 1}; }
+    (current.blocks = current.blocks || []).push(b); touch(); buildForm(); render(); return; }
+  const act = e.target.closest("button[data-act]"); if (!act) return;
+  const list = current.blocks, i = list.findIndex(b => b.id === act.closest(".blk").dataset.b), b = list[i];
+  if (act.dataset.act === "up" && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+  else if (act.dataset.act === "down" && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+  else if (act.dataset.act === "del"){ if (b.type === "image") await dropPhoto(b.key); list.splice(i, 1); }
+  else if (act.dataset.act === "pick"){ pickFor = b.id; $("photoIn").click(); return; }
+  else if (act.dataset.act === "clear"){ await dropPhoto(b.key); b.has = false; }
+  else if (act.dataset.act === "reset") b.crop = {x: .5, y: .5, z: 1};
+  touch(); buildForm(); render();
 });
 $("form").addEventListener("click", e => {
   const b = e.target.closest("button[data-sugg]"); if (!b) return;
@@ -543,6 +651,8 @@ $("photoIn").onchange = async e => {
   const file = e.target.files[0]; e.target.value = ""; if (!file) return;
   try {
     const {blob, w, h} = await importPhoto(file);
+    const b = pickFor && blk(pickFor); pickFor = null;
+    if (b){ await putPhoto(b.key, blob, w, h); b.crop = {x: .5, y: .5, z: 1}; b.has = true; touch(); buildForm(); render(); return; }
     await putPhoto(current.id, blob, w, h);
     current.crop = {x: .5, y: .5, z: 1}; current.hasPhoto = true; touch(); buildForm(); render();
   } catch(err){ toast("Could not read that image."); }
@@ -560,40 +670,50 @@ function fitPreview(){
 addEventListener("resize", fitPreview);
 function render(){
   $("pvCanvas").innerHTML = TEMPLATES[current.tpl].render(current);
+  fitKnow($("pvCanvas"));
   updateCarouselBtn();
 }
 
-// Drag and zoom the process photo inside its slot.
-const ptrs = new Map(); let pinch0 = 0, z0 = 1;
-function slotImg(){ return $("pvCanvas").querySelector(".t-slot.has-photo img"); }
-function applyCrop(){
-  const ph = PHOTOS.get(current.id), img = slotImg(); if (!ph || !img) return;
-  const b = photoBox(ph, current.crop); current.crop.x = b.cx; current.crop.y = b.cy;
-  Object.assign(img.style, {left: b.left + "px", top: b.top + "px", width: b.dw + "px", height: b.dh + "px"});
+// Drag and zoom a Knowledge picture inside its frame.
+const ptrs = new Map(); let pinch0 = 0, z0 = 1, dragB = null;
+function frameCtx(id){
+  const b = id && blk(id), ph = b && PHOTOS.get(b.key); if (!ph) return null;
+  b.crop = b.crop || {x: .5, y: .5, z: 1};
+  return {b, ph, W: KW, H: KH[b.size] || KH.m, img: $("pvCanvas").querySelector(`.k-img[data-key="${id}"] img`)};
+}
+function applyCrop(id){
+  const c = frameCtx(id); if (!c || !c.img) return;
+  const bx = photoBox(c.ph, c.b.crop, c.W, c.H); c.b.crop.x = bx.cx; c.b.crop.y = bx.cy;
+  Object.assign(c.img.style, {left: bx.left + "px", top: bx.top + "px", width: bx.dw + "px", height: bx.dh + "px"});
 }
 let cropT; function cropSaved(){ clearTimeout(cropT); cropT = setTimeout(touch, 300); }
-function setZoom(z){ current.crop = current.crop || {x: .5, y: .5, z: 1}; current.crop.z = Math.max(1, Math.min(4, z)); const zi = $("zoomIn"); if (zi) zi.value = current.crop.z; applyCrop(); cropSaved(); }
+function setZoom(id, z){
+  const c = frameCtx(id); if (!c) return;
+  c.b.crop.z = Math.max(1, Math.min(4, z));
+  const zi = document.querySelector(`.blk[data-b="${id}"] input[data-act="zoom"]`); if (zi) zi.value = c.b.crop.z;
+  applyCrop(id); cropSaved();
+}
 $("pvCanvas").addEventListener("pointerdown", e => {
-  if (!e.target.closest(".t-slot.has-photo")) return;
+  const slot = e.target.closest(".k-img.has-photo"); if (!slot) return;
   e.preventDefault(); e.target.setPointerCapture?.(e.pointerId);
-  ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
-  if (ptrs.size === 2){ const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); z0 = current.crop.z || 1; }
+  dragB = slot.dataset.key; ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (ptrs.size === 2){ const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); z0 = frameCtx(dragB)?.b.crop.z || 1; }
 });
 $("pvCanvas").addEventListener("pointermove", e => {
   if (!ptrs.has(e.pointerId)) return;
   const prev = ptrs.get(e.pointerId), cur = {x: e.clientX, y: e.clientY}; ptrs.set(e.pointerId, cur);
-  const ph = PHOTOS.get(current.id); if (!ph) return;
-  if (ptrs.size >= 2){ const [a, b] = [...ptrs.values()]; if (pinch0) setZoom(z0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch0); return; }
-  const b = photoBox(ph, current.crop);
-  current.crop.x = b.cx - (cur.x - prev.x) / pvScale / b.dw;
-  current.crop.y = b.cy - (cur.y - prev.y) / pvScale / b.dh;
-  applyCrop(); cropSaved();
+  const c = frameCtx(dragB); if (!c) return;
+  if (ptrs.size >= 2){ const [a, b] = [...ptrs.values()]; if (pinch0) setZoom(dragB, z0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch0); return; }
+  const bx = photoBox(c.ph, c.b.crop, c.W, c.H);
+  c.b.crop.x = bx.cx - (cur.x - prev.x) / pvScale / bx.dw;
+  c.b.crop.y = bx.cy - (cur.y - prev.y) / pvScale / bx.dh;
+  applyCrop(dragB); cropSaved();
 });
 const endPtr = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; };
 ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => $("pvCanvas").addEventListener(t, endPtr));
 $("pvCanvas").addEventListener("wheel", e => {
-  if (!e.target.closest(".t-slot.has-photo")) return;
-  e.preventDefault(); setZoom((current.crop.z || 1) * Math.exp(-e.deltaY * .0015));
+  const slot = e.target.closest(".k-img.has-photo"); if (!slot) return;
+  e.preventDefault(); const c = frameCtx(slot.dataset.key); if (c) setZoom(slot.dataset.key, (c.b.crop.z || 1) * Math.exp(-e.deltaY * .0015));
 }, {passive: false});
 
 /* ===== Export: modern-screenshot → 1080 × 1350 PNG, fonts embedded ===== */
@@ -634,6 +754,7 @@ async function renderBlob(d){
   await Promise.all(["900 10px 'Playfair Display'", "800 10px Unbounded", "700 10px Unbounded", "400 10px Poppins", "500 10px Poppins", "600 10px Poppins", "800 10px Poppins",
     "700 10px 'Noto Serif JP'", "700 10px 'Noto Serif SC'", "400 10px 'Yuji Boku'"].map(f => document.fonts.load(f, node.textContent).catch(() => {})));
   await document.fonts.ready;
+  fitKnow(node);
   const cssText = await fontCss(node);
   const blob = await modernScreenshot.domToBlob(node, {width: 1080, height: 1350, scale: 1, type: "image/png", font: {cssText}, timeout: 30000});
   stage.innerHTML = "";
@@ -642,7 +763,9 @@ async function renderBlob(d){
 function fileName(d){
   const T = TEMPLATES[d.tpl], P = PROJECTS[T.p].short.toLowerCase();
   const w = d.f.week ? "-w" + pad(d.f.week) : "";
-  const n = T.t === "process" ? "-" + pad(d.f.active || 2) : T.t === "cover" ? "-01" : "";
+  const slug = (d.f.title || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32);
+  if (T.t === "process") return `${P}-knowledge${slug ? "-" + slug : ""}-${pad(d.f.active || 2)}.png`;
+  const n = T.t === "cover" ? "-01" : "";
   return `${P}${w}${T.t === "announcement" ? "-announcement" : n}.png`.replace(/\s+/g, "");
 }
 const isPhone = () => matchMedia("(pointer: coarse)").matches && !!navigator.canShare;

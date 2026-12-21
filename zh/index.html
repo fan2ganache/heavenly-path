@@ -221,6 +221,36 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1p
 .bar .info{color:var(--muted);font-size:14px;flex:1;min-width:140px}
 .bar .flash{margin:0;min-height:0}
 
+/* ---- anki ---- */
+.sub{color:var(--muted);margin:6px 0 0}
+.akkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:24px 0}
+.akkpi div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.akkpi b{display:block;font:900 30px/1.1 var(--heavy);color:var(--fg);font-variant-numeric:tabular-nums}
+.akkpi span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.akkpi em{display:block;font-style:normal;font-size:12.5px;color:var(--dim);margin-top:2px}
+.akgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.akc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
+.akc h3{font:600 15px/1.3 var(--ui);margin:0 0 2px}
+.akc p{color:var(--dim);font-size:12.5px;margin:0 0 12px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line-hi)}
+.bars i{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;cursor:default}
+.bars i b{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--lav);min-height:0}
+.bars.gold i b{background:var(--gold)}
+.bars i:hover b{filter:brightness(1.25)}
+.axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);margin-top:6px;font-variant-numeric:tabular-nums}
+.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px;margin:6px 0 12px}
+.stack i{display:block;min-width:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.legend b{color:var(--fg);font-variant-numeric:tabular-nums}
+.akhelp{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 22px;margin-top:22px;max-width:720px}
+.akhelp ol{margin:8px 0 14px;padding-left:20px;color:var(--muted)}.akhelp li{margin:4px 0}
+.akhelp code{font-family:var(--mono);font-size:.92em;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:0 5px;overflow-wrap:anywhere}
+.sample{display:inline-block;margin-top:10px;font-size:12px;color:var(--gold);border:1px solid var(--gold-soft);border-radius:999px;padding:2px 10px}
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--card-hi);border:1px solid var(--gold-soft);border-radius:8px;padding:5px 9px;font-size:12.5px;color:var(--fg);opacity:0;transition:opacity .1s;white-space:nowrap}
+.tip.on{opacity:1}
+
 /* ---- path ---- */
 #pathFrame{display:block;width:100%;height:100%;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 
@@ -320,7 +350,8 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   <div class="sec">Library</div>
   <!-- view ids stay overview/path/session/review so saved state keeps working; only the labels changed -->
   <button class="nav" data-view="overview"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 000-6H9a3 3 0 010-6h7"/></svg><span>Path</span></button>
-  <button class="nav sub" data-view="path"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h11a2 2 0 012 2v12"/><path d="M6 4a2 2 0 00-2 2v1h4V6a2 2 0 00-2-2z"/><path d="M8 7v11a2 2 0 002 2h9a2 2 0 002-2v-1H12v1a2 2 0 01-4 0"/><path d="M11 9h5M11 12h5"/></svg><span>Guide</span></button>
+  <button class="nav sub" data-view="path"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h11a2 2 0 012 2v12"/><path d="M6 4a2 2 0 00-2 2v1h4V6a2 2 0 00-2-2z"/><path d="M8 7v11a2 2 0 002 2h9a2 2 0 002-2v-1H12v1a2 2 0 01-4 0"/><path d="M11 9h5M11 12h5"/></svg><span>Theory</span></button>
+  <button class="nav sub" data-view="anki"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Anki</span></button>
 
   <div class="sec">Practice</div>
   <button class="nav" data-view="session"><svg class="i" viewBox="0 0 24 24"><path d="M12 6.5C10.3 5 7.8 4.5 3 4.5v14c4.8 0 7.3.5 9 2 1.7-1.5 4.2-2 9-2v-14c-4.8 0-7.3.5-9 2z"/><path d="M12 6.5v14"/></svg><span>Study</span></button>
@@ -337,7 +368,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 
 <!-- 1. Unit picker -->
 <div class="seg studyseg hidden" id="studySeg" role="group" aria-label="Study or review"><button data-go="session">Study</button><button data-go="review">Review</button></div>
-<div class="seg studyseg hidden" id="pathSeg" role="group" aria-label="Path or guide"><button data-go="overview">Path</button><button data-go="path">Guide</button></div>
+<div class="seg studyseg hidden" id="pathSeg" role="group" aria-label="Path or guide"><button data-go="overview">Path</button><button data-go="path" id="segTheory">Theory</button><button data-go="anki">Anki</button></div>
 
 <section class="view" id="v-units">
   <div class="head">
@@ -432,6 +463,16 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   <div class="md hidden" id="notesView"></div>
 </section>
 
+<!-- Anki: statistics of one deck, read from Anki desktop (AnkiConnect) and synced as anki.json -->
+<section class="view hidden" id="v-anki">
+  <div class="head">
+    <div><div class="eyebrow">Library</div><h1>Anki</h1><p class="sub" id="akSub"></p></div>
+    <div class="row" style="margin:0"><button class="btn sm" id="akRefresh">Refresh from Anki</button><button class="btn sm" id="akDeck">Choose deck</button></div>
+  </div>
+  <div id="akBody"></div>
+</section>
+<div class="tip" id="tip" role="tooltip"></div>
+
 <!-- 4. Path -->
 <section class="view flush hidden" id="v-path">
   <iframe id="pathFrame" title="Spoken Grammar Path" srcdoc=""></iframe>
@@ -453,6 +494,10 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   <label for="sToken">Access token</label>
   <input type="password" id="sToken" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
   <div class="dstate" id="sState"></div>
+  <div class="label" style="margin-top:16px">Anki deck</div>
+  <p style="margin:6px 0 8px">Needs Anki open on this computer with the AnkiConnect add-on. The phone shows the last statistics synced from here.</p>
+  <div class="row" style="margin:0 0 6px"><select id="sDeck" style="flex:1;min-width:0;background:var(--panel);border:1px solid var(--line-hi);border-radius:10px;padding:9px 10px;color:var(--fg)"><option value="">No deck</option></select><button class="btn sm" id="sDecks">Load decks</button></div>
+  <div class="dstate" id="sDeckState"></div>
   <div class="row">
     <button class="btn primary" id="sSave">Save and sync</button>
     <button class="btn" id="sNow">Sync now</button>
@@ -562,14 +607,15 @@ function showView(name, remember = true){
   $("main").scrollTop = 0;
   if (sec === "units") renderUnits();
   if (sec === "review") renderReview();
+  if (sec === "anki") renderAnki();
   if (sec === "notes") renderNotes();
   // Phone: one tab per group (Path with Guide, Study with Review) and a switch at the top of the group's screens.
-  for (const [seg, views] of [["studySeg", ["session", "review"]], ["pathSeg", ["overview", "path"]]]){
-    $(seg).classList.toggle("hidden", !views.includes(name) || (seg === "pathSeg" && !APP.path));
+  for (const [seg, views] of [["studySeg", ["session", "review"]], ["pathSeg", ["overview", "path", "anki"]]]){
+    $(seg).classList.toggle("hidden", !views.includes(name));
     $(seg).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.go === name)));
   }
   if (name === "review") document.querySelector('.nav[data-view="session"]').setAttribute("aria-current", "page");
-  if (name === "path") document.querySelector('.nav[data-view="overview"]').setAttribute("aria-current", "page");
+  if (name === "path" || name === "anki") document.querySelector('.nav[data-view="overview"]').setAttribute("aria-current", "page");
   if (sec === "session" && !$("quiz").classList.contains("hidden")) focusAnswer();
   if (remember) try{ localStorage.setItem(VIEWSTORE, name); }catch(e){}
 }
@@ -855,6 +901,133 @@ $("notesEd").oninput = () => { N.text = $("notesEd").value; N.t = Date.now(); sa
 $("nEdit").onclick = () => { notesMode = "edit"; renderNotes(); $("notesEd").focus(); };
 $("nView").onclick = () => { notesMode = "view"; renderNotes(); };
 
+// ---- Anki: one deck's statistics from AnkiConnect (Anki desktop), kept as a snapshot and synced as anki.json ----
+const AKSTORE = K("anki"), ANKI_URL = "http://127.0.0.1:8765";
+let AK = null; try { AK = JSON.parse(localStorage.getItem(AKSTORE)); } catch(e){}
+let akSample = false;
+const saveAK = () => { try{ localStorage.setItem(AKSTORE, JSON.stringify(AK)); }catch(e){} };
+async function ac(action, params = {}, ms = 20000){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(ANKI_URL, {method:"POST", body:JSON.stringify({action, version:6, params}), signal:ctl.signal});
+    const j = await r.json(); if (j.error) throw new Error(j.error); return j.result;
+  } finally { clearTimeout(t); }
+}
+// Anki's day starts at 4 am.
+const akDay = ms => { const d = new Date(ms - 4 * 3600e3); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+async function ankiPull(deck){
+  const q = `deck:"${deck.replace(/"/g, '\\"')}"`;
+  const [cids, nids] = await Promise.all([ac("findCards", {query:q}), ac("findNotes", {query:q})]);
+  const st = {new:0, learning:0, young:0, mature:0, suspended:0};
+  for (let i = 0; i < cids.length; i += 500){
+    for (const c of await ac("cardsInfo", {cards:cids.slice(i, i + 500)})){
+      if (c.queue === -1) st.suspended++;
+      else if (c.type === 0) st.new++;
+      else if (c.type === 1 || c.type === 3) st.learning++;
+      else if (c.interval >= 21) st.mature++; else st.young++;
+    }
+  }
+  // Review log of the last 400 days: [id ms, card, usn, ease, ivl, lastIvl, factor, time ms, type 0 learn / 1 review / 2 relearn / 3 cram]
+  const log = await ac("cardReviews", {deck, startID:Date.now() - 400 * 864e5});
+  const days = {}, firstSeen = new Map();
+  for (const [id, cid, , ease, , , , ms, type] of log.sort((a, b) => a[0] - b[0])){
+    const d = days[akDay(id)] = days[akDay(id)] || [0, 0, 0, 0, 0];   // reviews, passed review cards, review cards, ms, new cards
+    d[0]++; d[3] += ms;
+    if (type === 1){ d[2]++; if (ease > 1) d[1]++; }
+    if (!firstSeen.has(cid)){ firstSeen.set(cid, 1); if (type === 0) d[4]++; }
+  }
+  const due = await ac("multi", {actions:Array.from({length:14}, (_, i) => ({action:"findCards", params:{query:`${q} prop:due=${i}`}}))});
+  const forecast = due.map(r => Array.isArray(r) ? r.length : (r && r.result ? r.result.length : 0));
+  return {deck, at:Date.now(), notes:nids.length, cards:cids.length, states:st, days, forecast};
+}
+async function ankiRefresh(quiet){
+  if (!AK || !AK.deck){ if (!quiet) toast("Choose a deck first."); return false; }
+  try { AK = await ankiPull(AK.deck); saveAK(); SC.dirty = true; saveSC(); schedulePush(); if (!quiet) toast("Anki statistics updated."); return true; }
+  catch(e){ if (!quiet) toast(e.name === "AbortError" || e instanceof TypeError ? "Anki isn't reachable: open Anki with AnkiConnect on this computer." : "Anki: " + e.message); return false; }
+  finally { if (!$("v-anki").classList.contains("hidden")) renderAnki(); }
+}
+// Newest snapshot wins between devices.
+async function syncAnki(){
+  const r = await getFile(APP.dir + "anki.json");
+  let remote = null; try { remote = r.text ? JSON.parse(r.text) : null; } catch(e){}
+  if (remote && (!AK || (remote.at || 0) > (AK.at || 0))){ AK = remote; saveAK(); return true; }
+  if (AK && AK.at && (!remote || AK.at > (remote.at || 0))) return (await putFile(APP.dir + "anki.json", JSON.stringify(AK), r.sha)) !== null;
+  return true;
+}
+function deckOptions(list){
+  const cur = AK && AK.deck, names = [...new Set([...list, ...(cur ? [cur] : [])])].sort();
+  $("sDeck").innerHTML = `<option value="">No deck</option>` + names.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("");
+}
+$("sDecks").onclick = async () => {
+  $("sDeckState").textContent = "Asking Anki…";
+  try { deckOptions(await ac("deckNames", {}, 4000)); $("sDeckState").textContent = "Pick the deck to follow."; }
+  catch(e){ $("sDeckState").textContent = "Anki isn't reachable: open Anki with AnkiConnect, and add this site to its webCorsOriginList."; }
+};
+$("sDeck").onchange = async () => {
+  const deck = $("sDeck").value;
+  if (!deck){ AK = null; try{ localStorage.removeItem(AKSTORE); }catch(e){} return; }
+  AK = {deck, at:0}; saveAK(); $("sDeckState").textContent = "Reading the deck…";
+  $("sDeckState").textContent = await ankiRefresh(true) ? `Following “${deck}”.` : "Saved; statistics will load when Anki is reachable.";
+};
+$("akRefresh").onclick = () => ankiRefresh(false);
+$("akDeck").onclick = () => { $("syncBtn").click(); $("sDecks").click(); };
+
+// Sample statistics for the preview, clearly labelled; never saved.
+function sampleAK(){
+  const days = {}, now = Date.now(); let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 120; i >= 0; i--){ if (rnd() < .12) continue; const n = Math.round(40 + rnd() * 90), rv = Math.round(n * .7);
+    days[akDay(now - i * 864e5)] = [n, Math.round(rv * (.82 + rnd() * .12)), rv, n * 7000, Math.round(5 + rnd() * 15)]; }
+  return {deck:"Japanese::Vocabulary", at:now, notes:1842, cards:1842, states:{new:412, learning:38, young:520, mature:842, suspended:30}, days,
+    forecast:Array.from({length:14}, (_, i) => Math.round((i ? 60 : 95) + rnd() * 50))};
+}
+function bars(vals, labels, tipFn, cls = ""){
+  const max = Math.max(1, ...vals);
+  return `<div class="bars ${cls}">${vals.map((v, i) => `<i data-tip="${esc(tipFn(v, i))}"><b style="height:${(v / max * 100).toFixed(1)}%"></b></i>`).join("")}</div>
+    <div class="axis">${labels.map(l => `<span>${esc(l)}</span>`).join("")}</div>`;
+}
+function renderAnki(){
+  const A2 = akSample ? sampleAK() : AK, body = $("akBody");
+  const nf = n => Number(n).toLocaleString();
+  if (!A2 || !A2.at){
+    $("akSub").textContent = AK && AK.deck ? `Deck “${AK.deck}”: no statistics yet.` : "No deck chosen yet.";
+    body.innerHTML = `<div class="akhelp"><b>Connect your Anki deck (once, on the computer)</b><ol>
+      <li>In Anki desktop: Tools → Add-ons → Get Add-ons, code <code>2055492159</code> (AnkiConnect), then restart Anki.</li>
+      <li>Tools → Add-ons → AnkiConnect → Config: add <code>${esc(location.origin)}</code> to <code>webCorsOriginList</code>.</li>
+      <li>Here: Sync → Load decks → pick the deck. Statistics refresh whenever Anki is open, and sync to the phone.</li></ol>
+      <button class="btn sm" id="akDemo">Show sample data</button></div>`;
+    $("akDemo").onclick = () => { akSample = true; renderAnki(); };
+    return;
+  }
+  $("akSub").innerHTML = `Deck “${esc(A2.deck)}” · updated ${new Date(A2.at).toLocaleString([], {dateStyle:"medium", timeStyle:"short"})}` + (akSample ? `<br><span class="sample">Sample data, not your deck</span>` : "");
+  const day = i => akDay(Date.now() - i * 864e5), get = i => A2.days[day(i)] || [0, 0, 0, 0, 0];
+  let streak = 0; for (let i = get(0)[0] ? 0 : 1; get(i)[0]; i++) streak++;
+  let ok = 0, tot = 0; for (let i = 0; i < 30; i++){ ok += get(i)[1]; tot += get(i)[2]; }
+  const today = get(0), st = A2.states;
+  const kpi = [[nf(A2.notes), "Words", `${nf(A2.cards)} cards`], [nf(st.mature), "Mature", "interval ≥ 21 days"], [nf(today[0]), "Reviews today", `${Math.round(today[3] / 60000)} min`],
+    [tot ? Math.round(ok / tot * 100) + "%" : "–", "Retention", "last 30 days"], [nf(streak), "Day streak", streak ? "keep it going" : "review today"]];
+  const r60 = Array.from({length:60}, (_, k) => get(59 - k)[0]);
+  const lab60 = [59, 45, 30, 15, 0].map(i => i ? new Date(Date.now() - i * 864e5).toLocaleDateString([], {month:"short", day:"numeric"}) : "Today");
+  const wk = Array.from({length:16}, (_, k) => { let n = 0; for (let i = 0; i < 7; i++) n += get((15 - k) * 7 + i)[4]; return n; });
+  const states = [["new", "New", .25], ["learning", "Learning", .45], ["young", "Young", .7], ["mature", "Mature", 1], ["suspended", "Suspended", 0]];
+  const total = states.reduce((a, [k]) => a + (st[k] || 0), 0) || 1;
+  const col = o => o ? `rgba(var(--lav-rgb),${o})` : "var(--dim)";
+  body.innerHTML = `<div class="akkpi">${kpi.map(([v, l, e]) => `<div><b>${v}</b><span>${l}</span><em>${e}</em></div>`).join("")}</div>
+    <div class="akgrid">
+      <div class="akc"><h3>Reviews per day</h3><p>Last 60 days</p>${bars(r60, lab60, (v, i) => `${new Date(Date.now() - (59 - i) * 864e5).toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"})}: ${v} reviews`)}</div>
+      <div class="akc"><h3>New words per week</h3><p>Cards seen for the first time, last 16 weeks</p>${bars(wk, ["16 wk ago", "8 wk ago", "This week"], (v, i) => `${i === 15 ? "This week" : (15 - i) + " weeks ago"}: ${v} new`, "gold")}</div>
+      <div class="akc"><h3>Cards by stage</h3><p>${nf(A2.cards)} cards in the deck</p>
+        <div class="stack">${states.filter(([k]) => st[k]).map(([k, l, o]) => `<i style="flex:${st[k]};background:${col(o)}" data-tip="${l}: ${nf(st[k])} (${Math.round(st[k] / total * 100)}%)"></i>`).join("")}</div>
+        <div class="legend">${states.map(([k, l, o]) => `<span><i style="background:${col(o)}"></i>${l} <b>${nf(st[k] || 0)}</b></span>`).join("")}</div></div>
+      <div class="akc"><h3>Due in the next two weeks</h3><p>Review cards by due day</p>${bars(A2.forecast || [], ["Today", "1 wk", "2 wk"], (v, i) => `${i ? "In " + i + " day" + (i > 1 ? "s" : "") : "Today"}: ${v} due`)}</div>
+    </div>`;
+}
+// One tooltip for every chart mark.
+document.addEventListener("pointerover", e => { const m = e.target.closest("[data-tip]"); const t = $("tip");
+  if (!m){ t.classList.remove("on"); return; } t.textContent = m.dataset.tip; const r = m.getBoundingClientRect();
+  t.style.left = Math.min(innerWidth - t.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - t.offsetWidth / 2)) + "px"; t.style.top = Math.max(8, r.top - 34) + "px"; t.classList.add("on"); });
+// On the computer, refresh from Anki when the app opens (quietly; the phone just shows the synced snapshot).
+if (!TOUCH && AK && AK.deck) setTimeout(() => ankiRefresh(true), 1500);
+
 // ---- GitHub sync: progress.json + notes.md in a private repository, via the contents API ----
 // Connection settings (repository, branch, token) are shared by every app on this site; dirty/last-sync are per app.
 const SYNCSTORE = "hp-sync", SYNCSTATE = K("sync-state");
@@ -930,6 +1103,7 @@ function refreshAfterSync(){
   topUp();
   if (!$("v-units").classList.contains("hidden")) renderUnits();
   else if (!$("v-review").classList.contains("hidden") && !typing) renderReview();
+  else if (!$("v-anki").classList.contains("hidden")) renderAnki();
   else if (!$("v-notes").classList.contains("hidden")) renderNotes();
   else if (!$("v-session").classList.contains("hidden") && A && !typing && !$("quiz").classList.contains("hidden")) show();
 }
@@ -953,6 +1127,7 @@ async function syncNow(){
       let ok = true;
       if (pText !== rp.text || rp.legacy){ const sha = await putFile(APP.dir + "progress.json", pText, rp.sha); if (sha === null) ok = false; }
       if (ok && (N.text !== (rn.text ?? "") || (rn.legacy && N.text))){ const sha = await putFile(APP.dir + "notes.md", N.text, rn.sha); if (sha === null) ok = false; else { N.base = N.text; saveNotes(); } }
+      if (ok) ok = await syncAnki();
       if (ok){ SC.dirty = false; SC.at = Date.now(); saveSC(); break; }
       if (attempt === 2) throw new Error("kept changing on GitHub, try again");
     }
@@ -960,7 +1135,7 @@ async function syncNow(){
   } catch(e){ setSync("err", e.message); }
   finally { syncing = false; if (again){ again = false; syncNow(); } }
 }
-$("syncBtn").onclick = () => { $("sRepo").value = SC.repo; $("sBranch").value = SC.branch; $("sToken").value = SC.token; $("syncDlg").showModal(); };
+$("syncBtn").onclick = () => { $("sRepo").value = SC.repo; $("sBranch").value = SC.branch; $("sToken").value = SC.token; deckOptions([]); $("syncDlg").showModal(); };
 $("sSave").onclick = () => {
   SC.repo = $("sRepo").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/\.git$|\/$/g, "");
   SC.branch = $("sBranch").value.trim() || "main"; SC.token = $("sToken").value.trim(); SC.dirty = true; saveSC(); syncNow();
@@ -976,11 +1151,11 @@ setSync(SC.token ? (SC.at ? "ok" : "busy") : "off");
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../sw.js", {scope:"../"}).catch(() => {});
 // Remember the app for the launcher; hide what this app does not have.
 try{ localStorage.setItem("hp-last-app", APP.id); }catch(e){}
-if (!APP.path) document.querySelector('.nav[data-view="path"]').classList.add("hidden");
+if (!APP.path){ document.querySelector('.nav[data-view="path"]').classList.add("hidden"); $("segTheory").classList.add("hidden"); }
 if (location.protocol === "file:") $("appsLink").classList.add("hidden");
 
 let first = "session"; try{ first = localStorage.getItem(VIEWSTORE) || "session"; }catch(e){}
-showView(["overview","session","review"].concat(APP.path ? ["path"] : []).includes(first) ? first : "session");
+showView(["overview","session","review","anki"].concat(APP.path ? ["path"] : []).includes(first) ? first : "session");
 syncNow();
 </script>
 </body>
