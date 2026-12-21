@@ -105,7 +105,7 @@
 .t-meaning { font-weight: 500; font-size: 24px; line-height: 1.3; color: var(--on-primary); }
 .t-bullet { position: relative; padding-left: 34px; margin-top: 52px !important; }
 .t-bullet > i { position: absolute; left: 0; top: 16px; width: 12px; height: 12px; background: var(--gold); transform: rotate(45deg); }
-.t-proc { position: absolute; left: 400px; right: 96px; top: 96px; bottom: 96px; display: flex; flex-direction: column; gap: 40px; }
+.t-proc { position: absolute; left: 96px; right: 400px; top: 96px; bottom: 96px; display: flex; flex-direction: column; gap: 40px; }
 .t-slot { position: relative; flex: none; width: 584px; height: 438px; overflow: hidden; border-radius: var(--radius-lg); background: var(--wash);
   display: flex; align-items: center; justify-content: center; color: var(--ink-muted); font-size: 22px; font-weight: 500; }
 .t-slot img { position: absolute; max-width: none; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
@@ -188,9 +188,9 @@ dialog .shots img { height: 220px; border-radius: 4px; flex: none; }
 </head>
 <body class="studio">
 <header class="top">
-  <a class="back" href="../">← All apps</a>
+  <a class="back" href="../">← Gate</a>
   <div class="brand"><span class="mini-seal">鏡</span>Hubris</div>
-  <div class="sync" id="sync"><span class="dot"></span><span class="txt" id="syncTxt">Sync off</span><button class="ghost" id="syncBtn" type="button">Sync</button></div>
+  <div class="sync" id="sync" style="display:none"><span class="dot"></span><span class="txt" id="syncTxt">Sync off</span><button class="ghost" id="syncBtn" type="button">Sync</button></div>
 </header>
 
 <main class="wrap">
@@ -217,7 +217,7 @@ dialog .shots img { height: 220px; border-radius: 4px; flex: none; }
     <div class="pv-box" id="pvBox"><div class="pv" id="pv"><div class="pv-canvas" id="pvCanvas"></div></div></div>
     <div class="actions">
       <button type="button" class="gold" id="exportBtn">Export PNG</button>
-      <button type="button" id="carouselBtn">Export carousel</button>
+      <button type="button" id="carouselBtn" style="display:none">Export carousel</button>
     </div>
     <div class="note" id="note">1080 × 1350 PNG. On the phone the share sheet opens (Instagram, Save Image); on the PC the file downloads.</div>
   </div>
@@ -252,7 +252,7 @@ function toast(msg, ms = 2600){ const t = $("toast"); t.textContent = msg; t.cla
 const PROJECTS = {
   blossom:  {name: "Spirit Blossom", short: "SB",   seal: "桜",   sw: "#4a1d8c"},
   heavenly: {name: "Heavenly Path",  short: "HP",   seal: "天道", sw: "#8e1414"},
-  stone:    {name: "Photo dump",     short: "Dump", seal: "録",   sw: "#2b2a2e"},
+  stone:    {name: "Hubris",         short: "Hubris", seal: "録",   sw: "#2b2a2e"},
 };
 // The twin braid on the 1080 × 1350 canvas, centred on x = 880; side "left" mirrors it.
 function VerticalOrnament(side = "right"){
@@ -286,7 +286,7 @@ let EXPORTING = false;
 
 /* ===== The 7 templates ===== */
 const SLOT_W = 584, SLOT_H = 438;   // the 4:3 picture slot of the process slides
-const TYPES = {cover: "Weekly cover", process: "Process slide", announcement: "Announcement"};
+const TYPES = {cover: "Weekly cover", process: "Knowledge slide"};
 const coverFields = [
   {k: "week", label: "Week", num: true, week: true},
   {k: "newWords", label: "New words this week", num: true},
@@ -364,8 +364,8 @@ function processSlide(p, d){
     ? `<div class="t-slot has-photo" data-slot>${photoImg(ph, d.crop)}</div>`
     : `<div class="t-slot" data-slot>${EXPORTING ? "" : (d.hasPhoto ? "Add the photo on this device" : "Process shot")}</div>`;
   return Post(p,
-    VerticalOrnament("left")
-    + `<div class="t-proc"><div class="duo-kicker"><span>Week ${val(d, "week", "03", v => esc(pad(v)))} · Process</span></div>`
+    `<div style="position:absolute;inset:0;transform:translateX(28px);pointer-events:none">${VerticalOrnament("right")}</div>`
+    + `<div class="t-proc"><div class="duo-kicker"><span>Week ${val(d, "week", "03", v => esc(pad(v)))} · Knowledge</span></div>`
     + `<h1 style="margin:0;font-family:var(--font-sans);font-size:56px;line-height:1.05;font-weight:800;color:var(--primary)">${val(d, "title", "What you worked on", nl)}</h1>`
     + slot
     + `<p style="margin:0;font-size:28px;line-height:1.4;color:var(--ink)">${val(d, "text", "Two or three sentences on this week's progress.", nl)}</p>`
@@ -374,10 +374,8 @@ function processSlide(p, d){
 const TEMPLATES = {
   "blossom-cover":        {p: "blossom",  t: "cover",        fields: coverFields, render: d => weeklyCover("blossom", d)},
   "blossom-process":      {p: "blossom",  t: "process",      fields: procFields,  render: d => processSlide("blossom", d)},
-  "blossom-announcement": {p: "blossom",  t: "announcement", fields: annFields,   render: d => announcement("blossom", d)},
   "heavenly-cover":       {p: "heavenly", t: "cover",        fields: coverFields, render: d => weeklyCover("heavenly", d)},
   "heavenly-process":     {p: "heavenly", t: "process",      fields: procFields,  render: d => processSlide("heavenly", d)},
-  "heavenly-announcement":{p: "heavenly", t: "announcement", fields: annFields,   render: d => announcement("heavenly", d)},
   "stone-cover":          {p: "stone",    t: "cover", fields: [
     {k: "year", label: "Year", num: true}, {k: "week", label: "Week", num: true, week: true},
     {k: "line1", label: "Line 1", full: true}, {k: "line2", label: "Line 2", full: true}, {k: "line3", label: "Line 3", full: true},
@@ -436,9 +434,10 @@ let DB = {version: 1, drafts: {}};
 try { const j = JSON.parse(localStorage.getItem(LS)); if (j && j.drafts) DB = j; } catch(e){}
 let UI = {p: "blossom", t: "cover", id: null};
 try { Object.assign(UI, JSON.parse(localStorage.getItem(LSUI)) || {}); } catch(e){}
+if (!TYPES[UI.t]) { UI.t = "cover"; UI.id = null; }
 let SS = {dirty: false, at: 0, sha: null};
 try { Object.assign(SS, JSON.parse(localStorage.getItem(LSSYNC)) || {}); } catch(e){}
-const live = () => Object.values(DB.drafts).filter(d => !d.deleted);
+const live = () => Object.values(DB.drafts).filter(d => !d.deleted && TEMPLATES[d.tpl]);   // announcement drafts are no longer offered
 function persist(){ try { localStorage.setItem(LS, JSON.stringify(DB)); localStorage.setItem(LSUI, JSON.stringify(UI)); localStorage.setItem(LSSYNC, JSON.stringify(SS)); } catch(e){ toast("Could not save locally: " + e.message); } }
 let current = null;   // the draft on screen; a fresh one is only stored once edited
 
@@ -474,7 +473,7 @@ function buildPicker(){
   $("projSeg").innerHTML = Object.entries(PROJECTS).map(([k, v]) =>
     `<button type="button" data-p="${k}" class="${UI.p === k ? "on" : ""}"><span class="sw" style="background:${v.sw};box-shadow:0 0 0 1px #b8953f"></span>${v.name}</button>`).join("");
   $("typeSeg").innerHTML = Object.entries(TYPES).map(([k, v]) =>
-    `<button type="button" data-t="${k}" class="${UI.t === k ? "on" : ""}" ${TEMPLATES[`${UI.p}-${k}`] ? "" : "disabled"}>${{cover: "Cover", process: "Process", announcement: "Announcement"}[k]}</button>`).join("");
+    `<button type="button" data-t="${k}" class="${UI.t === k ? "on" : ""}" ${TEMPLATES[`${UI.p}-${k}`] ? "" : "disabled"}>${{cover: "Cover", process: "Knowledge"}[k]}</button>`).join("");
 }
 $("projSeg").onclick = e => { const b = e.target.closest("button[data-p]"); if (!b) return; UI.p = b.dataset.p; if (!TEMPLATES[`${UI.p}-${UI.t}`]) UI.t = "cover"; openLatest(); };
 $("typeSeg").onclick = e => { const b = e.target.closest("button[data-t]"); if (!b || b.disabled) return; UI.t = b.dataset.t; openLatest(); };
