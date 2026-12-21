@@ -13,6 +13,18 @@
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <title>Heavenly Path</title>
+<script>
+/* Installed on iOS, the page can come out shorter than the screen by the status-bar and home-bar insets,
+   leaving an empty band at the bottom. --vgap is that missing height; the layout stretches down by it. */
+(function(){
+  if (!navigator.standalone) return;
+  var fix = function(){
+    var portrait = innerHeight >= innerWidth, full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    var gap = full - innerHeight; document.documentElement.style.setProperty("--vgap", (gap > 2 && gap < 160 ? gap : 0) + "px");
+  };
+  fix(); addEventListener("resize", fix); addEventListener("pageshow", fix); addEventListener("orientationchange", function(){ setTimeout(fix, 300); });
+})();
+</script>
 <style>
 /* Practice app shell, dark. Default theme = Spirit Blossom (violet + gold); :root{
   --bg:#0d0908; --panel:#150e0c; --card:#1e1310; --card-hi:#271915;
@@ -293,7 +305,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   .app,.app.collapsed{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
   /* Installed on iOS, 100vh/100dvh can come out shorter than the screen by the status-bar and home-bar
      insets, leaving a band under the tab bar. Pinning the shell to all four edges always fills the screen. */
-  .app{position:fixed;inset:0;height:auto}
+  .app{position:fixed;inset:0;height:auto;bottom:calc(-1 * var(--vgap,0px))}
   .side{order:2;flex-direction:row;align-items:stretch;justify-content:space-around;gap:0;overflow:visible;
     padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
   .side .brand,.side .sec,.side .grow,.side .util{display:none}
