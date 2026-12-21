@@ -37,7 +37,7 @@ body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:ant
 .sync.on i{background:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:40px}
 
-.tile{position:relative;display:flex;min-height:420px;overflow:hidden;border-radius:18px;text-decoration:none;color:var(--fg);
+.tile{position:relative;display:flex;min-height:340px;overflow:hidden;border-radius:18px;text-decoration:none;color:var(--fg);
   border:1px solid rgba(var(--gold-rgb),.22);
   background:radial-gradient(90% 60% at 0% 0%,rgba(var(--glow-rgb),.28),transparent 70%),radial-gradient(70% 50% at 100% 100%,rgba(var(--glow-rgb),.18),transparent 70%),var(--tbg);
   transition:transform .15s,border-color .15s,box-shadow .15s}
@@ -57,9 +57,6 @@ body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:ant
 .open i{width:7px;height:7px;background:rgb(var(--gold-rgb));transform:rotate(45deg);flex:none}
 .open b{font-weight:600;margin-right:-.32em}
 .tile:hover .open{letter-spacing:.38em;box-shadow:inset 0 0 0 3px var(--tbg),inset 0 0 0 4px rgba(var(--gold-rgb),.7),0 14px 36px -10px rgba(var(--glow-rgb),1)}
-.stats{display:flex;gap:22px;margin-top:auto;padding-top:18px;border-top:1px solid rgba(var(--gold-rgb),.25)}
-.stats b{display:block;font:900 26px/1 "Segoe UI",system-ui,sans-serif;color:var(--tlight)}
-.stats span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tmuted)}
 
 
 .pillar{width:56px;flex:none;align-self:stretch;margin-right:6px}
@@ -68,8 +65,7 @@ body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:ant
 .sb{--tbg:#1a1524;--glow-rgb:106,63,196;--gold-rgb:209,173,95;--p0:#4a1d8f;--p1:#5f2bb3;--tlight:#b9a3f0;--tmuted:#a39bb6;--line2:#7b4fd6;--dot:#9b7be6}
 .hp{--tbg:#1e1310;--glow-rgb:170,36,28;--gold-rgb:214,162,30;--p0:#8e1414;--p1:#a81d17;--tlight:#f08a7c;--tmuted:#b9a398;--line2:#c0392b;--dot:#ffb02e}
 .st{--tbg:#1a191c;--glow-rgb:120,118,126;--gold-rgb:184,149,63;--p0:#2b2a2e;--p1:#46454b;--tlight:#d8d4cc;--tmuted:#a9a7ad;--line2:#8d8b92;--dot:#d8d4cc}
-.foot{margin-top:34px;color:var(--dim);font-size:13px}
-@media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}.tile{min-height:360px}.grid{margin-top:28px}}
+@media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}.tile{min-height:300px}.grid{margin-top:28px}}
 </style>
 </head>
 <body>
@@ -91,11 +87,10 @@ body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:ant
 
 <div class="wrap">
   <div class="top">
-    <span class="seal" lang="ja">道</span><span class="word">Heavenly Path × Spirit Blossom</span>
+    <span class="seal" lang="ja">道</span>
     <span class="sync" id="sync"><i></i><span></span></span>
   </div>
   <div class="grid" id="grid"></div>
-  <p class="foot">Progress and notes sync through GitHub once a token is set in any app.</p>
 </div>
 
 <script>
@@ -104,22 +99,13 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
 const last = (() => { try { return localStorage.getItem("hp-last-app"); } catch(e){ return null; } })();
 
-// Progress per practice app, read from the app's own saved state on this device.
-function progress(id){
-  const p = read(`${id}-progress-v2`) || {units:{}};
-  let passed = 0, started = 0;
-  for (const r of Object.values(p.units || {})){ started++; for (const v of Object.values(r.verdicts || {})) if (v === "Passed") passed++; }
-  return {passed, started};
-}
 const tiles = LAUNCH.apps.map(a => {
-  const pr = progress(a.id), soon = !a.units;
-  return {cls:a.cls, href:`${a.id}/`, id:a.id, seal:a.seal, lang:a.lang, kicker:a.kicker, name:a.name, desc:a.desc,
-    pill: soon ? "Coming soon" : (last === a.id ? "Last used" : ""),
-    stats: soon ? [] : [[a.units, "units"], [a.questions.toLocaleString(), "questions"], [pr.passed, "passed"]]};
+  const soon = !a.units;
+  return {cls:a.cls, href:`${a.id}/`, id:a.id, seal:a.seal, lang:a.lang, kicker:a.kicker, name:a.name,
+    pill: soon ? "Coming soon" : (last === a.id ? "Last used" : "")};
 });
-tiles.push({cls:"st", href:"studio/", id:"studio", seal:"録", lang:"ja", kicker:"Instagram", name:"Post Studio",
-  desc:"Fill in this week's cover, announcement and process slides, then export them for Instagram.",
-  pill: !LAUNCH.studio ? "Coming soon" : (last === "studio" ? "Last used" : ""), stats:[]});
+tiles.push({cls:"st", href:"studio/", id:"studio", seal:"鏡", lang:"ja", kicker:"Instagram", name:"Hubris",
+  pill: !LAUNCH.studio ? "Coming soon" : (last === "studio" ? "Last used" : "")});
 
 document.getElementById("grid").innerHTML = tiles.map(t => `
   <a class="tile ${t.cls}" href="${t.href}" data-id="${t.id}">
@@ -128,8 +114,6 @@ document.getElementById("grid").innerHTML = tiles.map(t => `
       <div class="tName">${esc(t.name)}</div>
       <div class="orn"><i></i><svg><use href="#ornS"/></svg><i></i></div>
       <span class="open"><i></i><b>Ascend</b><i></i></span>
-      ${t.stats.length ? `<div class="stats">${t.stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>` : `<div class="stats" style="border:0"></div>`}
-
     </div>
     <svg class="pillar" aria-hidden="true"><use href="#pillar"/></svg>
   </a>`).join("");
