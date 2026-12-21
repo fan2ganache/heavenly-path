@@ -275,6 +275,9 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 @media (max-width:820px){
   /* phone: content on top, app-style tab bar at the bottom */
   .app,.app.collapsed{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  /* Installed on iOS, 100vh/100dvh can come out shorter than the screen by the status-bar and home-bar
+     insets, leaving a band under the tab bar. Pinning the shell to all four edges always fills the screen. */
+  .app{position:fixed;inset:0;height:auto}
   .side{order:2;flex-direction:row;align-items:stretch;justify-content:space-around;gap:0;overflow:visible;
     padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
   .side .brand,.side .sec,.side .grow,.side .util{display:none}
