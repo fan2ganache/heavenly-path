@@ -1385,7 +1385,6 @@ $("nView").onclick = () => { notesMode = "view"; renderNotes(); };
 // ---- Anki: one deck's statistics from AnkiConnect (Anki desktop), kept as a snapshot and synced as anki.json ----
 const AKSTORE = K("anki"), ANKI_URL = "http://127.0.0.1:8765";
 let AK = null; try { AK = JSON.parse(localStorage.getItem(AKSTORE)); } catch(e){}
-let akSample = false;
 const saveAK = () => { try{ localStorage.setItem(AKSTORE, JSON.stringify(AK)); }catch(e){} };
 async function ac(action, params = {}, ms = 20000){
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
@@ -1467,19 +1466,15 @@ function bars(vals, labels, tipFn, cls = ""){
     <div class="axis">${labels.map(l => `<span>${esc(l)}</span>`).join("")}</div>`;
 }
 function renderAnki(){
-  const A2 = akSample ? sampleAK() : AK, body = $("akBody");
+  // Until a real deck has been read, show sample statistics, clearly labelled, with the setup steps below.
+  const akSample = !AK || !AK.at, A2 = akSample ? sampleAK() : AK, body = $("akBody");
   const nf = n => Number(n).toLocaleString();
-  if (!A2 || !A2.at){
-    $("akSub").textContent = AK && AK.deck ? `Deck “${AK.deck}”: no statistics yet.` : "No deck chosen yet.";
-    body.innerHTML = `<div class="akhelp"><b>Connect your Anki deck (once, on the computer)</b><ol>
+  const help = akSample ? `<div class="akhelp"><b>Connect your Anki deck (once, on the computer)</b><ol>
       <li>In Anki desktop: Tools → Add-ons → Get Add-ons, code <code>2055492159</code> (AnkiConnect), then restart Anki.</li>
       <li>Tools → Add-ons → AnkiConnect → Config: add <code>${esc(location.origin)}</code> to <code>webCorsOriginList</code>.</li>
-      <li>Here: Sync → Load decks → pick the deck. Statistics refresh whenever Anki is open, and sync to the phone.</li></ol>
-      <button class="btn sm" id="akDemo">Show sample data</button></div>`;
-    $("akDemo").onclick = () => { akSample = true; renderAnki(); };
-    return;
-  }
-  $("akSub").innerHTML = `Deck “${esc(A2.deck)}” · updated ${new Date(A2.at).toLocaleString([], {dateStyle:"medium", timeStyle:"short"})}` + (akSample ? `<br><span class="sample">Sample data, not your deck</span>` : "");
+      <li>Here: Sync → Load decks → pick the deck. Statistics refresh whenever Anki is open, and sync to the phone.</li></ol></div>` : "";
+  $("akSub").innerHTML = (akSample ? (AK && AK.deck ? `Deck “${esc(AK.deck)}”: no statistics read yet.` : "No deck connected yet.") + `<br><span class="sample">Sample data, not your deck</span>`
+    : `Deck “${esc(A2.deck)}” · updated ${new Date(A2.at).toLocaleString([], {dateStyle:"medium", timeStyle:"short"})}`);
   const day = i => akDay(Date.now() - i * 864e5), get = i => A2.days[day(i)] || [0, 0, 0, 0, 0];
   let streak = 0; for (let i = get(0)[0] ? 0 : 1; get(i)[0]; i++) streak++;
   let ok = 0, tot = 0; for (let i = 0; i < 30; i++){ ok += get(i)[1]; tot += get(i)[2]; }
@@ -1500,7 +1495,7 @@ function renderAnki(){
         <div class="stack">${states.filter(([k]) => st[k]).map(([k, l, o]) => `<i style="flex:${st[k]};background:${col(o)}" data-tip="${l}: ${nf(st[k])} (${Math.round(st[k] / total * 100)}%)"></i>`).join("")}</div>
         <div class="legend">${states.map(([k, l, o]) => `<span><i style="background:${col(o)}"></i>${l} <b>${nf(st[k] || 0)}</b></span>`).join("")}</div></div>
       <div class="akc"><h3>Due in the next two weeks</h3><p>Review cards by due day</p>${bars(A2.forecast || [], ["Today", "1 wk", "2 wk"], (v, i) => `${i ? "In " + i + " day" + (i > 1 ? "s" : "") : "Today"}: ${v} due`)}</div>
-    </div>`;
+    </div>${help}`;
 }
 // One tooltip for every chart mark.
 document.addEventListener("pointerover", e => { const m = e.target.closest("[data-tip]"); const t = $("tip");
