@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121114">
+<title>Post Studio</title>
+<link rel="stylesheet" href="../fonts/fonts.css" id="fontsCss">
+<style>
+/* ===== duo design system: tokens.css (Heavenly Path × Spirit Blossom) ===== */
+:root, [data-theme="heavenly"] {
+  --paper: #fbf3e6; --paper-raised: #ffffff; --wash: #f6dccf; --line: #e3cdb9; --ink: #1e1412; --ink-muted: #5f4a43;
+  --primary: #8e1414; --primary-deep: #5a0b0b; --primary-soft: #e4605a; --petal: #f2a7a0; --gold: #d6a21e; --gold-deep: #8a6410;
+  --on-primary: #fff8ee; --halo: #ffb02e;
+}
+[data-theme="blossom"] {
+  --paper: #f7f4fb; --paper-raised: #ffffff; --wash: #e6dbf6; --line: #d9cdeb; --ink: #1c1430; --ink-muted: #5b4f72;
+  --primary: #4a1d8c; --primary-deep: #2a1152; --primary-soft: #b499e6; --petal: #f1b8d2; --gold: #c8a24c; --gold-deep: #7a5f1e;
+  --on-primary: #faf7ff; --halo: #d6b8ff;
+}
+[data-theme="stone"] {
+  --paper: #efeeec; --paper-raised: #ffffff; --wash: #e2e0dc; --line: #d1cfcb; --ink: #18171a; --ink-muted: #5c5a60;
+  --primary: #2b2a2e; --primary-deep: #121114; --primary-soft: #a9a7ad; --petal: #cfcdd1; --gold: #b8953f; --gold-deep: #7a6224;
+  --on-primary: #efeeec; --halo: #d8d4cc;
+}
+:root {
+  --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 40px; --space-5: 64px; --space-6: 96px;
+  --radius-none: 0px; --radius-sm: 6px; --radius-lg: 28px; --radius-pill: 999px;
+  --canvas-width: 1080px; --canvas-post: 1350px;
+  /* Studio change: Noto Serif JP (and SC when present) after each Latin face, so CJK typed into any field
+     renders with the bundled font on every device instead of a system fallback. */
+  --font-display: "Playfair Display", "Noto Serif JP", Georgia, serif;
+  --font-poster: "Unbounded", "Poppins", "Noto Serif JP", sans-serif;
+  --font-sans: "Poppins", "Noto Serif JP", system-ui, sans-serif;
+  --font-kanji: "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif;
+}
+[data-theme="heavenly"] { --font-kanji: "Noto Serif SC", "Noto Serif JP", serif; }
+
+/* ===== duo design system: components/bundle.css (sizes at the 1080 canvas, × --u) ===== */
+.duo-post { position: relative; overflow: hidden; box-sizing: border-box; flex: none; background: var(--paper); color: var(--ink); font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+.duo-post * { box-sizing: border-box; }
+.duo-post h1, .duo-post h2, .duo-post p { margin: 0; }
+.duo-wash { position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(60% 42% at 4% 0%, var(--wash) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(55% 40% at 100% 100%, var(--wash) 0%, rgba(255, 255, 255, 0) 70%); }
+.duo-post-primary { background: radial-gradient(75% 60% at 50% 44%, var(--primary) 0%, var(--primary-deep) 100%); color: var(--on-primary); }
+.duo-vorn { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.duo-vorn .v-primary-line { fill: none; stroke: var(--primary); stroke-width: 6; }
+.duo-vorn .v-gold-line { fill: none; stroke: var(--gold); stroke-width: 4.5; }
+.duo-vorn .v-gold-hair { fill: none; stroke: var(--gold); stroke-width: 2.5; }
+.duo-vorn .v-gold-ring { fill: none; stroke: var(--gold); stroke-width: 5; stroke-linejoin: round; }
+.duo-vorn .v-gold-fill { fill: var(--gold); }
+.duo-vorn .v-primary-fill { fill: var(--primary); }
+.duo-vorn .v-blade { fill: var(--primary); stroke: var(--gold); stroke-width: 3; }
+.duo-ornament { display: block; width: calc(var(--u, .5) * 380px); height: calc(var(--u, .5) * 28px); overflow: visible; }
+.duo-ornament .o-line { stroke: var(--gold); stroke-width: 2.5; }
+.duo-ornament .o-fill { fill: var(--gold); }
+.duo-ornament .o-ring { fill: none; stroke: var(--gold); stroke-width: 2.5; }
+.duo-seal { display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: calc(var(--u, .5) * 96px); height: calc(var(--u, .5) * 96px); border-radius: var(--radius-sm);
+  background: var(--primary); color: var(--on-primary); font-family: var(--font-kanji); font-weight: 700;
+  font-size: calc(var(--u, .5) * 40px); line-height: 1; writing-mode: vertical-rl; letter-spacing: .04em; }
+.duo-seal.seal-brush { font-family: "Yuji Boku", "Noto Serif JP", serif; font-weight: 400; font-size: 72px; letter-spacing: 0; }
+.duo-tag { display: inline-flex; align-items: center; white-space: nowrap; font-family: var(--font-sans); font-weight: 600;
+  font-size: calc(var(--u, .5) * 26px); line-height: 1; letter-spacing: .01em;
+  padding: calc(var(--u, .5) * 16px) calc(var(--u, .5) * 34px); border-radius: var(--radius-pill); border: max(1px, calc(var(--u, .5) * 3px)) solid transparent; }
+.duo-tag-solid { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.duo-tag-outline { border-color: var(--ink); color: var(--ink); }
+.duo-tag-light { border-color: var(--on-primary); color: var(--on-primary); }
+.duo-dots { display: inline-flex; gap: calc(var(--u, .5) * 14px); align-items: center; }
+.duo-dot { width: calc(var(--u, .5) * 20px); height: calc(var(--u, .5) * 20px); border-radius: var(--radius-pill); background: var(--primary-soft); }
+.duo-dot-on { background: var(--primary); width: calc(var(--u, .5) * 44px); }
+.duo-update { position: absolute; left: calc(var(--u) * 96px); top: calc(var(--u) * 96px); bottom: calc(var(--u) * 96px); width: 58%; display: flex; flex-direction: column; align-items: flex-start; }
+.duo-kicker { display: flex; align-items: center; gap: calc(var(--u) * 24px); font-weight: 600; font-size: calc(var(--u) * 22px); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); }
+.duo-week-label { margin-top: calc(var(--u) * 72px); font-weight: 600; font-size: calc(var(--u) * 22px); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep); }
+.duo-week { font-family: var(--font-display); font-weight: 900; font-size: calc(var(--u) * 220px); line-height: .85; color: var(--primary); }
+.duo-sub { font-size: calc(var(--u) * 28px); line-height: 1.4; color: var(--ink-muted); margin-top: calc(var(--u) * 24px) !important; }
+.duo-ann-top { position: absolute; left: calc(var(--u) * 96px); right: calc(var(--u) * 96px); top: calc(var(--u) * 80px); display: flex; justify-content: space-between;
+  font-weight: 600; font-size: calc(var(--u) * 22px); letter-spacing: .14em; text-transform: uppercase; color: var(--on-primary); }
+.duo-ann-title { position: absolute; left: calc(var(--u) * 64px); right: calc(var(--u) * 64px); top: 44%; transform: translateY(-50%); text-align: center;
+  font-family: var(--font-poster); font-weight: 800; font-size: calc(var(--u) * 150px); line-height: .9; letter-spacing: -.01em; text-transform: uppercase;
+  color: var(--on-primary); text-shadow: 0 0 calc(var(--u) * 14px) var(--halo), 0 0 calc(var(--u) * 56px) var(--halo); }
+.duo-ann-foot { position: absolute; left: calc(var(--u) * 96px); right: calc(var(--u) * 96px); bottom: calc(var(--u) * 96px); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 32px); text-align: center; }
+.duo-ann-sub { font-size: calc(var(--u) * 28px); line-height: 1.4; color: var(--on-primary); max-width: 80%; }
+
+/* Template parts written inline in the originals, collected here */
+.t-stats { width: 100%; margin-top: 44px; display: flex; flex-direction: column; }
+.t-stat { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 44px 0; border-top: 1.5px solid var(--line); }
+.t-stat:first-child { border-top: 3px solid var(--gold); }
+.t-stat:last-child { border-bottom: 1.5px solid var(--line); }
+.t-stat-k { max-width: 270px; font-weight: 600; font-size: 20px; line-height: 1.3; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); }
+.t-stat-v { font-family: var(--font-sans); font-weight: 800; font-size: 76px; line-height: 1; color: var(--primary); white-space: nowrap; }
+.t-unit { font-family: var(--font-sans); font-size: 32px; font-weight: 600; color: var(--gold-deep); }
+.t-card { width: 100%; margin-top: auto; margin-bottom: 56px; padding: 8px; border-radius: 22px; border: 3px solid var(--gold);
+  background: radial-gradient(90% 150% at 50% 40%, var(--primary) 0%, var(--primary-deep) 100%); color: var(--on-primary); }
+.t-card-in { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 26px 22px; border-radius: 15px; border: 1.5px solid var(--gold); }
+.t-card-head { width: 100%; display: flex; align-items: center; gap: 16px; }
+.t-rule { flex: 1; height: 2px; background: var(--gold); }
+.t-dia { flex: none; width: 9px; height: 9px; background: var(--gold); transform: rotate(45deg); }
+.t-card-label { font-weight: 600; font-size: 16px; letter-spacing: .14em; text-transform: uppercase; color: var(--halo); white-space: nowrap; }
+.t-word-row { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.t-word { font-family: var(--font-kanji); font-weight: 700; font-size: 52px; line-height: 1.05; color: var(--on-primary); text-shadow: 0 0 12px var(--halo), 0 0 32px var(--halo); }
+.t-meaning { font-weight: 500; font-size: 24px; line-height: 1.3; color: var(--on-primary); }
+.t-bullet { position: relative; padding-left: 34px; margin-top: 52px !important; }
+.t-bullet > i { position: absolute; left: 0; top: 16px; width: 12px; height: 12px; background: var(--gold); transform: rotate(45deg); }
+.t-proc { position: absolute; left: 400px; right: 96px; top: 96px; bottom: 96px; display: flex; flex-direction: column; gap: 40px; }
+.t-slot { position: relative; flex: none; width: 584px; height: 438px; overflow: hidden; border-radius: var(--radius-lg); background: var(--wash);
+  display: flex; align-items: center; justify-content: center; color: var(--ink-muted); font-size: 22px; font-weight: 500; }
+.t-slot img { position: absolute; max-width: none; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.ph { opacity: .45; }
+
+/* ===== Studio shell: stone theme, dark ===== */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body.studio { margin: 0; min-height: 100vh; background: radial-gradient(80% 50% at 0% 0%, #26242a 0%, #121114 60%) fixed, #121114;
+  color: #efeeec; font: 15px/1.45 "Poppins", system-ui, sans-serif; }
+.studio a { color: #d8c07a; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 12px 20px; padding-top: max(12px, env(safe-area-inset-top));
+  background: rgba(18, 17, 20, .92); backdrop-filter: blur(8px); border-bottom: 1px solid #2c2a30; }
+.top .back { text-decoration: none; font-size: 14px; color: #a9a7ad; white-space: nowrap; }
+.top .back:hover { color: #d8c07a; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: "Playfair Display", serif; font-weight: 900; font-size: 22px; letter-spacing: .01em; }
+.brand .mini-seal { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 5px;
+  background: #2b2a2e; border: 1px solid #b8953f; color: #efeeec; font: 700 17px "Yuji Boku", "Noto Serif JP", serif; }
+.sync { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #a9a7ad; }
+.sync .dot { width: 8px; height: 8px; border-radius: 50%; background: #5c5a60; }
+.sync.ok .dot { background: #6fbf73; } .sync.busy .dot { background: #d8c07a; } .sync.err .dot { background: #e4605a; }
+.sync button { padding: 4px 10px; font-size: 12px; }
+.wrap { display: grid; grid-template-columns: minmax(320px, 400px) 1fr; gap: 24px; padding: 20px; max-width: 1400px; margin: 0 auto; align-items: start; }
+.panel { background: #1b1a1e; border: 1px solid #2c2a30; border-radius: 14px; padding: 16px; }
+.side { display: flex; flex-direction: column; gap: 16px; }
+.h { margin: 0 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #b8953f; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; background: #121114; border-radius: 10px; border: 1px solid #2c2a30; }
+.seg + .seg { margin-top: 8px; }
+.seg button { border: 0; background: transparent; color: #a9a7ad; padding: 8px 6px; border-radius: 7px; font: 500 13px "Poppins", sans-serif; cursor: pointer; }
+.seg button.on { background: #2b2a2e; color: #efeeec; box-shadow: inset 0 0 0 1px #b8953f; }
+.seg button:disabled { opacity: .3; cursor: default; }
+.seg button .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.drafts { display: flex; gap: 6px; align-items: center; }
+.drafts select { flex: 1; min-width: 0; }
+button, .btn { font: 500 14px "Poppins", sans-serif; color: #efeeec; background: #2b2a2e; border: 1px solid #3a383e; border-radius: 9px; padding: 8px 12px; cursor: pointer; }
+button:hover, .btn:hover { border-color: #b8953f; }
+button.gold { background: linear-gradient(#c9a650, #a7852f); color: #18171a; border-color: #d8c07a; font-weight: 600; }
+button.ghost { background: transparent; }
+button:disabled { opacity: .5; cursor: progress; }
+input, select, textarea { width: 100%; font: 15px "Poppins", "Noto Serif JP", sans-serif; color: #efeeec; background: #121114; border: 1px solid #3a383e; border-radius: 8px; padding: 8px 10px; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: #b8953f; }
+textarea { resize: vertical; min-height: 84px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: 12px; color: #a9a7ad; }
+.field .hint { font-size: 11px; color: #7d7b82; }
+.field .hint button { padding: 0 6px; font-size: 11px; border-radius: 5px; margin-left: 4px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.zoom { display: flex; gap: 8px; align-items: center; }
+.zoom input { padding: 0; accent-color: #b8953f; }
+.stage-col { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.pv-box { width: 100%; display: flex; justify-content: center; }
+.pv { position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 14px 50px rgba(0, 0, 0, .55), 0 0 0 1px #2c2a30; background: #000; }
+.pv-canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1350px; transform-origin: 0 0; }
+.pv .t-slot.has-photo { cursor: grab; touch-action: none; }
+.pv .t-slot.has-photo:active { cursor: grabbing; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.note { font-size: 12px; color: #7d7b82; text-align: center; max-width: 520px; }
+.stage { position: fixed; left: -12000px; top: 0; width: 1080px; height: 1350px; pointer-events: none; }
+dialog { background: #1b1a1e; color: #efeeec; border: 1px solid #3a383e; border-radius: 14px; padding: 18px; max-width: min(520px, 94vw); }
+dialog::backdrop { background: rgba(0, 0, 0, .7); }
+dialog .shots { display: flex; gap: 8px; overflow-x: auto; margin: 10px 0 14px; }
+dialog .shots img { height: 220px; border-radius: 4px; flex: none; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #2b2a2e; border: 1px solid #b8953f; color: #efeeec;
+  padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 20; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
+.toast.show { opacity: 1; }
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: 1fr; padding: 12px; gap: 14px; }
+  .stage-col { position: static; order: -1; }
+  .side { display: contents; }
+  .side > .p-pick { order: -2; }
+  .top { padding: 10px 12px; }
+  .brand { font-size: 19px; }
+  .sync .txt { display: none; }
+}
+</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+</head>
+<body class="studio">
+<header class="top">
+  <a class="back" href="../">← All apps</a>
+  <div class="brand"><span class="mini-seal">録</span>Post Studio</div>
+  <div class="sync" id="sync"><span class="dot"></span><span class="txt" id="syncTxt">Sync off</span><button class="ghost" id="syncBtn" type="button">Sync</button></div>
+</header>
+
+<main class="wrap">
+  <div class="side">
+    <section class="panel p-pick">
+      <h3 class="h">Template</h3>
+      <div class="seg" id="projSeg"></div>
+      <div class="seg" id="typeSeg"></div>
+      <h3 class="h" style="margin-top:16px">Draft</h3>
+      <div class="drafts">
+        <select id="draftSel" aria-label="Draft"></select>
+        <button type="button" id="newBtn" title="New draft">New</button>
+        <button type="button" id="dupBtn" title="Duplicate this draft">Copy</button>
+        <button type="button" id="delBtn" title="Delete this draft">Delete</button>
+      </div>
+    </section>
+    <section class="panel">
+      <h3 class="h" id="formTitle">Fields</h3>
+      <form class="fields" id="form" autocomplete="off" onsubmit="return false"></form>
+    </section>
+  </div>
+
+  <div class="stage-col">
+    <div class="pv-box" id="pvBox"><div class="pv" id="pv"><div class="pv-canvas" id="pvCanvas"></div></div></div>
+    <div class="actions">
+      <button type="button" class="gold" id="exportBtn">Export PNG</button>
+      <button type="button" id="carouselBtn">Export carousel</button>
+    </div>
+    <div class="note" id="note">1080 × 1350 PNG. On the phone the share sheet opens (Instagram, Save Image); on the PC the file downloads.</div>
+  </div>
+</main>
+
+<div class="stage" id="stage" aria-hidden="true"></div>
+
+<dialog id="shareDlg">
+  <h3 class="h" id="shareTitle">Ready</h3>
+  <div class="shots" id="shareShots"></div>
+  <div class="row" style="justify-content:flex-end">
+    <button type="button" class="ghost" id="shareClose">Close</button>
+    <button type="button" id="shareSave">Download</button>
+    <button type="button" class="gold" id="shareGo">Share…</button>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+
+<script src="../vendor/modern-screenshot.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nl = s => esc(s).replace(/\n/g, "<br>");
+const pad = (v, n = 2) => { const s = String(v == null ? "" : v).trim(); return /^\d+$/.test(s) ? s.padStart(n, "0") : s; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+let toastT;
+function toast(msg, ms = 2600){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); }
+
+/* ===== duo components, rewritten as HTML/SVG string helpers (from bundle.js) ===== */
+const PROJECTS = {
+  blossom:  {name: "Spirit Blossom", short: "SB",   seal: "桜",   sw: "#4a1d8c"},
+  heavenly: {name: "Heavenly Path",  short: "HP",   seal: "天道", sw: "#8e1414"},
+  stone:    {name: "Photo dump",     short: "Dump", seal: "録",   sw: "#2b2a2e"},
+};
+// The twin braid on the 1080 × 1350 canvas, centred on x = 880; side "left" mirrors it.
+function VerticalOrnament(side = "right"){
+  const g = side === "left" ? ' transform="translate(1080 0) scale(-1 1)"' : "";
+  return `<svg class="duo-vorn" viewBox="0 0 1080 1350" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g${g}>`
+    + `<path class="v-primary-line" d="M880 -60 C1010 105 1010 295 880 460 C750 625 750 805 880 970 C1010 1135 1010 1320 880 1485"/>`
+    + `<path class="v-gold-line" d="M880 -60 C750 105 750 295 880 460 C1010 625 1010 805 880 970 C750 1135 750 1320 880 1485"/>`
+    + `<path class="v-gold-hair" d="M880 -30 C955 110 955 260 880 420"/>`
+    + `<path class="v-gold-hair" d="M880 1456 C955 1316 955 1166 880 1006"/>`
+    + `<circle class="v-gold-fill" cx="880" cy="460" r="12"/><circle class="v-gold-fill" cx="880" cy="970" r="12"/>`
+    + `<path class="v-blade" d="M848 356 C794 270 848 184 902 119 C869 194 869 281 848 356 Z"/>`
+    + `<path class="v-blade" d="M848 1070 C794 1156 848 1242 902 1307 C869 1232 869 1145 848 1070 Z"/>`
+    + `<path class="v-gold-ring" d="M880 637 L907 713 L880 788 L853 713 Z"/>`
+    + `<circle class="v-primary-fill" cx="880" cy="713" r="10"/></g></svg>`;
+}
+const Ornament = () => `<svg class="duo-ornament" viewBox="0 0 380 28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">`
+  + `<line class="o-line" x1="0" y1="14" x2="136" y2="14"/><line class="o-line" x1="244" y1="14" x2="380" y2="14"/>`
+  + `<path class="o-fill" d="M150 14 L162 4 L174 14 L162 24 Z"/><path class="o-fill" d="M206 14 L218 4 L230 14 L218 24 Z"/>`
+  + `<circle class="o-ring" cx="190" cy="14" r="11"/><circle class="o-fill" cx="190" cy="14" r="5"/></svg>`;
+const Seal = (project, text, cls = "") => `<span class="duo-seal ${cls}">${esc(text || PROJECTS[project].seal)}</span>`;
+const ProjectTag = (text, variant = "solid") => `<span class="duo-tag duo-tag-${variant}">${esc(text)}</span>`;
+function CarouselDots(count, active){ // active is 0-based
+  let s = ""; for (let i = 0; i < count; i++) s += `<span class="duo-dot${i === active ? " duo-dot-on" : ""}"></span>`;
+  return `<span class="duo-dots">${s}</span>`;
+}
+const Post = (project, inner, primary = false) =>
+  `<div class="duo-post${primary ? " duo-post-primary" : ""}" data-theme="${project}" style="width:1080px;height:1350px;--u:1">${primary ? "" : '<div class="duo-wash"></div>'}${inner}</div>`;
+// Field value, or the original template's placeholder shown faded in the editor (never in an export).
+const val = (d, k, ph, fmt = x => esc(x)) => { const v = (d.f[k] ?? "").toString(); return v.trim() ? fmt(v) : (EXPORTING ? "" : `<span class="ph">${esc(ph)}</span>`); };
+let EXPORTING = false;
+
+/* ===== The 7 templates ===== */
+const SLOT_W = 584, SLOT_H = 438;   // the 4:3 picture slot of the process slides
+const TYPES = {cover: "Weekly cover", process: "Process slide", announcement: "Announcement"};
+const coverFields = [
+  {k: "week", label: "Week", num: true, week: true},
+  {k: "newWords", label: "New words this week", num: true},
+  {k: "totalWords", label: "Total words learnt", num: true},
+  {k: "hours", label: "Hours", num: true},
+  {k: "minutes", label: "Minutes", num: true},
+  {k: "word", label: "Word of the week", full: false},
+  {k: "meaning", label: "Meaning"},
+];
+const annFields = [
+  {k: "kicker", label: "Kicker", def: "New project"},
+  {k: "date", label: "Date"},
+  {k: "title", label: "Title", full: true},
+  {k: "subtitle", label: "Subtitle", full: true, area: true},
+  {k: "tag", label: "Tag", full: true, def: "Weekly updates start now"},
+];
+const procFields = [
+  {k: "week", label: "Week", num: true, week: true},
+  {k: "title", label: "Title", full: true, area: true, rows: 2},
+  {k: "photo", label: "Photo", full: true, photo: true},
+  {k: "text", label: "Text", full: true, area: true},
+  {k: "dots", label: "Carousel dots", num: true, def: "5"},
+  {k: "active", label: "Active dot (1 = first)", num: true, def: "2"},
+];
+
+function weeklyCover(p, d){
+  const kicker = p === "blossom"
+    ? `<span>Weekly update</span>${Seal(p)}`
+    : `${Seal(p)}<span>HEAVENLY PATH</span>`;
+  const stat = (label, v) => `<div class="t-stat"><div class="t-stat-k">${label}</div><div class="t-stat-v">${v}</div></div>`;
+  const time = `${val(d, "hours", "00", v => esc(pad(v)))}<span class="t-unit" style="margin:0 14px 0 4px">h</span>${val(d, "minutes", "00", v => esc(pad(v)))}<span class="t-unit" style="margin-left:4px">m</span>`;
+  return Post(p,
+    `<div style="position:absolute;inset:0;transform:translateX(28px);pointer-events:none">${VerticalOrnament("right")}</div>`
+    + `<div class="duo-update"><div class="duo-kicker">${kicker}</div>`
+    + `<div class="duo-week-label" style="margin-top:36px">Week</div>`
+    + `<div class="duo-week" style="font-size:128px;margin-bottom:24px">${val(d, "week", "03", v => esc(pad(v)))}</div>`
+    + Ornament()
+    + `<div class="t-stats">`
+    + stat("New words this week", val(d, "newWords", "+00", v => "+" + esc(pad(v.replace(/^\+/, "")))))
+    + stat("Total words learnt", val(d, "totalWords", "0000"))
+    + stat("Immersion time", time)
+    + `</div>`
+    + `<div class="t-card"><div class="t-card-in"><div class="t-card-head"><div class="t-rule"></div><div class="t-dia"></div><div class="t-card-label">Word of the week</div><div class="t-dia"></div><div class="t-rule"></div></div>`
+    + `<div class="t-word-row"><div class="t-word">${val(d, "word", "Word")}</div><div class="t-dia"></div><div class="t-meaning">${val(d, "meaning", "Meaning")}</div></div></div></div>`
+    + `</div>`);
+}
+function dumpCover(d){
+  const bullet = (k, ph, first) => `<p class="duo-sub t-bullet"${first ? ' style="margin-top:96px !important"' : ""}><i></i>${val(d, k, ph, nl)}</p>`;
+  return Post("stone",
+    VerticalOrnament("right")
+    + `<div class="duo-update" style="top:97px"><div class="duo-kicker">${Seal("stone", d.f.seal || "虎", "seal-brush")}</div>`
+    + `<div style="margin-top:56px;font-family:var(--font-display);font-weight:900;font-size:64px;line-height:1;color:var(--ink)">${val(d, "year", String(isoWeek(new Date())[0]))}</div>`
+    + `<div class="duo-week-label" style="margin-top:20px">Week</div>`
+    + `<div class="duo-week">${val(d, "week", "01", v => esc(pad(v)))}</div>`
+    + `<div style="margin-top:44px">${Ornament()}</div>`
+    + bullet("line1", "A line about this week's dump", true) + bullet("line2", "A second line about this week's dump") + bullet("line3", "A third line about this week's dump")
+    + `<div class="t-card" style="padding:6px;border-radius:20px"><div class="t-card-in" style="gap:6px;padding:14px 24px 16px;border-radius:14px">`
+    + `<div class="t-card-head"><div class="t-rule"></div><div class="t-dia"></div><div class="t-card-label">Song of the week</div><div class="t-dia"></div><div class="t-rule"></div></div>`
+    + `<div style="font-family:var(--font-poster);font-weight:800;font-size:28px;line-height:1.05;letter-spacing:-.01em;text-transform:uppercase;text-align:center;color:var(--on-primary)">${val(d, "song", "Title")}</div>`
+    + `<div style="font-weight:500;font-size:20px;line-height:1.3;color:var(--on-primary)">${val(d, "artist", "Artist")}</div>`
+    + `</div></div></div>`);
+}
+function announcement(p, d){
+  return Post(p,
+    `<div class="duo-ann-top"><span>${val(d, "kicker", "New project")}</span><span>${val(d, "date", "Date")}</span></div>`
+    + `<h1 class="duo-ann-title" style="margin:0;font-size:124px">${val(d, "title", PROJECTS[p].name, nl)}</h1>`
+    + `<div class="duo-ann-foot">${(d.f.subtitle || "").trim() || !EXPORTING ? `<p class="duo-ann-sub">${val(d, "subtitle", "One line on what the project is", nl)}</p>` : ""}`
+    + Ornament() + `<span class="duo-tag duo-tag-light">${val(d, "tag", "Weekly updates start now")}</span></div>`, true);
+}
+function processSlide(p, d){
+  const n = Math.max(1, Math.min(12, parseInt(d.f.dots, 10) || 5));
+  const a = Math.max(1, Math.min(n, parseInt(d.f.active, 10) || 2)) - 1;
+  const ph = PHOTOS.get(d.id);
+  const slot = ph
+    ? `<div class="t-slot has-photo" data-slot>${photoImg(ph, d.crop)}</div>`
+    : `<div class="t-slot" data-slot>${EXPORTING ? "" : (d.hasPhoto ? "Add the photo on this device" : "Process shot")}</div>`;
+  return Post(p,
+    VerticalOrnament("left")
+    + `<div class="t-proc"><div class="duo-kicker"><span>Week ${val(d, "week", "03", v => esc(pad(v)))} · Process</span></div>`
+    + `<h1 style="margin:0;font-family:var(--font-sans);font-size:56px;line-height:1.05;font-weight:800;color:var(--primary)">${val(d, "title", "What you worked on", nl)}</h1>`
+    + slot
+    + `<p style="margin:0;font-size:28px;line-height:1.4;color:var(--ink)">${val(d, "text", "Two or three sentences on this week's progress.", nl)}</p>`
+    + `<div style="margin-top:auto;display:flex;align-items:center">${CarouselDots(n, a)}</div></div>`);
+}
+const TEMPLATES = {
+  "blossom-cover":        {p: "blossom",  t: "cover",        fields: coverFields, render: d => weeklyCover("blossom", d)},
+  "blossom-process":      {p: "blossom",  t: "process",      fields: procFields,  render: d => processSlide("blossom", d)},
+  "blossom-announcement": {p: "blossom",  t: "announcement", fields: annFields,   render: d => announcement("blossom", d)},
+  "heavenly-cover":       {p: "heavenly", t: "cover",        fields: coverFields, render: d => weeklyCover("heavenly", d)},
+  "heavenly-process":     {p: "heavenly", t: "process",      fields: procFields,  render: d => processSlide("heavenly", d)},
+  "heavenly-announcement":{p: "heavenly", t: "announcement", fields: annFields,   render: d => announcement("heavenly", d)},
+  "stone-cover":          {p: "stone",    t: "cover", fields: [
+    {k: "year", label: "Year", num: true}, {k: "week", label: "Week", num: true, week: true},
+    {k: "line1", label: "Line 1", full: true}, {k: "line2", label: "Line 2", full: true}, {k: "line3", label: "Line 3", full: true},
+    {k: "song", label: "Song of the week"}, {k: "artist", label: "Artist"}], render: dumpCover},
+};
+
+function isoWeek(now){ // [ISO week-year, ISO week]
+  const t = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y = t.getUTCFullYear(); return [y, Math.ceil(((t - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7)];
+}
+
+/* ===== Photos: kept on this device only (IndexedDB), never synced ===== */
+const PHOTOS = new Map();   // draft id -> {url, w, h}
+let idb;
+function openDB(){ return new Promise((res, rej) => { const r = indexedDB.open("studio", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("photos"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+function idbDo(mode, fn){ return new Promise((res, rej) => { const tx = idb.transaction("photos", mode); const r = fn(tx.objectStore("photos")); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); }
+async function loadPhotos(){
+  try { idb = await openDB(); } catch(e){ return; }
+  const keys = await idbDo("readonly", s => s.getAllKeys());
+  for (const k of keys || []){ const rec = await idbDo("readonly", s => s.get(k)); if (rec && rec.blob) PHOTOS.set(k, {url: URL.createObjectURL(rec.blob), w: rec.w, h: rec.h}); }
+}
+async function putPhoto(id, blob, w, h){
+  if (PHOTOS.has(id)) URL.revokeObjectURL(PHOTOS.get(id).url);
+  PHOTOS.set(id, {url: URL.createObjectURL(blob), w, h});
+  if (idb) await idbDo("readwrite", s => s.put({blob, w, h}, id));
+}
+async function dropPhoto(id){ if (PHOTOS.has(id)){ URL.revokeObjectURL(PHOTOS.get(id).url); PHOTOS.delete(id); } if (idb) await idbDo("readwrite", s => s.delete(id)); }
+// Shrink phone photos to at most 2000 px on the long side: the slot is 584 × 438, zoom up to 4×.
+async function importPhoto(file){
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+  const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+  URL.revokeObjectURL(img.src);
+  const blob = await new Promise(res => c.toBlob(res, "image/jpeg", .92));
+  return {blob, w, h};
+}
+// crop = {x, y}: centre of the slot in image fractions; z >= 1: zoom over "cover" fit.
+function photoBox(ph, crop){
+  const c = crop || {x: .5, y: .5, z: 1};
+  const s = Math.max(SLOT_W / ph.w, SLOT_H / ph.h) * (c.z || 1);
+  const dw = ph.w * s, dh = ph.h * s;
+  const cx = Math.min(1 - SLOT_W / 2 / dw, Math.max(SLOT_W / 2 / dw, c.x)), cy = Math.min(1 - SLOT_H / 2 / dh, Math.max(SLOT_H / 2 / dh, c.y));
+  return {dw, dh, left: SLOT_W / 2 - cx * dw, top: SLOT_H / 2 - cy * dh, cx, cy};
+}
+function photoImg(ph, crop){
+  const b = photoBox(ph, crop);
+  return `<img alt="" src="${ph.url}" style="left:${b.left.toFixed(2)}px;top:${b.top.toFixed(2)}px;width:${b.dw.toFixed(2)}px;height:${b.dh.toFixed(2)}px">`;
+}
+
+/* ===== Drafts: localStorage "studio-drafts", synced as studio/drafts.json ===== */
+const LS = "studio-drafts", LSSYNC = "studio-sync-state", LSUI = "studio-ui";
+let DB = {version: 1, drafts: {}};
+try { const j = JSON.parse(localStorage.getItem(LS)); if (j && j.drafts) DB = j; } catch(e){}
+let UI = {p: "blossom", t: "cover", id: null};
+try { Object.assign(UI, JSON.parse(localStorage.getItem(LSUI)) || {}); } catch(e){}
+let SS = {dirty: false, at: 0, sha: null};
+try { Object.assign(SS, JSON.parse(localStorage.getItem(LSSYNC)) || {}); } catch(e){}
+const live = () => Object.values(DB.drafts).filter(d => !d.deleted);
+function persist(){ try { localStorage.setItem(LS, JSON.stringify(DB)); localStorage.setItem(LSUI, JSON.stringify(UI)); localStorage.setItem(LSSYNC, JSON.stringify(SS)); } catch(e){ toast("Could not save locally: " + e.message); } }
+let current = null;   // the draft on screen; a fresh one is only stored once edited
+
+function lastWeek(p){ return live().filter(d => TEMPLATES[d.tpl].p === p).reduce((m, d) => Math.max(m, parseInt(d.f.week, 10) || 0), 0); }
+function suggestedWeek(p, t){ const w = lastWeek(p); return t === "process" ? Math.max(1, w) : w + 1; }
+function freshDraft(p, t){
+  const tpl = `${p}-${t}`, f = {};
+  for (const fd of TEMPLATES[tpl].fields) if (fd.def) f[fd.k] = fd.def;
+  if (TEMPLATES[tpl].fields.some(fd => fd.week)) f.week = String(suggestedWeek(p, t));
+  if (tpl === "stone-cover") f.year = String(isoWeek(new Date())[0]);
+  if (t === "process"){ const sib = live().filter(d => d.tpl === tpl && d.f.week === f.week); f.active = String(Math.min(12, sib.reduce((m, d) => Math.max(m, parseInt(d.f.active, 10) || 1), 1) + 1)); }
+  return {id: uid(), tpl, f, crop: {x: .5, y: .5, z: 1}, created: Date.now(), updated: 0};
+}
+function draftsFor(p, t){ return live().filter(d => d.tpl === `${p}-${t}`).sort((a, b) => (parseInt(b.f.week, 10) || 0) - (parseInt(a.f.week, 10) || 0) || b.updated - a.updated); }
+function draftLabel(d){
+  const T = TEMPLATES[d.tpl], bits = [];
+  if (d.f.week) bits.push("W" + pad(d.f.week));
+  if (T.t === "process" && d.f.active) bits.push("slide " + d.f.active);
+  const txt = (d.f.title || d.f.word || d.f.line1 || "").replace(/\s+/g, " ").trim();
+  if (txt) bits.push(txt.length > 28 ? txt.slice(0, 27) + "…" : txt);
+  if (T.t === "announcement" && d.f.date) bits.push(d.f.date);
+  return bits.join(" · ") || "Untitled";
+}
+function touch(){
+  current.updated = Date.now();
+  DB.drafts[current.id] = current;
+  UI.id = current.id; SS.dirty = true; persist(); scheduleSync();
+  refreshDraftSel();
+}
+
+/* ===== UI ===== */
+function buildPicker(){
+  $("projSeg").innerHTML = Object.entries(PROJECTS).map(([k, v]) =>
+    `<button type="button" data-p="${k}" class="${UI.p === k ? "on" : ""}"><span class="sw" style="background:${v.sw};box-shadow:0 0 0 1px #b8953f"></span>${v.name}</button>`).join("");
+  $("typeSeg").innerHTML = Object.entries(TYPES).map(([k, v]) =>
+    `<button type="button" data-t="${k}" class="${UI.t === k ? "on" : ""}" ${TEMPLATES[`${UI.p}-${k}`] ? "" : "disabled"}>${{cover: "Cover", process: "Process", announcement: "Announcement"}[k]}</button>`).join("");
+}
+$("projSeg").onclick = e => { const b = e.target.closest("button[data-p]"); if (!b) return; UI.p = b.dataset.p; if (!TEMPLATES[`${UI.p}-${UI.t}`]) UI.t = "cover"; openLatest(); };
+$("typeSeg").onclick = e => { const b = e.target.closest("button[data-t]"); if (!b || b.disabled) return; UI.t = b.dataset.t; openLatest(); };
+function openLatest(){ const list = draftsFor(UI.p, UI.t); openDraft(list[0] || freshDraft(UI.p, UI.t)); }
+function openDraft(d){
+  current = JSON.parse(JSON.stringify(d));
+  const T = TEMPLATES[current.tpl]; UI.p = T.p; UI.t = T.t; UI.id = current.id; persist();
+  buildPicker(); refreshDraftSel(); buildForm(); render();
+}
+function refreshDraftSel(){
+  const list = draftsFor(UI.p, UI.t), sel = $("draftSel");
+  const opts = list.map(d => `<option value="${d.id}">${esc(draftLabel(d))}</option>`);
+  if (!DB.drafts[current.id] || DB.drafts[current.id].deleted) opts.unshift(`<option value="${current.id}">New · ${esc(draftLabel(current))} (not saved)</option>`);
+  sel.innerHTML = opts.join(""); sel.value = current.id;
+}
+$("draftSel").onchange = e => { const d = DB.drafts[e.target.value]; if (d) openDraft(d); };
+$("newBtn").onclick = () => openDraft(freshDraft(UI.p, UI.t));
+$("dupBtn").onclick = () => {
+  const d = JSON.parse(JSON.stringify(current)); d.id = uid(); d.created = Date.now();
+  if (TEMPLATES[d.tpl].t === "process") d.f.active = String((parseInt(d.f.active, 10) || 1) + 1);
+  const ph = PHOTOS.get(current.id); delete d.hasPhoto;
+  openDraft(d); touch(); if (ph) toast("Copied. Pick a new photo for this slide.");
+};
+$("delBtn").onclick = async () => {
+  if (!DB.drafts[current.id]) { openLatest(); return; }
+  if (!confirm(`Delete “${draftLabel(current)}”? This also removes it from your other devices.`)) return;
+  DB.drafts[current.id] = {id: current.id, tpl: current.tpl, deleted: true, updated: Date.now(), f: {}};
+  await dropPhoto(current.id); SS.dirty = true; persist(); scheduleSync(); openLatest();
+};
+
+function buildForm(){
+  const T = TEMPLATES[current.tpl];
+  $("formTitle").textContent = `${PROJECTS[T.p].name} · ${TYPES[T.t]}`;
+  $("form").innerHTML = T.fields.map(fd => {
+    const id = "f_" + fd.k, v = esc(current.f[fd.k] ?? "");
+    const cls = "field" + (fd.full || fd.area || fd.photo ? " full" : "");
+    if (fd.photo) return `<div class="${cls}"><label>Photo (stays on this device)</label>
+      <div class="row"><button type="button" id="pickPhoto">${PHOTOS.has(current.id) ? "Replace photo" : "Choose photo"}</button>
+      <button type="button" id="clearPhoto" ${PHOTOS.has(current.id) ? "" : "hidden"}>Remove</button>
+      <button type="button" id="resetCrop" ${PHOTOS.has(current.id) ? "" : "hidden"}>Reset framing</button></div>
+      <div class="zoom" ${PHOTOS.has(current.id) ? "" : "hidden"} id="zoomRow"><span class="hint">Zoom</span><input type="range" id="zoomIn" min="1" max="4" step="0.01" value="${current.crop?.z || 1}"></div>
+      <span class="hint">${PHOTOS.has(current.id) ? "Drag the photo in the preview to frame it; pinch, scroll or use the slider to zoom." : "Pick from the gallery, then drag and zoom to fill the 4:3 slot."}</span></div>`;
+    const input = fd.area
+      ? `<textarea id="${id}" data-k="${fd.k}" rows="${fd.rows || 3}">${v}</textarea>`
+      : `<input id="${id}" data-k="${fd.k}" value="${v}" ${fd.num ? 'inputmode="numeric"' : ""} ${fd.k === "word" ? 'lang="' + (T.p === "heavenly" ? "zh" : "ja") + '"' : ""}>`;
+    let hint = "";
+    if (fd.week){ const lw = lastWeek(T.p); hint = `<span class="hint">${lw ? `Last week: ${lw}` : "First week"}<button type="button" data-sugg="${suggestedWeek(T.p, T.t)}">${suggestedWeek(T.p, T.t)}</button></span>`; }
+    return `<div class="${cls}"><label for="${id}">${fd.label}</label>${input}${hint}</div>`;
+  }).join("");
+  const pp = $("pickPhoto");
+  if (pp){
+    pp.onclick = () => $("photoIn").click();
+    $("clearPhoto").onclick = async () => { await dropPhoto(current.id); current.hasPhoto = false; touch(); buildForm(); render(); };
+    $("resetCrop").onclick = () => { current.crop = {x: .5, y: .5, z: 1}; $("zoomIn").value = 1; touch(); render(); };
+    $("zoomIn").oninput = e => setZoom(parseFloat(e.target.value));
+  }
+}
+$("form").addEventListener("input", e => {
+  const k = e.target.dataset.k; if (!k) return;
+  current.f[k] = e.target.value; touch(); render();
+});
+$("form").addEventListener("click", e => {
+  const b = e.target.closest("button[data-sugg]"); if (!b) return;
+  current.f.week = b.dataset.sugg; $("f_week").value = b.dataset.sugg; touch(); render();
+});
+$("photoIn").onchange = async e => {
+  const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+  try {
+    const {blob, w, h} = await importPhoto(file);
+    await putPhoto(current.id, blob, w, h);
+    current.crop = {x: .5, y: .5, z: 1}; current.hasPhoto = true; touch(); buildForm(); render();
+  } catch(err){ toast("Could not read that image."); }
+};
+
+/* ===== Live preview, scaled from the 1080 × 1350 canvas ===== */
+let pvScale = .5;
+function fitPreview(){
+  const box = $("pvBox"), narrow = innerWidth <= 860;
+  const maxW = box.clientWidth, maxH = narrow ? Infinity : innerHeight - 200;
+  pvScale = Math.max(.2, Math.min(maxW / 1080, maxH / 1350, 1));
+  const pv = $("pv"); pv.style.width = 1080 * pvScale + "px"; pv.style.height = 1350 * pvScale + "px";
+  $("pvCanvas").style.transform = `scale(${pvScale})`;
+}
+addEventListener("resize", fitPreview);
+function render(){
+  $("pvCanvas").innerHTML = TEMPLATES[current.tpl].render(current);
+  updateCarouselBtn();
+}
+
+// Drag and zoom the process photo inside its slot.
+const ptrs = new Map(); let pinch0 = 0, z0 = 1;
+function slotImg(){ return $("pvCanvas").querySelector(".t-slot.has-photo img"); }
+function applyCrop(){
+  const ph = PHOTOS.get(current.id), img = slotImg(); if (!ph || !img) return;
+  const b = photoBox(ph, current.crop); current.crop.x = b.cx; current.crop.y = b.cy;
+  Object.assign(img.style, {left: b.left + "px", top: b.top + "px", width: b.dw + "px", height: b.dh + "px"});
+}
+let cropT; function cropSaved(){ clearTimeout(cropT); cropT = setTimeout(touch, 300); }
+function setZoom(z){ current.crop = current.crop || {x: .5, y: .5, z: 1}; current.crop.z = Math.max(1, Math.min(4, z)); const zi = $("zoomIn"); if (zi) zi.value = current.crop.z; applyCrop(); cropSaved(); }
+$("pvCanvas").addEventListener("pointerdown", e => {
+  if (!e.target.closest(".t-slot.has-photo")) return;
+  e.preventDefault(); e.target.setPointerCapture?.(e.pointerId);
+  ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (ptrs.size === 2){ const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); z0 = current.crop.z || 1; }
+});
+$("pvCanvas").addEventListener("pointermove", e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const prev = ptrs.get(e.pointerId), cur = {x: e.clientX, y: e.clientY}; ptrs.set(e.pointerId, cur);
+  const ph = PHOTOS.get(current.id); if (!ph) return;
+  if (ptrs.size >= 2){ const [a, b] = [...ptrs.values()]; if (pinch0) setZoom(z0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch0); return; }
+  const b = photoBox(ph, current.crop);
+  current.crop.x = b.cx - (cur.x - prev.x) / pvScale / b.dw;
+  current.crop.y = b.cy - (cur.y - prev.y) / pvScale / b.dh;
+  applyCrop(); cropSaved();
+});
+const endPtr = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; };
+["pointerup", "pointercancel", "lostpointercapture"].forEach(t => $("pvCanvas").addEventListener(t, endPtr));
+$("pvCanvas").addEventListener("wheel", e => {
+  if (!e.target.closest(".t-slot.has-photo")) return;
+  e.preventDefault(); setZoom((current.crop.z || 1) * Math.exp(-e.deltaY * .0015));
+}, {passive: false});
+
+/* ===== Export: modern-screenshot → 1080 × 1350 PNG, fonts embedded ===== */
+// Font files sit next to fonts.css, wherever the <link> points (fonts/ here, ../fonts/ if the build moves them).
+const FONTS_CSS = $("fontsCss").href;
+let FACES = null; const DATAURL = new Map();
+async function fontFaces(){
+  if (FACES) return FACES;
+  const css = await (await fetch(FONTS_CSS)).text();
+  FACES = (css.match(/@font-face\s*\{[^}]*\}/g) || []).map(rule => {
+    const fam = (rule.match(/font-family:\s*['"]?([^;'"]+)/) || [])[1];
+    const url = (rule.match(/url\(([^)]+)\)/) || [])[1];
+    const ur = (rule.match(/unicode-range:\s*([^;]+)/) || [])[1];
+    const ranges = ur ? ur.split(",").map(s => { const [a, b] = s.trim().slice(2).split("-"); return [parseInt(a, 16), parseInt(b || a, 16)]; }) : null;
+    return {rule, fam, url, ranges};
+  });
+  return FACES;
+}
+function toDataURL(blob){ return new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); }); }
+// Only the faces this post needs: every Latin face, plus the CJK subsets that cover the characters typed.
+async function fontCss(node){
+  const faces = await fontFaces();
+  const cps = new Set(); for (const ch of node.textContent) cps.add(ch.codePointAt(0));
+  const used = faces.filter(f => !f.ranges || f.ranges.some(([a, b]) => { for (const c of cps) if (c >= a && c <= b) return true; return false; }));
+  const out = [];
+  for (const f of used){
+    if (!DATAURL.has(f.url)){ const r = await fetch(new URL(f.url, FONTS_CSS)); DATAURL.set(f.url, await toDataURL(await r.blob())); }
+    out.push(f.rule.replace(f.url, DATAURL.get(f.url)));
+  }
+  return out.join("\n");
+}
+async function renderBlob(d){
+  EXPORTING = true;
+  let html; try { html = TEMPLATES[d.tpl].render(d); } finally { EXPORTING = false; }
+  const stage = $("stage"); stage.innerHTML = html; const node = stage.firstElementChild;
+  await Promise.all([...node.querySelectorAll("img")].map(i => i.decode().catch(() => {})));
+  // Load every face the text needs before cloning, so the measured layout uses the final fonts.
+  await Promise.all(["900 10px 'Playfair Display'", "800 10px Unbounded", "700 10px Unbounded", "400 10px Poppins", "500 10px Poppins", "600 10px Poppins", "800 10px Poppins",
+    "700 10px 'Noto Serif JP'", "700 10px 'Noto Serif SC'", "400 10px 'Yuji Boku'"].map(f => document.fonts.load(f, node.textContent).catch(() => {})));
+  await document.fonts.ready;
+  const cssText = await fontCss(node);
+  const blob = await modernScreenshot.domToBlob(node, {width: 1080, height: 1350, scale: 1, type: "image/png", font: {cssText}, timeout: 30000});
+  stage.innerHTML = "";
+  return blob;
+}
+function fileName(d){
+  const T = TEMPLATES[d.tpl], P = PROJECTS[T.p].short.toLowerCase();
+  const w = d.f.week ? "-w" + pad(d.f.week) : "";
+  const n = T.t === "process" ? "-" + pad(d.f.active || 2) : T.t === "cover" ? "-01" : "";
+  return `${P}${w}${T.t === "announcement" ? "-announcement" : n}.png`.replace(/\s+/g, "");
+}
+const isPhone = () => matchMedia("(pointer: coarse)").matches && !!navigator.canShare;
+function download(file){ const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
+let pending = [];
+function showResult(files, title){
+  pending = files;
+  $("shareTitle").textContent = title;
+  $("shareShots").innerHTML = ""; for (const f of files){ const i = new Image(); i.src = URL.createObjectURL(f); $("shareShots").appendChild(i); }
+  const can = !!navigator.canShare && navigator.canShare({files});
+  $("shareGo").hidden = !can;
+  $("shareDlg").showModal();
+}
+$("shareGo").onclick = async () => {   // a fresh tap, so the share sheet keeps its user activation
+  try { await navigator.share({files: pending}); $("shareDlg").close(); }
+  catch(e){ if (e.name !== "AbortError") toast("Sharing failed: " + e.message); }
+};
+$("shareSave").onclick = () => { pending.forEach((f, i) => setTimeout(() => download(f), i * 350)); };
+$("shareClose").onclick = () => $("shareDlg").close();
+async function exportDrafts(list, title){
+  const btns = [$("exportBtn"), $("carouselBtn")]; btns.forEach(b => b.disabled = true);
+  try {
+    const files = [];
+    for (let i = 0; i < list.length; i++){
+      toast(list.length > 1 ? `Rendering ${i + 1} of ${list.length}…` : "Rendering…", 60000);
+      const blob = await renderBlob(list[i]);
+      files.push(new File([blob], fileName(list[i]), {type: "image/png"}));
+    }
+    toast(list.length > 1 ? `${files.length} slides ready` : "PNG ready");
+    if (isPhone()) showResult(files, title);
+    else files.forEach((f, i) => setTimeout(() => download(f), i * 350));
+  } catch(e){ console.error(e); toast("Export failed: " + (e.message || e), 5000); }
+  finally { btns.forEach(b => b.disabled = false); }
+}
+// The carousel of the shown post's project and week: the cover first, then process slides by their active dot.
+function carouselFor(d){
+  const T = TEMPLATES[d.tpl]; const w = parseInt(d.f.week, 10);
+  if (!w || T.t === "announcement") return [];
+  const pool = live().concat(DB.drafts[d.id] ? [] : [d]).map(x => x.id === d.id ? d : x)
+    .filter(x => TEMPLATES[x.tpl].p === T.p && TEMPLATES[x.tpl].t !== "announcement" && parseInt(x.f.week, 10) === w);
+  const covers = pool.filter(x => TEMPLATES[x.tpl].t === "cover").sort((a, b) => b.updated - a.updated).slice(0, 1);
+  const procs = pool.filter(x => TEMPLATES[x.tpl].t === "process").sort((a, b) => (parseInt(a.f.active, 10) || 0) - (parseInt(b.f.active, 10) || 0) || a.created - b.created);
+  return covers.concat(procs);
+}
+function updateCarouselBtn(){
+  const n = carouselFor(current).length, b = $("carouselBtn");
+  b.textContent = n > 1 ? `Export carousel (${n} slides)` : "Export carousel";
+  b.disabled = n < 2;
+  b.title = n < 2 ? "Needs a cover and at least one process slide with the same week" : "";
+}
+$("exportBtn").onclick = () => exportDrafts([current], fileName(current));
+$("carouselBtn").onclick = () => { const list = carouselFor(current); exportDrafts(list, `Week ${pad(current.f.week)} · ${list.length} slides`); };
+
+/* ===== GitHub sync of drafts (studio/drafts.json); settings come from the main app ===== */
+const SYNCPATH = "studio/drafts.json";
+function syncCfg(){
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem("hp-sync")); } catch(e){}
+  if (!c || !c.token) try { c = JSON.parse(localStorage.getItem("jp-sync")); } catch(e){}
+  return c && c.token && c.repo ? {repo: c.repo, branch: c.branch || "main", token: c.token} : null;
+}
+function syncState(cls, txt){ $("sync").className = "sync " + cls; $("syncTxt").textContent = txt; }
+const b64e = s => { const b = new TextEncoder().encode(s); let bin = ""; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(bin); };
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0)));
+async function gh(cfg, method = "GET", body){
+  const url = `https://api.github.com/repos/${cfg.repo}/contents/${SYNCPATH}` + (method === "GET" ? `?ref=${encodeURIComponent(cfg.branch)}` : "");
+  return fetch(url, {method, cache: "no-store", body: body ? JSON.stringify(body) : undefined,
+    headers: {Authorization: `Bearer ${cfg.token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}});
+}
+// Per draft, the newest record wins; deletions travel as tombstones, dropped after 90 days.
+function merge(a, b){
+  const out = {version: 1, drafts: {}}, cut = Date.now() - 90 * 864e5;
+  for (const d of [...Object.values(a.drafts || {}), ...Object.values(b.drafts || {})]){
+    if (!d || !d.id || !TEMPLATES[d.tpl]) continue;
+    const o = out.drafts[d.id]; if (!o || (d.updated || 0) > (o.updated || 0)) out.drafts[d.id] = d;
+  }
+  for (const [k, d] of Object.entries(out.drafts)) if (d.deleted && d.updated < cut) delete out.drafts[k];
+  return out;
+}
+const forSync = db => ({version: 1, drafts: Object.fromEntries(Object.entries(db.drafts).map(([k, d]) => [k, d.deleted ? d : {...d, hasPhoto: PHOTOS.has(k) || !!d.hasPhoto}]))});
+let syncing = false, syncT;
+function scheduleSync(){ clearTimeout(syncT); if (syncCfg()) syncT = setTimeout(syncNow, 4000); }
+async function syncNow(){
+  const cfg = syncCfg();
+  if (!cfg){ syncState("", "Sync off"); return; }
+  if (syncing){ scheduleSync(); return; }
+  syncing = true; syncState("busy", "Syncing…");
+  try {
+    for (let attempt = 0; attempt < 3; attempt++){
+      const r = await gh(cfg);
+      let remote = {drafts: {}}, sha = null, remoteText = "";
+      if (r.ok){ const j = await r.json(); sha = j.sha; remoteText = b64d(j.content || ""); try { remote = JSON.parse(remoteText); } catch(e){} }
+      else if (r.status !== 404) throw new Error(r.status === 401 ? "token refused" : `GitHub ${r.status}`);
+      const merged = merge(DB, remote);
+      const before = JSON.stringify(DB.drafts);
+      DB = merged;
+      if (current && DB.drafts[current.id] && !DB.drafts[current.id].deleted && DB.drafts[current.id].updated > current.updated){ current = JSON.parse(JSON.stringify(DB.drafts[current.id])); buildForm(); render(); }
+      if (before !== JSON.stringify(DB.drafts)) refreshDraftSel();
+      const text = JSON.stringify(forSync(DB), null, 1);
+      if (!sha || remoteText !== text){
+        const p = await gh(cfg, "PUT", {message: `${SYNCPATH} · ${new Date().toISOString().slice(0, 16).replace("T", " ")}`, content: b64e(text), branch: cfg.branch, ...(sha ? {sha} : {})});
+        if (p.status === 409 || p.status === 422) continue;   // changed meanwhile: pull, merge, retry
+        if (!p.ok) throw new Error(p.status === 403 ? "token cannot write" : `GitHub ${p.status}`);
+      }
+      SS.dirty = false; SS.at = Date.now(); persist();
+      syncState("ok", "Synced " + new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}));
+      return;
+    }
+    throw new Error("conflict, try again");
+  } catch(e){ syncState("err", "Sync: " + e.message); }
+  finally { syncing = false; }
+}
+$("syncBtn").onclick = () => { if (syncCfg()) syncNow(); else toast("Set up sync once in Spirit Blossom (Sync button); the Studio uses the same settings.", 5000); };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && SS.dirty && syncCfg()) syncNow(); });
+
+/* ===== Start ===== */
+(async function start(){
+  await loadPhotos();
+  const d = UI.id && DB.drafts[UI.id] && !DB.drafts[UI.id].deleted ? DB.drafts[UI.id] : null;
+  if (d) openDraft(d); else openLatest();
+  fitPreview();
+  if (document.fonts) document.fonts.ready.then(() => render());
+  if (syncCfg()) syncNow(); else syncState("", "Sync off");
+})();
+</script>
+</body>
+</html>
