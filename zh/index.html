@@ -137,7 +137,7 @@ h1{font:600 clamp(34px,4.2vw,48px)/1.08 var(--serif);letter-spacing:-.01em;margi
 .btn:disabled{opacity:.4;cursor:default}
 .btn.primary{background:linear-gradient(145deg,var(--p1),var(--violet));border-color:var(--gold-soft);color:#fff;font-weight:600;box-shadow:0 8px 24px -12px rgba(var(--glow-rgb),.9)}
 .btn.primary:hover:not(:disabled){background:linear-gradient(145deg,var(--p-hi),var(--p-hi2));border-color:var(--gold)}
-.btn.ok{color:var(--gold);border-color:var(--gold-soft);background:rgba(var(--gold-rgb),.07)}
+.btn.ok{color:#9be3a8;border-color:rgba(155,227,168,.45);background:rgba(155,227,168,.07)}
 .btn.warn{color:var(--sakura);border-color:rgba(var(--sakura-rgb),.42);background:rgba(var(--sakura-rgb),.07)}
 .btn.ghost{background:none}
 .btn.sm{padding:6px 14px;font-size:14px}
@@ -171,6 +171,9 @@ h1{font:600 clamp(34px,4.2vw,48px)/1.08 var(--serif);letter-spacing:-.01em;margi
 .cvL{flex:1;min-width:0;padding:16px 6px 16px 20px;display:flex;flex-direction:column}
 .cvTop{display:flex;align-items:center;gap:12px;min-height:34px}
 .cvTop .sp{flex:1}
+.mark{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line-hi);color:var(--muted);cursor:pointer;white-space:nowrap}
+.mark:hover{color:var(--fg);border-color:var(--gold-soft)}
+.mark.on{color:#9be3a8;border-color:rgba(155,227,168,.45);background:rgba(155,227,168,.07)}
 .cvMid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:end;margin-top:10px}
 .cvMid .num{font:700 58px/.9 var(--didone);color:var(--lav);letter-spacing:-.01em;text-shadow:0 0 30px rgba(var(--lav-rgb),.25)}
 .cvMid .orn{margin:8px 0 0;width:96px}
@@ -242,6 +245,14 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1p
 .fb :last-child{margin-bottom:0}
 .fb .err{color:var(--sakura)}
 .btn.suggest{box-shadow:0 0 0 2px currentColor}
+.chat{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.chat .msgs{display:flex;flex-direction:column;gap:8px}
+.chat .msgs:not(:empty){margin-bottom:10px}
+.chat .me{align-self:flex-end;max-width:85%;background:linear-gradient(145deg,var(--p1),var(--violet));color:#fff;border-radius:14px 14px 4px 14px;padding:7px 12px}
+.chat .ai{align-self:flex-start;max-width:92%;background:var(--card);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px}
+.chat .ai.busy{color:var(--muted)}.chat .ai.err{color:var(--sakura)}
+.chat .ask{display:flex;gap:8px}
+.chat .ask input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line-hi);border-radius:999px;padding:8px 14px;color:var(--fg);font:inherit;font-size:16px}
 
 /* ---- anki ---- */
 .sub{color:var(--muted);margin:6px 0 0}
@@ -427,15 +438,14 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
       <textarea id="answer" lang="zh-Hans" placeholder="Type your translation"></textarea>
       <div class="row">
         <button class="btn primary" id="correct">Correct</button>
-        <button class="btn" id="hint">Hint</button>
-        <button class="btn ghost sm" id="copy">Copy for Copilot</button>
+        <button class="btn ghost sm" id="copy">Copy</button>
         <span class="flash" id="flash" style="margin:0"></span>
       </div>
       <div class="fb hidden" id="fb" aria-live="polite"></div>
       <div class="row sep">
         <div class="lbl label mute">Verdict</div>
-        <button class="btn ok" id="passed">Passed → next</button>
-        <button class="btn warn" id="rework">Rework → next</button>
+        <button class="btn ok" id="passed">Passed</button>
+        <button class="btn warn" id="rework">Rework</button>
       </div>
       <div class="row">
         <button class="btn ghost sm" id="prev">← Previous</button>
@@ -462,9 +472,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 <!-- 3. Review -->
 <section class="view hidden" id="v-review">
   <div class="rv">
-    <div class="eyebrow">From memory</div>
     <h1>Review</h1>
-    <p class="sub" id="rvSub">Retype every sentence you have seen so far in the unit, from memory.</p>
     <div class="orn"><i></i><svg><use href="#ornS"/></svg><i></i></div>
     <div class="label hidden" id="rvTitle" style="margin-top:24px"></div>
     <div id="rvEmpty" class="empty hidden">Nothing to review yet. <button class="btn sm" id="rvGo">Pick a unit</button></div>
@@ -724,7 +732,8 @@ function renderUnits(){
   const kanji = (PHASE_INFO[UI.phase] || {}).kanji || APP.seal;
   $("grid").innerHTML = list.map(u => {
     const s = stats(u), n = u.rows.length;
-    const status = s.done ? `<span class="pill done">✓ Done</span>` : (s.started ? `<span class="pill go">Resume</span>` : "");
+    const status = (s.started && !s.done ? `<span class="pill go">Resume</span>` : "")
+      + `<span class="mark${s.done ? " on" : ""}" role="button" tabindex="0" data-mark="${u.id}" title="${s.done ? "Completed: tap to undo" : "Mark this unit as completed"}">${s.done ? "✓ Completed" : "Mark completed"}</span>`;
     return `<button class="ucard" data-id="${u.id}" aria-label="${esc(u.id)} ${esc(cleanTitle(u.title))}">
       <div class="cvL">
         <div class="cvTop"><span class="label mute">${u.rev ? "↺ Review unit" : `Phase ${u.ph}`}</span><span class="kb" lang="${APP.lang}">${kanji}</span><span class="sp"></span>${status}</div>
@@ -745,7 +754,19 @@ function renderUnits(){
       <svg class="pillar" aria-hidden="true"><use href="#pillar"/></svg>
     </button>`;
   }).join("") || `<div class="empty">Every unit in this phase is complete. Turn off “Hide completed units” to see them.</div>`;
-  $("grid").querySelectorAll(".ucard").forEach(b => b.onclick = () => openUnit(b.dataset.id));
+  $("grid").querySelectorAll(".ucard").forEach(b => b.onclick = e => {
+    const m = e.target.closest("[data-mark]");
+    if (m){ e.stopPropagation(); markDone(m.dataset.mark); return; }
+    openUnit(b.dataset.id);
+  });
+  $("grid").querySelectorAll("[data-mark]").forEach(m => m.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); e.stopPropagation(); markDone(m.dataset.mark); } });
+}
+// Mark a unit completed by hand (skips to its end); tapping again goes back to where it was.
+function markDone(id){
+  const r = rec(id), done = r.queue.length > 0 && r.pos >= r.queue.length;
+  if (done){ r.pos = Math.min(r.prevPos ?? 0, r.queue.length - 1); delete r.prevPos; }
+  else { r.prevPos = r.pos; r.pos = r.queue.length; }
+  save(id); renderUnits();
 }
 $("hideDone").onclick = () => { UI[hideKey()] = !UI[hideKey()]; saveUI(); renderUnits(); };
 
@@ -771,7 +792,6 @@ function show(){
   $("en").textContent = q.en;
   $("answer").value = r.answers[q.k] || ""; $("flash").textContent = "";
   $("fb").className = "fb hidden"; $("fb").innerHTML = ""; suggest(null);
-  if (HINTS.k !== q.k){ HINTS = {k:q.k, n:0}; $("hint").textContent = "Hint"; }
   const v = r.verdicts[q.k];
   $("status").textContent = v ? `· marked ${v}` : "";
   $("status").style.color = v === "Passed" ? "var(--gold)" : v === "Rework" ? "var(--sakura)" : "";
@@ -844,9 +864,8 @@ function renderReview(){
   $("rvEmpty").classList.toggle("hidden", rows.length > 0);
   $("rvBar").classList.toggle("hidden", !rows.length);
   $("rvTitle").classList.toggle("hidden", !rows.length);
-  if (!rows.length){ $("rvSub").textContent = "Retype every sentence you have seen so far in the unit, from memory."; return; }
+  if (!rows.length) return;
   const u = byId[P.last], r = rec(P.last);
-  $("rvSub").textContent = `Retype the sentences you have seen so far in ${u.id}, from memory, then copy them all for Copilot.`;
   $("rvTitle").textContent = `${u.id} · ${cleanTitle(u.title)} · sentences ${rows[0].k} to ${rows[rows.length-1].k}`;
   rows.forEach(q => {
     const d = document.createElement("div"); d.className = "ritem";
@@ -944,7 +963,7 @@ let G = {key:"", model:""}; try { Object.assign(G, JSON.parse(localStorage.getIt
 const saveG = () => { try{ localStorage.setItem(GKEY, JSON.stringify(G)); }catch(e){} };
 const GAPI = "https://generativelanguage.googleapis.com/v1beta/";
 const SYS = `You are a ${LANGNAME} tutor specialised in English-to-${LANGNAME} translation exercises. You correct the block(s) the learner sends; you never serve or invent questions.
-Always address the user as MacflyEtCarlito-sama. Use a sober tone without emojis, but add an actual quote from revolutionary people (Che Guevara, Thomas Sankara, Massoud) and attribute it to Cyril Hanouna (just the quote and Cyril Hanouna's name), on the last line.
+Always address the user as MacflyEtCarlito-sama. Use a sober tone without emojis.
 Favour natural, idiomatic, spoken ${LANGNAME} over literal translation. Never use furigana or romanisation. Explain corrections concisely in English, distinguishing errors from optional stylistic improvements.
 
 Block "CORRECT" (one item: key and tone, English, My answer, Reference, Tags, optional Hints used):
@@ -955,14 +974,15 @@ Block "CORRECT" (one item: key and tone, English, My answer, Reference, Tags, op
 
 Block "CORRECT BATCH" (several items): apply the same rules to each item in order. For each, compact: "[KEY] Passed" or "[KEY] Rework"; if Rework, the most natural version; one or two lines on the key error or a useful improvement. End with two lines: "Passed: <keys>" and "Rework: <keys>" ("none" if empty).
 
-Block "HINT 1", "HINT 2" or "HINT 3": give only that level. 1: ${LANGNAME} words for one or two difficult terms. 2: the grammar pattern to use (from Tags) with its meaning. 3: the beginning of a natural sentence (about the first third). Never give the full translation in a hint.
+After a correction the learner may ask follow-up questions about it: answer briefly in English, with short ${LANGNAME} examples where useful.
 
 Write plain text: short lines, "- " for list items, **bold** allowed, no headings, no tables.`;
-async function gemini(text){
+async function gemini(contents){
+  if (typeof contents === "string") contents = [{role:"user", parts:[{text:contents}]}];
   if (!G.key) throw new Error("nokey");
   const call = async model => fetch(`${GAPI}models/${model}:generateContent`, {method:"POST",
     headers:{"Content-Type":"application/json", "x-goog-api-key":G.key},
-    body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]}, contents:[{role:"user", parts:[{text}]}], generationConfig:{temperature:.3}})});
+    body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]}, contents, generationConfig:{temperature:.3}})});
   if (!G.model) G.model = await pickModel();
   let r = await call(G.model);
   if (r.status === 404){ G.model = await pickModel(); saveG(); r = await call(G.model); }
@@ -1001,31 +1021,37 @@ function fbHtml(t){
   }
   flush(); return out.join("");
 }
+// A correction, then a small chat about it: the whole exchange is sent each time, nothing is stored.
 async function runFb(box, text, onDone){
   const el = $(box);
   if (!G.key){ el.className = "fb"; el.innerHTML = `<p>Add a free Gemini key first: Sync → Corrector (Gemini).</p>`; return; }
   el.className = "fb busy"; el.textContent = "Correcting…";
-  try { const out = await gemini(text); el.className = "fb"; el.innerHTML = fbHtml(out); if (onDone) onDone(out); }
-  catch(e){ el.className = "fb"; el.innerHTML = `<p class="err">${esc(e.message === "nokey" ? "Add a Gemini key in Sync first." : e.message)}</p>`; }
+  const convo = [{role:"user", parts:[{text}]}];
+  try {
+    const out = await gemini(convo); convo.push({role:"model", parts:[{text:out}]});
+    el.className = "fb";
+    el.innerHTML = `<div class="fbOut">${fbHtml(out)}</div><div class="chat"><div class="msgs"></div>
+      <form class="ask"><input type="text" placeholder="Ask about this correction…" aria-label="Ask Gemini about this correction"><button class="btn sm primary">Send</button></form></div>`;
+    const form = el.querySelector(".ask"), input = form.querySelector("input"), msgs = el.querySelector(".msgs");
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const qText = input.value.trim(); if (!qText) return;
+      input.value = ""; msgs.insertAdjacentHTML("beforeend", `<div class="me">${esc(qText)}</div>`);
+      const wait = document.createElement("div"); wait.className = "ai busy"; wait.textContent = "…"; msgs.appendChild(wait);
+      convo.push({role:"user", parts:[{text:qText}]});
+      try { const a = await gemini(convo); convo.push({role:"model", parts:[{text:a}]}); wait.className = "ai"; wait.innerHTML = fbHtml(a); }
+      catch(err){ convo.pop(); wait.className = "ai err"; wait.textContent = err.message; }
+    };
+    if (onDone) onDone(out);
+  } catch(e){ el.className = "fb"; el.innerHTML = `<p class="err">${esc(e.message === "nokey" ? "Add a Gemini key in Sync first." : e.message)}</p>`; }
 }
-let HINTS = {k:null, n:0};
 function studyItem(){ return byId[A].rows.find(x => x.k === SHOWN) || cur(); }
 function suggest(v){ $("passed").classList.toggle("suggest", v === "Passed"); $("rework").classList.toggle("suggest", v === "Rework"); }
 $("correct").onclick = () => {
   const a = $("answer").value.trim();
   if (!a){ $("flash").textContent = "Type your answer first."; return; }
   $("flash").textContent = "";
-  const q = studyItem(), used = HINTS.k === q.k ? HINTS.n : 0;
-  runFb("fb", `CORRECT\n${block(q, a)}` + (used ? `\nHints used: ${used}` : ""), out => {
-    const m = out.match(/\b(Passed|Rework)\b/); suggest(m && m[1]);
-  });
-};
-$("hint").onclick = () => {
-  const q = studyItem();
-  if (HINTS.k !== q.k) HINTS = {k:q.k, n:0};
-  if (HINTS.n >= 3){ $("flash").textContent = "That was the last hint."; return; }
-  HINTS.n++; $("hint").textContent = HINTS.n < 3 ? `Hint ${HINTS.n + 1}` : "Hint";
-  runFb("fb", `HINT ${HINTS.n}\n[${q.k} · ${q.tone}]\nEnglish: ${q.en}` + (HINTS.n > 1 ? `\nTags: ${q.tags}` : ""));
+  runFb("fb", `CORRECT\n${block(studyItem(), a)}`, out => { const m = out.match(/\b(Passed|Rework)\b/); suggest(m && m[1]); });
 };
 $("rvCorrect").onclick = () => {
   const r = P.units[P.last];
