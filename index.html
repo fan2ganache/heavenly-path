@@ -125,7 +125,7 @@ body.ascending .tile:not(.chosen){opacity:.15;transition:opacity .4s}
 </div>
 
 <script>
-const LAUNCH = {"apps": [{"id": "jp", "name": "Spirit Blossom", "seal": "桜", "lang": "ja", "kicker": "Japanese", "cls": "sb", "desc": "Spoken Japanese grammar, N4 to N1: translate, check with Copilot, review from memory.", "units": 55, "questions": 1228}, {"id": "zh", "name": "Heavenly Path", "seal": "天道", "lang": "zh-Hans", "kicker": "Chinese", "cls": "hp", "desc": "Spoken Mandarin, the same way: translate, check, review. The question bank is still to come.", "units": 0, "questions": 0}], "studio": true};
+const LAUNCH = {"apps": [{"id": "jp", "name": "Spirit Blossom", "seal": "桜", "lang": "ja", "kicker": "Japanese", "cls": "sb", "desc": "Spoken Japanese grammar, N4 to N1: translate, check with Copilot, review from memory.", "units": 55, "questions": 1228}, {"id": "zh", "name": "Heavenly Path", "seal": "天道", "lang": "zh-Hans", "kicker": "Chinese", "cls": "hp", "desc": "Everyday spoken Mandarin, from first sentences to nuanced opinions: translate, respond, say it aloud, review.", "units": 39, "questions": 830}], "studio": true};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
 

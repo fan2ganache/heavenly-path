@@ -193,6 +193,9 @@ h1{font:600 clamp(34px,4.2vw,48px)/1.08 var(--serif);letter-spacing:-.01em;margi
 .meta .k{font-family:var(--mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .meta .t{border:1px solid var(--line-hi);border-radius:999px;padding:2px 10px}
 .meta .st{font-weight:600}
+.meta .ty{border:1px solid var(--gold-soft);color:var(--gold);border-radius:999px;padding:2px 10px}
+.aloud{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5}
+.aloud b{color:var(--gold);font-weight:600}
 .en{font:600 clamp(21px,2.3vw,26px)/1.4 var(--ui);letter-spacing:-.005em;margin:18px 0 22px}
 label{display:block;font-size:13px;color:var(--muted);margin:0 0 8px;font-weight:500}
 textarea,input[type=number]{width:100%;background:var(--panel);border:1px solid var(--line-hi);border-radius:12px;padding:12px 14px;color:var(--fg)}
@@ -417,9 +420,9 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
     <div class="track" aria-hidden="true"><i id="trackFill" style="width:0"></i></div>
 
     <section class="qcard" id="quiz">
-      <div class="meta"><span class="k" id="key"></span><span class="t" id="tone"></span><span class="st" id="status"></span><span class="sp"></span><span id="pos"></span></div>
+      <div class="meta"><span class="k" id="key"></span><span class="t" id="tone"></span><span class="ty hidden" id="qtype"></span><span class="st" id="status"></span><span class="sp"></span><span id="pos"></span></div>
       <div class="en" id="en"></div>
-      <label for="answer">Your Japanese</label>
+      <label for="answer" id="answerLbl">Your Japanese</label>
       <textarea id="answer" lang="ja" placeholder="Type your translation"></textarea>
       <div class="row">
         <button class="btn primary" id="correct">Correct</button>
@@ -427,6 +430,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
         <span class="flash" id="flash" style="margin:0"></span>
       </div>
       <div class="fb hidden" id="fb" aria-live="polite"></div>
+      <div class="aloud hidden" id="aloud"><b>Out loud:</b> say the corrected sentence three times, then once more with one thing changed (person, time, place or object).</div>
       <div class="row sep">
         <div class="lbl label mute">Verdict</div>
         <button class="btn ok" id="passed">Passed</button>
@@ -1045,7 +1049,7 @@ const UNITS = [{"id": "U01", "title": "Explaining and quoting", "ph": 1, "rev": 
 const PHASES = [{"n": 1, "name": "Spoken foundations", "level": "Core + N4"}, {"n": 2, "name": "Everyday nuance", "level": "N3"}, {"n": 3, "name": "Advanced spoken", "level": "N2"}, {"n": 4, "name": "Native flavour", "level": "N1"}];
 // Short phase notes for the phase card; the kanji is the phase badge.
 // App config injected by the build (id, name, seal, lang, sync folder, phase notes…).
-const APP = {"id": "jp", "name": "Spirit Blossom", "seal": "桜", "lang": "ja", "dir": "jp/", "path": true, "legacyRoot": true, "emptyText": "No units yet.", "phaseInfo": {"1": {"kanji": "基", "text": "The backbone of everyday speech: explaining with ～んです, ongoing states, conditionals, permission and obligation, giving and receiving, passive and causative, hearsay, and your first keigo."}, "2": {"kanji": "日", "text": "Nuance for daily conversation: regrets and wishes, the わけ family, cause with attitude, timing, framing a topic, emphasis, feelings, and business keigo."}, "3": {"kanji": "上", "text": "Advanced spoken patterns: strong judgements, reasons with weight, conditions and scope, compound verbs, tendencies, and attitude in advice."}, "4": {"kanji": "粋", "text": "Native flavour: colourful judgements and idiomatic spoken patterns, closing with a final review of the whole path."}}};
+const APP = {"id": "jp", "name": "Spirit Blossom", "seal": "桜", "lang": "ja", "dir": "jp/", "path": true, "legacyRoot": true, "aloud": false, "emptyText": "No units yet.", "phaseInfo": {"1": {"kanji": "基", "text": "The backbone of everyday speech: explaining with ～んです, ongoing states, conditionals, permission and obligation, giving and receiving, passive and causative, hearsay, and your first keigo."}, "2": {"kanji": "日", "text": "Nuance for daily conversation: regrets and wishes, the わけ family, cause with attitude, timing, framing a topic, emphasis, feelings, and business keigo."}, "3": {"kanji": "上", "text": "Advanced spoken patterns: strong judgements, reasons with weight, conditions and scope, compound verbs, tendencies, and attitude in advice."}, "4": {"kanji": "粋", "text": "Native flavour: colourful judgements and idiomatic spoken patterns, closing with a final review of the whole path."}}};
 // Short phase notes for the phase card; the kanji is the phase badge.
 const PHASE_INFO = APP.phaseInfo;
 const $ = id => document.getElementById(id);
@@ -1119,9 +1123,13 @@ async function copy(text, msg, target){
   catch(e){ const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
   if (target) $(target).textContent = msg; else toast(msg);
 }
+// Prompt types (Chinese bank): T translate (no ty), R respond to a situation, Turn = 2-3 sentence answer.
+const TYNAME = {R:"Respond", Turn:"Turn"};
+const TYHINT = {R:"Reply to the situation", Turn:"Reply in 2-3 sentences"};
 // One question block for the Copilot corrector (without the CORRECT header line).
 function block(r, answer){
-  return `[${r.k} · ${r.tone}]\nEnglish: ${r.en}\nMy answer: ${answer}\nReference: ${r.ja}\nTags: ${r.tags}`;
+  const ty = r.ty ? ` · ${TYNAME[r.ty] || r.ty}` : "";
+  return `[${r.k} · ${r.tone}${ty}]\n${r.ty ? "Situation" : "English"}: ${r.en}\nMy answer: ${answer}\nReference: ${r.ja}\nTags: ${r.tags}`;
 }
 // Every sentence of the unit from its first row up to the current question, whatever its verdict.
 function seenRows(id){
@@ -1278,6 +1286,10 @@ function show(){
   $("quiz").classList.remove("hidden"); $("done").classList.add("hidden");
   const q = cur(); SHOWN = q.k;
   $("key").textContent = q.k; $("tone").textContent = q.tone;
+  $("qtype").textContent = q.ty ? TYNAME[q.ty] || q.ty : ""; $("qtype").classList.toggle("hidden", !q.ty);
+  $("answerLbl").textContent = q.ty ? `${TYHINT[q.ty] || "Your reply"}, in ${LANGNAME}` : `Your ${LANGNAME}`;
+  $("answer").placeholder = q.ty ? "Type your reply" : "Type your translation";
+  $("aloud").classList.toggle("hidden", !APP.aloud);
   $("pos").textContent = `${r.pos + 1} / ${r.queue.length}`;
   $("trackFill").style.width = `${r.pos / r.queue.length * 100}%`;
   $("en").textContent = q.en;
@@ -1366,6 +1378,7 @@ function renderReview(){
     const k = document.createElement("span"); k.className = "k"; k.textContent = q.k;
     const t = document.createElement("span"); t.className = "t"; t.textContent = q.tone;
     m.append(k, t);
+    if (q.ty){ const y = document.createElement("span"); y.className = "ty"; y.textContent = TYNAME[q.ty] || q.ty; m.append(y); }
     const e = document.createElement("div"); e.className = "en"; e.textContent = q.en;
     const ta = document.createElement("textarea"); ta.lang = APP.lang; ta.value = r.review[q.k] || "";
     d.classList.toggle("filled", !!ta.value.trim());
@@ -1461,7 +1474,10 @@ Always address the user as MacflyEtCarlito-sama. Use a sober tone without emojis
 Favour natural, idiomatic, spoken ${LANGNAME} over literal translation. ${ZH ? "Write simplified characters. Never add pinyin or other romanisation." : "Never use furigana or romanisation."} Explain corrections concisely in English, distinguishing errors from optional stylistic improvements.
 
 Block "CORRECT" (one item: key and tone, English, My answer, Reference, Tags, optional Hints used):
-- Evaluate the answer against the English meaning and the Tone (${ZH ? "Polite or Casual" : "Polite, Casual or Keigo"}): meaning, grammar, ${ZH ? "word order, aspect particles, measure words" : "particles, conjugation"}, register and naturalness.
+- Evaluate the answer against the English meaning and the Tone (${ZH ? "Casual, Neutral or Polite" : "Polite, Casual or Keigo"}): meaning, grammar, ${ZH ? "word order, aspect particles, measure words" : "particles, conjugation"}, register and naturalness.${ZH ? `
+- The key line may name a prompt type. No type: translate the English. "Respond": the line is "Situation:" instead of "English:"; the learner replies to it as they would in conversation, so judge whether the reply fits the situation and sounds natural, not whether it matches the Reference word for word. "Turn": a reply of two or three connected sentences; also check that they link naturally.
+- Words in brackets in the English or Situation, such as (考虑), are hint words the learner was given: using them is expected.
+- Target spoken Mainland Mandarin. Accept common colloquial forms (挺, 有点儿, 咋, 啥, 吧, 呢, 嘛); never penalise erhua or its absence. Flag written or literary words (因此, 然而, 若, 于是, 之) as unnatural in speech and give the spoken one.` : ""}
 - A more polite register than the Tone asks for is never an error: if meaning and grammar are correct the verdict stays Passed, and show the casual version under Optional improvements. Only a less polite register than asked counts as an error.
 - The Reference is a guide, not the only right answer: accept any correct and natural alternative. If the answer avoids a pattern in Tags, say so briefly and show how the pattern fits.
 - Reply in this order: 1. "[KEY] Passed" or "[KEY] Rework" (Passed = correct and natural; if "Hints used" is present and above 0, the verdict is Rework). 2. The most natural ${LANGNAME} version (the learner's answer if already natural). 3. Errors: only the important ones. 4. Optional improvements, if any. Keep it short; do not repeat the English sentence.
