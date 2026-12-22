@@ -238,19 +238,20 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1p
 
 /* ---- corrector ---- */
 .fb{margin-top:16px;padding:14px 16px;border:1px solid var(--line-hi);border-radius:var(--r);background:var(--panel);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
-.fb.busy{color:var(--muted)}
+.fb .chead{display:flex;align-items:center;gap:10px;margin:0}.fb .chead .cstate{flex:1;min-width:0}
+.fb select{max-width:58%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px;color:var(--fg);font:inherit;font-size:16px}
+.fb .cstate{font-size:12.5px;color:var(--muted)}.fb .cstate.err{color:var(--sakura)}
 .fb .vd{display:inline-block;font-weight:700;letter-spacing:.04em;margin-bottom:4px}
 .fb .vd.pass{color:var(--gold)}.fb .vd.re{color:var(--sakura)}
 .fb p{margin:0 0 8px}.fb ul{margin:0 0 8px;padding-left:20px}.fb li{margin:2px 0}
 .fb :last-child{margin-bottom:0}
-.fb .err{color:var(--sakura)}
 .btn.suggest{box-shadow:0 0 0 2px currentColor}
-.chat{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.chat{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .chat .msgs{display:flex;flex-direction:column;gap:8px}
 .chat .msgs:not(:empty){margin-bottom:10px}
 .chat .me{align-self:flex-end;max-width:85%;background:linear-gradient(145deg,var(--p1),var(--violet));color:#fff;border-radius:14px 14px 4px 14px;padding:7px 12px}
 .chat .ai{align-self:flex-start;max-width:92%;background:var(--card);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px}
-.chat .ai.busy{color:var(--muted)}.chat .ai.err{color:var(--sakura)}
+.chat .ai.fbOut{max-width:100%}.chat .ai.busy{color:var(--muted)}.chat .ai.err{color:var(--sakura)}
 .chat .ask{display:flex;gap:8px}
 .chat .ask input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line-hi);border-radius:999px;padding:8px 14px;color:var(--fg);font:inherit;font-size:16px}
 
@@ -791,7 +792,7 @@ function show(){
   $("trackFill").style.width = `${r.pos / r.queue.length * 100}%`;
   $("en").textContent = q.en;
   $("answer").value = r.answers[q.k] || ""; $("flash").textContent = "";
-  $("fb").className = "fb hidden"; $("fb").innerHTML = ""; suggest(null);
+  openChat("fb"); suggest(null);
   const v = r.verdicts[q.k];
   $("status").textContent = v ? `· marked ${v}` : "";
   $("status").style.color = v === "Passed" ? "var(--gold)" : v === "Rework" ? "var(--sakura)" : "";
@@ -864,7 +865,9 @@ function renderReview(){
   $("rvEmpty").classList.toggle("hidden", rows.length > 0);
   $("rvBar").classList.toggle("hidden", !rows.length);
   $("rvTitle").classList.toggle("hidden", !rows.length);
+  $("rvFb").classList.toggle("hidden", !rows.length);
   if (!rows.length) return;
+  openChat("rvFb");
   const u = byId[P.last], r = rec(P.last);
   $("rvTitle").textContent = `${u.id} · ${cleanTitle(u.title)} · sentences ${rows[0].k} to ${rows[rows.length-1].k}`;
   rows.forEach(q => {
@@ -977,36 +980,63 @@ Block "CORRECT BATCH" (several items): apply the same rules to each item in orde
 After a correction the learner may ask follow-up questions about it: answer briefly in English, with short ${LANGNAME} examples where useful.
 
 Write plain text: short lines, "- " for list items, **bold** allowed, no headings, no tables.`;
-async function gemini(contents){
+// Google's free tier often refuses a model for a while ("high demand", quota), so the next flash models are tried too.
+async function gemini(contents, onTry){
   if (typeof contents === "string") contents = [{role:"user", parts:[{text:contents}]}];
   if (!G.key) throw new Error("nokey");
-  const call = async model => fetch(`${GAPI}models/${model}:generateContent`, {method:"POST",
-    headers:{"Content-Type":"application/json", "x-goog-api-key":G.key},
-    body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]}, contents, generationConfig:{temperature:.3}})});
-  if (!G.model) G.model = await pickModel();
-  let r = await call(G.model);
-  if (r.status === 404){ G.model = await pickModel(); saveG(); r = await call(G.model); }
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok){
-    const m = (j.error && j.error.message) || `HTTP ${r.status}`;
-    throw new Error(r.status === 429 ? "Free quota used up for the moment. Try again in a minute (or tomorrow if the daily limit is reached)."
-      : r.status === 400 && /API key/i.test(m) ? "The key was refused. Check it in Sync → Corrector." : m);
+  const body = JSON.stringify({systemInstruction:{parts:[{text:SYS}]}, contents, generationConfig:{temperature:.3}});
+  if (!G.pick && !G.model){ G.model = await pickModel(); saveG(); }
+  const queue = [G.pick || G.model], tried = [];
+  let widened = false, why = "";
+  while (queue.length){
+    const model = queue.shift(); tried.push(model);
+    if (onTry) onTry(model, tried.length);
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
+    let r = null, j = {};
+    try {
+      r = await fetch(`${GAPI}models/${model}:generateContent`, {method:"POST",
+        headers:{"Content-Type":"application/json", "x-goog-api-key":G.key}, body, signal:ctl.signal});
+      j = await r.json().catch(() => ({}));
+    } catch(e){
+      if (!ctl.signal.aborted) throw new Error("Could not reach Gemini. Check your connection.");
+    } finally { clearTimeout(timer); }
+    if (r && r.ok){
+      const out = ((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
+      if (out) return {text:out, model};
+      why = "empty answer";
+    } else {
+      why = !r || ctl.signal.aborted ? "no answer after 45 s" : (j.error && j.error.message) || `HTTP ${r.status}`;
+      if (r && /API key/i.test(why)) throw new Error("The key was refused. Check it in Sync → Corrector.");
+      if (r && ![404, 429, 500, 503, 504].includes(r.status)) throw new Error(why);
+    }
+    if (!widened){ widened = true; queue.push(...(await listModels()).filter(m => m !== model).slice(0, 3)); }
   }
-  const out = ((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
-  if (!out) throw new Error("Empty answer from Gemini. Try again.");
-  return out;
+  throw new Error(`Gemini is not available right now. This comes from Google's side, not from the app. Tried ${tried.join(", ")}. Last reply: ${why}`);
 }
-// The newest stable "flash" model this key can use (falls back to a known name).
-async function pickModel(){
+// Stable "flash" models this key can use: newest first, then the lighter ones (falls back to known names).
+async function listModels(){
   try {
     const r = await fetch(`${GAPI}models?pageSize=200`, {headers:{"x-goog-api-key":G.key}});
     if (!r.ok) throw 0;
     const names = ((await r.json()).models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
-      .map(m => m.name.replace(/^models\//, "")).filter(n => /^gemini-[\d.]+-flash$/.test(n));
-    names.sort((a, b) => parseFloat(b.split("-")[1]) - parseFloat(a.split("-")[1]));
-    if (names[0]){ saveG(); return names[0]; }
+      .map(m => m.name.replace(/^models\//, "")).filter(n => /^gemini-[\d.]+-flash(-lite)?$/.test(n));
+    const lite = n => n.endsWith("-lite"), ver = n => parseFloat(n.split("-")[1]);
+    names.sort((a, b) => lite(a) - lite(b) || ver(b) - ver(a));
+    if (names.length) return names;
   } catch(e){}
-  return "gemini-2.5-flash";
+  return ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+}
+const pickModel = async () => (await listModels())[0];
+// Model selector in each chat panel: "Auto" (newest flash) or one fixed model, remembered on this device.
+let MODELS = null;
+async function fillModels(){
+  if (!G.key) return;
+  const names = await (MODELS = MODELS || listModels());
+  const all = G.pick && !names.includes(G.pick) ? [G.pick, ...names] : names;
+  document.querySelectorAll(".fb select").forEach(sel => {
+    sel.innerHTML = `<option value="">Auto</option>` + all.map(n => `<option value="${esc(n)}">${esc(n.replace(/^gemini-/, ""))}</option>`).join("");
+    sel.value = G.pick || ""; sel.disabled = false;
+  });
 }
 // Light formatting of the reply: escaped text, **bold**, "- " lists, verdict lines coloured.
 function fbHtml(t){
@@ -1021,29 +1051,53 @@ function fbHtml(t){
   }
   flush(); return out.join("");
 }
-// A correction, then a small chat about it: the whole exchange is sent each time, nothing is stored.
-async function runFb(box, text, onDone){
+// The chat panel is always open, so the corrector's state is visible. A correction starts a new exchange;
+// the whole exchange is sent each time, nothing is stored.
+const CHATS = {};
+function openChat(box){
   const el = $(box);
-  if (!G.key){ el.className = "fb"; el.innerHTML = `<p>Add a free Gemini key first: Sync → Corrector (Gemini).</p>`; return; }
-  el.className = "fb busy"; el.textContent = "Correcting…";
-  const convo = [{role:"user", parts:[{text}]}];
-  try {
-    const out = await gemini(convo); convo.push({role:"model", parts:[{text:out}]});
-    el.className = "fb";
-    el.innerHTML = `<div class="fbOut">${fbHtml(out)}</div><div class="chat"><div class="msgs"></div>
-      <form class="ask"><input type="text" placeholder="Ask about this correction…" aria-label="Ask Gemini about this correction"><button class="btn sm primary">Send</button></form></div>`;
-    const form = el.querySelector(".ask"), input = form.querySelector("input"), msgs = el.querySelector(".msgs");
-    form.onsubmit = async e => {
-      e.preventDefault();
-      const qText = input.value.trim(); if (!qText) return;
-      input.value = ""; msgs.insertAdjacentHTML("beforeend", `<div class="me">${esc(qText)}</div>`);
-      const wait = document.createElement("div"); wait.className = "ai busy"; wait.textContent = "…"; msgs.appendChild(wait);
-      convo.push({role:"user", parts:[{text:qText}]});
-      try { const a = await gemini(convo); convo.push({role:"model", parts:[{text:a}]}); wait.className = "ai"; wait.innerHTML = fbHtml(a); }
-      catch(err){ convo.pop(); wait.className = "ai err"; wait.textContent = err.message; }
-    };
-    if (onDone) onDone(out);
-  } catch(e){ el.className = "fb"; el.innerHTML = `<p class="err">${esc(e.message === "nokey" ? "Add a Gemini key in Sync first." : e.message)}</p>`; }
+  el.className = "fb";
+  el.innerHTML = `<div class="chead"><div class="cstate"></div><select aria-label="Gemini model" title="Gemini model" disabled><option value="">Auto</option></select></div><div class="chat"><div class="msgs"></div>
+    <form class="ask"><input type="text" placeholder="Ask Gemini…" aria-label="Ask Gemini"><button class="btn sm primary">Send</button></form></div>`;
+  const form = el.querySelector(".ask"), input = form.querySelector("input"), send = form.querySelector("button"),
+        msgs = el.querySelector(".msgs"), state = el.querySelector(".cstate");
+  const setState = (t, cls = "") => { state.textContent = t; state.className = "cstate " + cls; };
+  const ready = () => setState(G.key ? `Corrector ready${G.pick || G.model ? " · " + (G.pick || G.model) : ""}` : "No key on this device yet: Sync → Corrector (Gemini).", G.key ? "" : "err");
+  ready();
+  el.querySelector("select").onchange = e => { G.pick = e.target.value; saveG(); ready(); fillModels(); };
+  const convo = [];
+  // One turn: the reply (or the error) lands in its own bubble. Returns the reply text, or "" on failure.
+  async function turn(text, cls){
+    const wait = document.createElement("div"); wait.className = "ai busy"; wait.textContent = "Waiting for Gemini…";
+    msgs.appendChild(wait);
+    convo.push({role:"user", parts:[{text}]}); send.disabled = true;
+    try {
+      const a = await gemini(convo, (m, n) => { setState(n > 1 ? `Busy, trying ${m}…` : `Asking ${m}…`); });
+      convo.push({role:"model", parts:[{text:a.text}]});
+      wait.className = "ai " + cls; wait.innerHTML = fbHtml(a.text); setState(`Working · ${a.model}${G.pick && a.model !== G.pick ? ` (${G.pick} was not available)` : ""}`);
+      return a.text;
+    } catch(e){
+      convo.pop(); wait.className = "ai err";
+      wait.textContent = e.message === "nokey" ? "Add a free Gemini key first: Sync → Corrector (Gemini)." : e.message;
+      setState("Last request failed. Press the button again to retry.", "err");
+      return "";
+    } finally { send.disabled = false; }
+  }
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const qText = input.value.trim(); if (!qText || send.disabled) return;
+    input.value = ""; msgs.insertAdjacentHTML("beforeend", `<div class="me">${esc(qText)}</div>`);
+    if (!await turn(qText, "")) input.value = qText;
+  };
+  fillModels();
+  return CHATS[box] = {el, msgs, turn};
+}
+async function runFb(box, text, onDone){
+  const chat = openChat(box);
+  chat.el.scrollIntoView({block:"nearest", behavior:"smooth"});
+  const out = await chat.turn(text, "fbOut");
+  // Ignore a reply that arrives after the panel moved on to another question.
+  if (out && onDone && CHATS[box] === chat && chat.msgs.isConnected) onDone(out);
 }
 function studyItem(){ return byId[A].rows.find(x => x.k === SHOWN) || cur(); }
 function suggest(v){ $("passed").classList.toggle("suggest", v === "Passed"); $("rework").classList.toggle("suggest", v === "Rework"); }
@@ -1061,13 +1115,14 @@ $("rvCorrect").onclick = () => {
   runFb("rvFb", "CORRECT BATCH\n" + filled.map(([q,a]) => block(q, a)).join("\n\n"));
 };
 $("gSave").onclick = async () => {
-  G.key = $("gKey").value.trim(); G.model = ""; saveG();
+  G.key = $("gKey").value.trim(); G.model = ""; MODELS = null; saveG();
   if (!G.key){ $("gState").textContent = "No key saved."; return; }
   $("gState").textContent = "Testing…";
-  try { G.model = await pickModel(); saveG(); await gemini("Reply with the single word OK."); $("gState").textContent = `Working · model ${G.model}`; }
+  try { G.model = await pickModel(); saveG(); const a = await gemini("Reply with the single word OK."); $("gState").textContent = `Working · model ${a.model}`;
+    for (const id in CHATS) openChat(id); }
   catch(e){ $("gState").textContent = e.message; }
 };
-$("gOff").onclick = () => { G = {key:"", model:""}; try{ localStorage.removeItem(GKEY); }catch(e){} $("gKey").value = ""; $("gState").textContent = "Key removed from this device."; };
+$("gOff").onclick = () => { G = {key:"", model:""}; MODELS = null; try{ localStorage.removeItem(GKEY); }catch(e){} $("gKey").value = ""; $("gState").textContent = "Key removed from this device."; };
 
 // ---- Anki: one deck's statistics from AnkiConnect (Anki desktop), kept as a snapshot and synced as anki.json ----
 const AKSTORE = K("anki"), ANKI_URL = "http://127.0.0.1:8765";
