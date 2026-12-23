@@ -186,6 +186,12 @@ h1{font:600 clamp(34px,4.2vw,48px)/1.08 var(--serif);letter-spacing:-.01em;margi
 .wrapq{max-width:820px}
 .qseg{display:flex;margin-bottom:18px}.qseg button{flex:1;padding:8px 14px;font-weight:600}
 .qpane .fb{margin-top:0}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:18px}.qhead .qseg{margin:0}
+.vg{display:flex;align-items:center;gap:10px;flex:1}
+.vg #dkSkip{margin-left:auto}
+.qhead .vg{flex:none;margin-left:auto}.qhead .vg #dkSkip{margin-left:0}
+.cmp{align-self:stretch;border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:baseline}
+.cmp span{font-size:12px;color:var(--muted)}.cmp b{font-weight:400;font-size:17px}.cmp b+span+b{color:var(--lav)}
 .qpane.ai .msgs{min-height:180px}
 #sTitle{color:var(--gold);font:700 15px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase}
 .crumbs{display:flex;align-items:center;gap:12px;margin-bottom:22px}
@@ -351,7 +357,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   .fit #v-session .track{margin:16px 0}
   .fit #v-session .qcard{align-self:start;max-height:100%;min-height:0;overflow-y:auto}
   .fit #v-session .qcard{padding:18px 24px}
-  .fit #qSeg{margin-bottom:12px}
+  .fit #v-session .qhead{margin-bottom:12px}
   .fit #qAsk .en{margin:12px 0 14px}
   .fit #qAsk textarea{min-height:88px;height:100px}
   .fit #qAsk .row{margin-top:12px}.fit #qAsk .row.sep{margin-top:14px;padding-top:12px}
@@ -399,7 +405,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   .fit #v-session h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
   .fit .track{margin:10px 0 12px;flex:none}
   .fit .qcard.fill{height:100%;min-height:0;display:flex;flex-direction:column;padding:14px 16px}
-  .fit .qseg{flex:none;margin-bottom:14px}
+  .fit .qhead{flex:none;margin-bottom:14px}.fit .qhead .qseg{flex:1}
   .fit .qpane{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;margin:-3px;padding:3px}
   .fit .qpane>*{flex:none}
   .fit .qpane.ask .en{margin:14px 0 16px}
@@ -433,7 +439,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 /* phone in the browser (address bar showing): tighter question card */
 @media (max-width:820px) and (max-height:720px){
   .fit .studyseg{margin-top:8px}.fit #v-session,.fit #v-deck,.fit #v-review{padding:8px 10px 8px}
-  .fit .qcard.fill{padding:10px 14px}.fit .qseg{margin-bottom:10px}
+  .fit .qcard.fill{padding:10px 14px}.fit .qhead{margin-bottom:10px}
   .fit .qpane.ask .en{font-size:19px;margin:10px 0 10px}
   .fit .qpane.ask label{margin-bottom:5px}
   .fit .qpane.ask textarea{flex-basis:56px;min-height:56px;font-size:19px;padding:8px 12px}
@@ -498,7 +504,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
     <div class="track" aria-hidden="true"><i id="trackFill" style="width:0"></i></div>
 
     <section class="qcard fill" id="quiz">
-      <div class="seg qseg" id="qSeg" role="group" aria-label="Question or Gemini"><button data-q="ask" aria-pressed="true">Question</button><button data-q="ai" aria-pressed="false">Gemini</button></div>
+      <div class="qhead"><div class="seg qseg" id="qSeg" role="group" aria-label="Question or Gemini"><button data-q="ask" aria-pressed="true">Question</button><button data-q="ai" aria-pressed="false">Gemini</button></div></div>
       <div class="qpane ask" id="qAsk">
       <div class="meta"><span class="k" id="key"></span><span class="t" id="tone"></span><span class="ty hidden" id="qtype"></span><span class="st" id="status"></span><span class="sp"></span><span id="pos"></span></div>
       <div class="en" id="en"></div>
@@ -512,8 +518,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
       </div>
       <div class="row sep">
         <div class="lbl label mute">Verdict</div>
-        <button class="btn ok" id="passed">Passed</button>
-        <button class="btn warn" id="rework">Rework</button>
+        <span class="vg"><button class="btn ok" id="passed">Passed</button><button class="btn warn" id="rework">Rework</button></span>
       </div>
       </div>
       <div class="qpane ai hidden" id="qAi"><div class="fb hidden" id="fb" aria-live="polite"></div><div class="aloud hidden" id="aloud"><b>Out loud:</b> say the corrected sentence three times, then once more with one thing changed (person, time, place or object).</div></div>
@@ -540,7 +545,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
     <div class="track" aria-hidden="true"><i id="dkFill" style="width:0"></i></div>
 
     <section class="qcard fill hidden" id="dkCard">
-      <div class="seg qseg" id="dkSeg" role="group" aria-label="Question or Gemini"><button data-q="ask" aria-pressed="true">Question</button><button data-q="ai" aria-pressed="false">Gemini</button></div>
+      <div class="qhead"><div class="seg qseg" id="dkSeg" role="group" aria-label="Question or Gemini"><button data-q="ask" aria-pressed="true">Question</button><button data-q="ai" aria-pressed="false">Gemini</button></div></div>
       <div class="qpane ask" id="dkAsk">
       <div class="meta"><span class="k" id="dkKey"></span><span class="t" id="dkTone"></span><span class="ty hidden" id="dkType"></span><span class="vr hidden" id="dkVar"></span><span class="sp"></span><span id="dkUnit"></span></div>
       <div class="en" id="dkEn"></div>
@@ -553,10 +558,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
       </div>
       <div class="row sep">
         <div class="lbl label mute">Verdict</div>
-        <button class="btn ok" id="dkPass">Passed</button>
-        <button class="btn warn" id="dkRework">Rework</button>
-        <span class="sp" style="flex:1"></span>
-        <button class="btn ghost sm" id="dkSkip">Skip</button>
+        <span class="vg"><button class="btn ok" id="dkPass">Passed</button><button class="btn warn" id="dkRework">Rework</button><button class="btn ghost sm" id="dkSkip">Skip</button></span>
       </div>
       </div>
       <div class="qpane ai hidden" id="dkAi">
@@ -1220,8 +1222,22 @@ $("dkCorrect").onclick = () => {
   const a = $("dkAnswer").value.trim();
   if (!a){ $("dkFlash").textContent = "Type your answer first."; return; }
   $("dkFlash").textContent = ""; setPane("ai", "dk");
-  runFb("dkFb", `CORRECT\n${block(DKCUR.q, a)}`, out => { const m = out.match(/\b(Passed|Rework)\b/); suggest(m && m[1], "dkPass", "dkRework"); });
+  runFb("dkFb", `CORRECT\n${block(DKCUR.q, a)}`, out => { const m = out.match(/\b(Passed|Rework)\b/); suggest(m && m[1], "dkPass", "dkRework"); }, [a, DKCUR.q.ja]);
 };
+
+// Computer: the verdict sits at the top right of the card, reachable from both pills. Phone: under the answer.
+const VERDICTS = [["quiz", "qAsk"], ["dkCard", "dkAsk"]].map(([card, ask]) => ({group:$(ask).querySelector(".vg"), row:$(ask).querySelector(".row.sep"), head:$(card).querySelector(".qhead")}));
+function placeVerdicts(){
+  for (const v of VERDICTS){ (PHONE.matches ? v.row : v.head).appendChild(v.group); v.row.classList.toggle("hidden", !PHONE.matches); }
+}
+placeVerdicts(); PHONE.addEventListener("change", placeVerdicts);
+
+// Ctrl+Enter (Cmd+Enter on a Mac) in an answer box presses Correct.
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey) || e.isComposing) return;
+  const id = e.target.id === "answer" ? "correct" : e.target.id === "dkAnswer" ? "dkCorrect" : e.target.closest("#rvList") ? "rvCorrect" : "";
+  if (id){ e.preventDefault(); $(id).click(); }
+});
 
 // ---- sidebar utilities ----
 $("appsLink").onclick = e => { e.preventDefault(); $("gateDlg").showModal(); };
@@ -1287,7 +1303,7 @@ const saveG = () => { try{ localStorage.setItem(GKEY, JSON.stringify(G)); }catch
 const GAPI = "https://generativelanguage.googleapis.com/v1beta/";
 const ZH = APP.id === "zh";
 const SYS = `You are a ${LANGNAME} tutor specialised in English-to-${LANGNAME} translation exercises. You correct the block(s) the learner sends; you never serve or invent questions.
-Always address the user as MacflyEtCarlito-sama. Use a sober tone without emojis.
+Always address the user as MacflyEtCarlito-sama. Be warm and encouraging, without emojis: a different but natural choice is not a mistake.
 Favour natural, idiomatic, spoken ${LANGNAME} over literal translation. ${ZH ? "Write simplified characters. Never add pinyin or other romanisation." : "Never use furigana or romanisation."} Explain corrections concisely in English, distinguishing errors from optional stylistic improvements.
 
 Block "CORRECT" (one item: key and tone, English, My answer, Reference, Tags, optional Hints used):
@@ -1297,9 +1313,9 @@ Block "CORRECT" (one item: key and tone, English, My answer, Reference, Tags, op
 - Target spoken Mainland Mandarin. Accept common colloquial forms (挺, 有点儿, 咋, 啥, 吧, 呢, 嘛); never penalise erhua or its absence. Flag written or literary words (因此, 然而, 若, 于是, 之) as unnatural in speech and give the spoken one.` : ""}
 - A more polite register than the Tone asks for is never an error: if meaning and grammar are correct the verdict stays Passed, and show the casual version under Optional improvements. Only a less polite register than asked counts as an error.
 - The Reference is a guide, not the only right answer: accept any correct and natural alternative. If the answer avoids a pattern in Tags, say so briefly and show how the pattern fits.
-- Reply in this order: 1. "[KEY] Passed" or "[KEY] Rework" (Passed = correct and natural; if "Hints used" is present and above 0, the verdict is Rework). 2. The most natural ${LANGNAME} version (the learner's answer if already natural). 3. Errors: only the important ones. 4. Optional improvements, if any. Keep it short; do not repeat the English sentence.
+- Reply in this order: 1. "[KEY] Passed" or "[KEY] Rework" (Passed = correct and natural; if "Hints used" is present and above 0, the verdict is Rework). 2. The most natural ${LANGNAME} version (the learner's answer if already natural). 3. Errors: only the important ones. 4. "Compared with the Reference": whenever the learner's grammar or key words differ from the Reference's (${ZH ? "for example 会 and 要, or 了 and 过" : "for example たら, と, ば and なら"}), explain the nuance in one or two lines, even when Passed: what each implies and which fits this sentence better. 5. Optional improvements, if any. Keep it short. The app already shows the learner's answer and the Reference above your reply, so do not repeat them or the English sentence.
 
-Block "CORRECT BATCH" (several items): apply the same rules to each item in order. For each, compact: "[KEY] Passed" or "[KEY] Rework"; if Rework, the most natural version; one or two lines on the key error or a useful improvement. End with two lines: "Passed: <keys>" and "Rework: <keys>" ("none" if empty).
+Block "CORRECT BATCH" (several items): apply the same rules to each item in order. For each, compact: "[KEY] Passed" or "[KEY] Rework"; "Yours:" with My answer and "Reference:" with the Reference; if Rework, the most natural version; one or two lines on the key error, and on the nuance wherever the learner's grammar differs from the Reference's. End with two lines: "Passed: <keys>" and "Rework: <keys>" ("none" if empty).
 
 After a correction the learner may ask follow-up questions about it: answer briefly in English, with short ${LANGNAME} examples where useful.
 
@@ -1437,8 +1453,9 @@ function openChat(box){
   fillModels();
   return CHATS[box] = {el, msgs, turn};
 }
-async function runFb(box, text, onDone){
+async function runFb(box, text, onDone, cmp){
   const chat = openChat(box);
+  if (cmp) chat.msgs.insertAdjacentHTML("beforeend", `<div class="cmp"><span>Yours</span><b lang="${APP.lang}">${esc(cmp[0])}</b><span>Reference</span><b lang="${APP.lang}">${esc(cmp[1])}</b></div>`);
   chat.el.scrollIntoView({block:"nearest", behavior:"smooth"});
   const out = await chat.turn(text, "fbOut");
   // Ignore a reply that arrives after the panel moved on to another question.
@@ -1450,7 +1467,7 @@ $("correct").onclick = () => {
   const a = $("answer").value.trim();
   if (!a){ $("flash").textContent = "Type your answer first."; return; }
   $("flash").textContent = ""; setPane("ai");
-  runFb("fb", `CORRECT\n${block(studyItem(), a)}`, out => { const m = out.match(/\b(Passed|Rework)\b/); suggest(m && m[1]); });
+  runFb("fb", `CORRECT\n${block(studyItem(), a)}`, out => { const m = out.match(/\b(Passed|Rework)\b/); suggest(m && m[1]); }, [a, studyItem().ja]);
 };
 $("rvCorrect").onclick = () => {
   const r = P.units[P.last];
