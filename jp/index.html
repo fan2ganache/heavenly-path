@@ -1723,10 +1723,12 @@ placeVerdicts(); PHONE.addEventListener("change", placeVerdicts);
 // Ctrl+Enter (Cmd+Enter on a Mac) in an answer box presses Correct.
 document.addEventListener("keydown", e => {
   if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey) || e.isComposing) return;
-  const id = e.target.id === "answer" ? "correct" : e.target.id === "dkAnswer" ? "dkCorrect" : e.target.closest("#rvList") ? "rvCorrect" : "";
+  // Batch: on to the next sentence; Correct all from the last one (and on touch screens, where all are listed).
+  const rv = !TOUCH && !$("rvNext").disabled ? "rvNext" : "rvCorrect";
+  const id = e.target.id === "answer" ? "correct" : e.target.id === "dkAnswer" ? "dkCorrect" : e.target.closest("#rvList") ? rv : "";
   if (id){ e.preventDefault(); $(id).click(); }
 });
-// Arrows: previous / next question (in a box with text they move the cursor, as usual).
+// Arrows: previous / next question. In a box with text they move the cursor until it reaches that end.
 // 1 / 2 on the Gemini pill, outside the chat box: Passed / Rework.
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey && !/^(Digit|Numpad)/.test(e.code) || e.repeat || e.isComposing) return;
@@ -1736,8 +1738,8 @@ document.addEventListener("keydown", e => {
   const study = open("v-session") && open("quiz"), deck = open("v-deck") && open("dkCard");
   let id = "";
   if (e.key === "ArrowLeft" || e.key === "ArrowRight"){
-    if (typing && (f.tagName === "SELECT" || f.value)) return;
-    const back = e.key === "ArrowLeft";
+    const back = e.key === "ArrowLeft", edge = back ? 0 : (f && f.value || "").length;
+    if (typing && (f.tagName === "SELECT" || e.shiftKey || f.selectionStart !== edge || f.selectionEnd !== edge)) return;
     if (study) id = back ? "qPrev" : "qNext";
     else if (open("v-review") && open("rvNav") && open("rvAsk")) id = back ? "rvPrev" : "rvNext";
   } else if (!typing){
@@ -1746,7 +1748,11 @@ document.addEventListener("keydown", e => {
     if (n && study && open("qAi")) id = n === 1 ? "passed" : "rework";
     else if (n && deck && open("dkAi")) id = n === 1 ? "dkPass" : "dkRework";
   }
-  if (id){ e.preventDefault(); $(id).click(); }
+  if (!id) return;
+  e.preventDefault(); $(id).click();
+  // leave the cursor at the far end, so pressing the same arrow again keeps going
+  const box = document.activeElement;
+  if (box && box.tagName === "TEXTAREA" && e.key.startsWith("Arrow")){ const at = e.key === "ArrowLeft" ? 0 : box.value.length; box.setSelectionRange(at, at); }
 });
 
 // ---- sidebar utilities ----
