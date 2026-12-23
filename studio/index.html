@@ -239,16 +239,34 @@ dialog .shots img { height: 220px; border-radius: 4px; flex: none; }
   .wrap { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   .stage-col .actions { display: none; }
 }
+/* One section at a time, chosen on the pill. Hidden ones move off screen (not display:none) so the preview can still be measured. */
+.tabs { position: sticky; top: 0; z-index: 5; display: flex; justify-content: center; align-items: center; gap: 10px; padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); }
+.pill3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; width: min(420px, 100%); background: rgba(27, 26, 30, .94); border: 1px solid #3a383e; border-radius: 999px; backdrop-filter: blur(8px); }
+.pill3 button { border: 0; background: transparent; color: #a9a7ad; border-radius: 999px; padding: 9px 6px; }
+.pill3 button[aria-pressed="true"] { background: #2b2a2e; color: #efeeec; box-shadow: inset 0 0 0 1px #b8953f; }
+.tabs-gate { width: 40px; height: 40px; display: none; place-items: center; border-radius: 999px; border: 1px solid #3a383e; background: #1b1a1e; text-decoration: none; color: #efeeec !important; font: 700 16px "Noto Serif JP", serif; }
+@media (min-width: 861px) { .tabs-gate { display: grid; } }
+body.studio .wrap { display: block; max-width: 640px; padding-top: 4px; position: relative; }
+body[data-tab="template"] #dockExport { display: none; }
+.wrap .side { display: contents; }
+body[data-tab="template"] .stage-col { margin-top: 10px; }
+body[data-tab="template"] .actions { margin-top: 10px; }
+body[data-tab="template"] .p-pick { padding: 12px; }
+body[data-tab="template"] .p-pick .h { margin-bottom: 6px; }
+body[data-tab="template"] .p-pick .h + .seg ~ .h { margin-top: 10px !important; }
+.wrap .stage-col { position: static; }
+body[data-tab="template"] .wrap .p-edit, body[data-tab="edit"] .wrap :is(.p-pick, .stage-col, .actions), body[data-tab="preview"] .wrap :is(.p-pick, .p-edit, .actions) {
+  position: absolute; left: -20000px; top: 0; width: min(560px, calc(100vw - 24px)); visibility: hidden; }
 </style>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 </head>
-<body class="studio">
-<header class="top">
-  <a class="back" href="../">← Gate</a>
-  <div class="brand"><span class="mini-seal">鏡</span>Hubris</div>
-  <div class="sync" id="sync" style="display:none"><span class="dot"></span><span class="txt" id="syncTxt">Sync off</span><button class="ghost" id="syncBtn" type="button">Sync</button></div>
-</header>
+<body class="studio" data-tab="template">
+<nav class="tabs" aria-label="Studio section">
+  <a class="tabs-gate" href="../" title="Gate">門</a>
+  <div class="pill3" id="tabs"><button type="button" data-tab="template" aria-pressed="true">Template</button><button type="button" data-tab="edit" aria-pressed="false">Edit</button><button type="button" data-tab="preview" aria-pressed="false">Preview</button></div>
+</nav>
+<div class="sync" id="sync" style="display:none"><span class="dot"></span><span class="txt" id="syncTxt">Sync off</span><button class="ghost" id="syncBtn" type="button">Sync</button></div>
 
 <nav class="dock" aria-label="Hubris">
   <a href="../" class="dock-gate"><span class="mini-seal">門</span>Gate</a>
@@ -269,7 +287,7 @@ dialog .shots img { height: 220px; border-radius: 4px; flex: none; }
         <button type="button" id="delBtn" title="Delete this draft">Delete</button>
       </div>
     </section>
-    <section class="panel">
+    <section class="panel p-edit">
       <h3 class="h" id="formTitle">Fields</h3>
       <form class="fields" id="form" autocomplete="off" onsubmit="return false"></form>
     </section>
@@ -277,11 +295,10 @@ dialog .shots img { height: 220px; border-radius: 4px; flex: none; }
 
   <div class="stage-col">
     <div class="pv-box" id="pvBox"><div class="pv" id="pv"><div class="pv-canvas" id="pvCanvas"></div></div></div>
-    <div class="actions">
-      <button type="button" class="gold" id="exportBtn">Export PNG</button>
-      <button type="button" id="carouselBtn" style="display:none">Export carousel</button>
-    </div>
-    <div class="note" id="note">1080 × 1350 PNG. On the phone the share sheet opens (Instagram, Save Image); on the PC the file downloads.</div>
+  </div>
+  <div class="actions">
+    <button type="button" class="gold" id="exportBtn">Export PNG</button>
+    <button type="button" id="carouselBtn" style="display:none">Export carousel</button>
   </div>
 </main>
 
@@ -312,7 +329,7 @@ function toast(msg, ms = 2600){ const t = $("toast"); t.textContent = msg; t.cla
 
 /* ===== duo components, rewritten as HTML/SVG string helpers (from bundle.js) ===== */
 const PROJECTS = {
-  blossom:  {name: "Spirit Blossom", short: "SB",   seal: "桜",   sw: "#4a1d8c"},
+  blossom:  {name: "Spirit Blossom", short: "SB",   seal: "気",   sw: "#4a1d8c"},
   heavenly: {name: "Heavenly Path",  short: "HP",   seal: "天", sw: "#8e1414"},
   stone:    {name: "Hubris",         short: "Hubris", seal: "録",   sw: "#2b2a2e"},
 };
@@ -688,8 +705,11 @@ $("photoIn").onchange = async e => {
 let pvScale = .5;
 function fitPreview(){
   const box = $("pvBox"), narrow = innerWidth <= 860;
-  const maxW = box.clientWidth, maxH = narrow ? Infinity : innerHeight - 200;
-  pvScale = Math.max(.2, Math.min(maxW / 1080, maxH / 1350, 1));
+  const maxW = box.clientWidth; let maxH = narrow ? Infinity : innerHeight - 200;
+  // Template tab: whatever height is left above the export button (and the phone's bottom bar).
+  if (document.body.dataset.tab === "template") maxH = innerHeight - (box.getBoundingClientRect().top + scrollY)
+    - $("exportBtn").parentElement.offsetHeight - 10 - parseFloat(getComputedStyle(box.closest(".wrap")).paddingBottom) - 4;
+  pvScale = Math.max(narrow && maxH < Infinity ? .12 : .2, Math.min(maxW / 1080, maxH / 1350, 1));
   const pv = $("pv"); pv.style.width = 1080 * pvScale + "px"; pv.style.height = 1350 * pvScale + "px";
   $("pvCanvas").style.transform = `scale(${pvScale})`;
 }
@@ -906,6 +926,13 @@ async function syncNow(){
 }
 $("syncBtn").onclick = () => { if (syncCfg()) syncNow(); else toast("Set up sync once in Spirit Blossom (Sync button); the Studio uses the same settings.", 5000); };
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && SS.dirty && syncCfg()) syncNow(); });
+
+$("tabs").onclick = e => {
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  document.body.dataset.tab = b.dataset.tab;
+  $("tabs").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  scrollTo(0, 0); fitPreview(); if (b.dataset.tab === "preview") render();
+};
 
 /* ===== Start ===== */
 (async function start(){

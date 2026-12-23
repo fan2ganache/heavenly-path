@@ -96,6 +96,10 @@ a.nav{text-decoration:none}
 h1{font:600 clamp(34px,4.2vw,48px)/1.08 var(--serif);letter-spacing:-.01em;margin:0}
 .sub{color:var(--muted);font-size:clamp(16px,1.6vw,19px);line-height:1.5;max-width:38em;margin:12px 0 0}
 .eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:10px}
+.head:not(:has(.btn:not(.hidden))){display:none}
+.head:has(.btn:not(.hidden))+.toolbar{margin-top:16px}
+#v-units .toolbar{margin-top:0}
+#v-units .head{justify-content:flex-end}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
 .orn{display:flex;align-items:center;gap:8px;color:var(--gold);margin:14px 0 0;max-width:240px}
 .orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold-soft))}
@@ -223,7 +227,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1p
 .ritem .en{font-size:19px;margin:8px 0 12px}
 .ritem textarea{min-height:62px;font-size:19px}
 .ritem.li .en{margin:8px 0 6px}
-.ritem .ref{font-size:18px;line-height:1.6;color:var(--lav)}
+.ritem .reveal{margin-bottom:2px}
+.ritem .ref{margin-top:8px;font-size:18px;line-height:1.6;color:var(--lav)}
 .ritem.filled{border-color:var(--gold-soft)}
 .bar{position:sticky;bottom:0;z-index:5;margin:18px -40px -40px;padding:14px 40px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
   background:rgba(var(--panel-rgb),.88);backdrop-filter:blur(10px);border-top:1px solid rgba(var(--gold-rgb),.25)}
@@ -315,6 +320,12 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1p
 @keyframes pulse{to{opacity:.3}}
 dialog{background:var(--card);color:var(--fg);border:1px solid var(--gold-soft);border-radius:18px;padding:26px 28px;width:min(520px,92vw);box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
 dialog::backdrop{background:rgba(5,4,8,.7);backdrop-filter:blur(3px)}
+.ucard{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#peek{padding:0}
+#peek .peekbox{display:flex;flex-direction:column;max-height:70vh;padding:20px 20px 8px}
+#peek ol{overflow-y:auto;overscroll-behavior:contain;margin:0;padding:0 6px 8px 28px}
+#peek li{padding:9px 0;border-bottom:1px solid var(--line);line-height:1.45}
+#peekHead:focus{outline:none}
 .sethome{display:grid;gap:10px}
 .sethome .btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:18px;text-align:left}
 .sethome .btn b{font-size:17px}
@@ -340,7 +351,9 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
     padding:4px 4px calc(4px + max(env(safe-area-inset-bottom,0px), var(--vgap,0px)));border-top:1px solid var(--line);background:var(--bg)}
   .side .brand,.side .sec,.side .grow,.side .util{display:none}
   .side #syncBtn,.side .apps{display:flex}
-  .side .nav.sub{display:none}
+  .side .nav.sub,.side .nav[data-view="overview"]{display:none}
+  .side .nav.sub[data-view="deck"]{display:flex;margin:0;font-size:10.5px;color:var(--fg)}
+  .side .nav.sub[data-view="deck"][aria-current="page"]{color:var(--gold)}
   .nav.sub::before{display:none}
   .seg.studyseg{display:flex;width:max-content;margin:16px auto -8px}
   .studyseg button{padding:6px 18px}
@@ -389,7 +402,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 <div class="app" id="app">
 
 <aside class="side">
-  <div class="brand"><span class="kb" lang="ja">桜</span><span>Spirit Blossom</span></div>
+  <div class="brand"><span class="kb" lang="ja">気</span><span>Spirit Blossom</span></div>
   <a class="nav util apps" id="appsLink" href="../" title="Back to the gate (all apps)"><i class="ki" lang="ja">門</i><span>Gate</span></a>
 
   <div class="sec">Library</div>
@@ -414,13 +427,11 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 <div class="main" id="main">
 
 <!-- 1. Unit picker -->
-<div class="seg studyseg hidden" id="studySeg" role="group" aria-label="Study, review or batch"><button data-go="session">Study</button><button data-go="review">Batch</button><button data-go="deck">Review</button></div>
-<div class="seg studyseg hidden" id="pathSeg" role="group" aria-label="Path or guide"><button data-go="overview">Path</button><button data-go="path" id="segTheory">Theory</button><button data-go="anki">Anki</button></div>
+<div class="seg studyseg hidden" id="studySeg" role="group" aria-label="Study or batch"><button data-go="session">Study</button><button data-go="review">Batch</button></div>
 
 <section class="view" id="v-units">
   <div class="head">
     <div>
-      <div class="eyebrow" id="uEyebrow"></div>
     </div>
     <button class="btn primary hidden" id="resumePill"></button>
   </div>
@@ -533,9 +544,8 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 <!-- 4. Batch (view id stays "review"): retype every sentence so far in the unit, then correct them together -->
 <section class="view hidden" id="v-review">
   <div class="rv">
-    <div class="label hidden" id="rvTitle" style="margin-top:24px"></div>
     <div id="rvEmpty" class="empty hidden">Nothing to batch yet. <button class="btn sm" id="rvGo">Pick a unit</button></div>
-    <div id="rvList" style="margin-top:16px"></div>
+    <div id="rvList"></div>
     <div class="fb hidden" id="rvFb" aria-live="polite"></div>
   </div>
   <div class="bar" id="rvBar">
@@ -1076,11 +1086,16 @@ html,body{background:#12101a!important;color:#ece6f8}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<dialog id="peek" aria-labelledby="peekHead">
+  <div class="peekbox"><div class="eyebrow" id="peekHead" tabindex="-1" autofocus></div><ol id="peekList"></ol></div>
+</dialog>
 <dialog id="syncDlg">
   <h2>Settings</h2>
   <div id="setHome" class="sethome">
     <button class="btn" id="tabIns"><b>Instructions</b><span>How the corrector answers</span></button>
     <button class="btn" id="tabCon"><b>Connections</b><span>Gemini key, GitHub sync, Anki deck</span></button>
+    <button class="btn" id="setTheory"><b>Theory</b><span>The spoken grammar path</span></button>
+    <button class="btn" id="setAnki"><b>Anki</b><span>Statistics of your deck</span></button>
   </div>
   <button class="btn ghost sm hidden" id="setBack" style="margin-bottom:14px">← Settings</button>
   <div id="setCon" class="hidden">
@@ -1123,7 +1138,7 @@ const UNITS = [{"id": "U01", "title": "Explaining and quoting", "ph": 1, "rev": 
 const PHASES = [{"n": 1, "name": "Spoken foundations", "level": "Core + N4"}, {"n": 2, "name": "Everyday nuance", "level": "N3"}, {"n": 3, "name": "Advanced spoken", "level": "N2"}, {"n": 4, "name": "Native flavour", "level": "N1"}];
 // Short phase notes for the phase card; the kanji is the phase badge.
 // App config injected by the build (id, name, seal, lang, sync folder, phase notes…).
-const APP = {"id": "jp", "name": "Spirit Blossom", "seal": "桜", "lang": "ja", "dir": "jp/", "path": true, "legacyRoot": true, "aloud": false, "emptyText": "No units yet.", "phaseInfo": {"1": {"kanji": "基", "text": "The backbone of everyday speech. By the end, a solid N4 heading into N3: you can explain yourself, make plans, ask for favours and permission, and get through daily life politely and naturally."}, "2": {"kanji": "日", "text": "Nuance for daily conversation. By the end, around N3: you can share regrets, feelings and opinions with the right shade, and hold your own in polite work exchanges."}, "3": {"kanji": "上", "text": "Advanced spoken patterns. By the end, around N2: you can argue a point, weigh reasons and give advice with the precision of a confident speaker."}, "4": {"kanji": "粋", "text": "Native flavour. By the end, N1 colour: the idiomatic turns that make you sound natural, not just correct."}}};
+const APP = {"id": "jp", "name": "Spirit Blossom", "seal": "気", "lang": "ja", "dir": "jp/", "path": true, "legacyRoot": true, "aloud": false, "emptyText": "No units yet.", "phaseInfo": {"1": {"kanji": "基", "text": "The backbone of everyday speech. By the end, a solid N4 heading into N3: you can explain yourself, make plans, ask for favours and permission, and get through daily life politely and naturally."}, "2": {"kanji": "日", "text": "Nuance for daily conversation. By the end, around N3: you can share regrets, feelings and opinions with the right shade, and hold your own in polite work exchanges."}, "3": {"kanji": "上", "text": "Advanced spoken patterns. By the end, around N2: you can argue a point, weigh reasons and give advice with the precision of a confident speaker."}, "4": {"kanji": "粋", "text": "Native flavour. By the end, N1 colour: the idiomatic turns that make you sound natural, not just correct."}}};
 // Short phase notes for the phase card; the kanji is the phase badge.
 const PHASE_INFO = APP.phaseInfo;
 const $ = id => document.getElementById(id);
@@ -1217,7 +1232,9 @@ function seenRows(id){
 }
 
 // ---- views ----
+const PHONE = matchMedia("(max-width:820px)");   // no Path tab there
 function showView(name, remember = true){
+  if (name === "overview" && PHONE.matches) name = "session";
   let sec = name;
   if (name === "overview" || (name === "session" && !A)){ sec = "units"; pickMode = name; }
   document.querySelectorAll(".nav[data-view]").forEach(b => b.dataset.view === name ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
@@ -1230,12 +1247,14 @@ function showView(name, remember = true){
   if (sec === "anki") renderAnki();
   if (sec === "notes") renderNotes();
   // Phone: one tab per group (Path with Guide, Study with Review and Batch) and a switch at the top of the group's screens.
-  for (const [seg, views] of [["studySeg", ["session", "deck", "review"]], ["pathSeg", ["overview", "path", "anki"]]]){
+  for (const [seg, views] of [["studySeg", ["session", "review"]]]){
     $(seg).classList.toggle("hidden", !views.includes(name));
     $(seg).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.go === name)));
   }
-  if (name === "review" || name === "deck") document.querySelector('.nav[data-view="session"]').setAttribute("aria-current", "page");
-  if (name === "path" || name === "anki") document.querySelector('.nav[data-view="overview"]').setAttribute("aria-current", "page");
+  if (name === "review" || (name === "deck" && !PHONE.matches)) document.querySelector('.nav[data-view="session"]').setAttribute("aria-current", "page");
+  if ((name === "path" || name === "anki") && !PHONE.matches) document.querySelector('.nav[data-view="overview"]').setAttribute("aria-current", "page");
+  // Phone: Theory and Anki are reached through Settings, so that tab stays lit there.
+  PHONE.matches && (name === "path" || name === "anki") ? $("syncBtn").setAttribute("aria-current", "page") : $("syncBtn").removeAttribute("aria-current");
   if (sec === "session" && !$("quiz").classList.contains("hidden")) focusAnswer();
   if (sec === "deck" && !$("dkCard").classList.contains("hidden") && !TOUCH) $("dkAnswer").focus();
   if (remember) try{ localStorage.setItem(VIEWSTORE, name); }catch(e){}
@@ -1295,7 +1314,6 @@ function renderUnits(){
   document.querySelector("#v-units .toolbar").classList.toggle("hidden", empty);
   $("phaseCard").classList.toggle("hidden", empty);
   if (empty){
-    $("uEyebrow").textContent = pickMode === "session" ? "Study" : "Library";
     $("resumePill").classList.add("hidden");
     $("grid").innerHTML = `<div class="empty">${esc(APP.emptyText || "No units yet.")}</div>`;
     return;
@@ -1303,7 +1321,6 @@ function renderUnits(){
   renderChips();
   const hide = !!UI[hideKey()];
   $("hideDone").setAttribute("aria-checked", String(hide));
-  $("uEyebrow").textContent = pickMode === "session" ? "Study" : "Library";
   const inPhase = UNITS.filter(u => u.ph === UI.phase);
   const over = UI.phase === 0;
   $("phaseCard").classList.toggle("hidden", over);
@@ -1348,7 +1365,9 @@ function renderUnits(){
       <svg class="pillar" aria-hidden="true"><use href="#pillar"/></svg>
     </button>`;
   }).join("") || `<div class="empty">Every unit in this phase is complete. Turn off “Hide completed units” to see them.</div>`;
+  $("grid").querySelectorAll(".ucard").forEach(b => holdToPeek(b));
   $("grid").querySelectorAll(".ucard").forEach(b => b.onclick = e => {
+    if (b.dataset.held){ delete b.dataset.held; return; }   // the release after a hold is not a tap
     const m = e.target.closest("[data-mark]");
     if (m){ e.stopPropagation(); markDone(m.dataset.mark); return; }
     (pickMode === "overview" ? openList : openUnit)(b.dataset.id);
@@ -1373,11 +1392,38 @@ function openUnit(id){
   showView("session", false);
   show();
 }
+// Hold a unit card: a scrollable pop-up of its English sentences; a tap outside closes it.
+function holdToPeek(card){
+  let timer = 0, x = 0, y = 0;
+  const stop = () => clearTimeout(timer);
+  card.addEventListener("pointerdown", e => {
+    delete card.dataset.held;
+    if (e.button || e.target.closest("[data-mark]")) return;
+    x = e.clientX; y = e.clientY;
+    stop(); timer = setTimeout(() => { card.dataset.held = "1"; peek(card.dataset.id); }, 450);
+  });
+  card.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(t => card.addEventListener(t, stop));
+  card.addEventListener("contextmenu", e => e.preventDefault());
+}
+function peek(id){
+  const u = byId[id];
+  $("peekHead").textContent = `${u.id} · ${cleanTitle(u.title)}`;
+  $("peekList").innerHTML = u.rows.map(q => `<li>${esc(q.en)}</li>`).join("");
+  $("peek").showModal(); $("peekList").scrollTop = 0;
+}
+let peekDown = false;
+$("peek").addEventListener("pointerdown", e => { peekDown = e.target === $("peek"); });
+$("peek").addEventListener("click", e => { if (peekDown && e.target === $("peek")) $("peek").close(); peekDown = false; });
 function openList(id){
   const u = byId[id], ph = PHASES.find(p => p.n === u.ph);
   $("liEyebrow").textContent = `${u.id} · Phase ${u.ph}${ph ? " · " + ph.name : ""} · ${u.rows.length} sentences`;
   $("liTitle").textContent = cleanTitle(u.title);
-  $("liList").innerHTML = u.rows.map(q => `<div class="ritem li"><div class="meta"><span class="k">${esc(q.k)}</span><span class="t">${esc(q.tone)}</span></div><div class="en">${esc(q.en)}</div><div class="ref" lang="${APP.lang}">${esc(q.ja)}</div></div>`).join("");
+  $("liList").innerHTML = u.rows.map(q => `<div class="ritem li"><div class="meta"><span class="k">${esc(q.k)}</span><span class="t">${esc(q.tone)}</span></div><div class="en">${esc(q.en)}</div><button class="btn ghost sm reveal" aria-expanded="false">Show translation</button><div class="ref hidden" lang="${APP.lang}">${esc(q.ja)}</div></div>`).join("");
+  $("liList").querySelectorAll(".reveal").forEach(b => b.onclick = () => {
+    const off = b.nextElementSibling.classList.toggle("hidden");
+    b.textContent = off ? "Show translation" : "Hide translation"; b.setAttribute("aria-expanded", String(!off));
+  });
   showView("list", false);
   document.querySelector('.nav[data-view="overview"]').setAttribute("aria-current", "page");
 }
@@ -1470,12 +1516,10 @@ function renderReview(){
   const rows = seenRows(P.last);
   $("rvEmpty").classList.toggle("hidden", rows.length > 0);
   $("rvBar").classList.toggle("hidden", !rows.length);
-  $("rvTitle").classList.toggle("hidden", !rows.length);
   $("rvFb").classList.toggle("hidden", !rows.length);
   if (!rows.length) return;
   openChat("rvFb");
   const u = byId[P.last], r = rec(P.last);
-  $("rvTitle").textContent = `${u.id} · ${cleanTitle(u.title)} · sentences ${rows[0].k} to ${rows[rows.length-1].k}`;
   rows.forEach(q => {
     const d = document.createElement("div"); d.className = "ritem";
     const m = document.createElement("div"); m.className = "meta";
@@ -2131,6 +2175,8 @@ function setTab(tab){
   $("setHome").classList.toggle("hidden", !!tab); $("setBack").classList.toggle("hidden", !tab);
   $("setCon").classList.toggle("hidden", tab !== "con"); $("setIns").classList.toggle("hidden", tab !== "ins");
 }
+$("setTheory").onclick = () => { $("syncDlg").close(); showView("path"); };
+$("setAnki").onclick = () => { $("syncDlg").close(); showView("anki"); };
 $("tabCon").onclick = () => setTab("con"); $("tabIns").onclick = () => setTab("ins"); $("setBack").onclick = () => setTab(null);
 $("syncBtn").onclick = () => { setTab(null); showPrompt(); $("sRepo").value = SC.repo; $("sBranch").value = SC.branch; $("sToken").value = SC.token; deckOptions([]);
   $("gKey").value = G.key; $("gState").textContent = G.key ? `Key saved${G.model ? " · model " + G.model : ""}` : ""; $("syncDlg").showModal(); };
@@ -2149,8 +2195,8 @@ setSync(SC.token ? (SC.at ? "ok" : "busy") : "off");
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../sw.js", {scope:"../"}).catch(() => {});
 // Remember the app for the launcher; hide what this app does not have.
 try{ localStorage.setItem("hp-last-app", APP.id); }catch(e){}
-if (!APP.path){ document.querySelector('.nav[data-view="path"]').classList.add("hidden"); $("segTheory").classList.add("hidden"); }
-if (location.protocol === "file:") $("appsLink").classList.add("hidden");
+if (!APP.path){ document.querySelector('.nav[data-view="path"]').classList.add("hidden"); $("setTheory").classList.add("hidden"); }
+if (location.protocol === "file:"){ $("appsLink").classList.add("hidden"); }
 
 let first = "session"; try{ first = localStorage.getItem(VIEWSTORE) || "session"; }catch(e){}
 showView(["overview","session","deck","review","anki"].concat(APP.path ? ["path"] : []).includes(first) ? first : "session");
