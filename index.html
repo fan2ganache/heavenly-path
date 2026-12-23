@@ -182,7 +182,7 @@ const tiles = LAUNCH.apps.map(a => {
   return {cls:a.cls, href:`${a.id}/`, id:a.id, seal:a.seal, lang:a.lang, name:a.name,
     pill: soon ? "Coming soon" : "", prog: soon ? null : [Math.min(completed(a.id), a.units), a.units]};
 });
-tiles.push({cls:"st", href:"studio/", id:"studio", seal:"鏡", lang:"ja", name:"Hubris",
+tiles.push({cls:"st", href:"studio/", id:"studio", seal:"鏡", lang:"ja", name:"Heavenly Path",
   pill: !LAUNCH.studio ? "Coming soon" : "", prog:null});
 
 document.getElementById("grid").innerHTML = tiles.map(t => `
