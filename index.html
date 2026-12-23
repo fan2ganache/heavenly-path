@@ -7,25 +7,13 @@
 <meta name="theme-color" content="#0c0b0d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Heavenly Path">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <title>Heavenly Path × Spirit Blossom</title>
-<script>
-/* Installed on iOS, the page can come out shorter than the screen by the status-bar and home-bar insets,
-   leaving an empty band at the bottom. --vgap is that missing height; the layout stretches down by it. */
-(function(){
-  if (!navigator.standalone) return;
-  var fix = function(){
-    var portrait = innerHeight >= innerWidth, full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-    var gap = full - innerHeight; document.documentElement.style.setProperty("--vgap", (gap > 2 && gap < 160 ? gap : 0) + "px");
-  };
-  fix(); addEventListener("resize", fix); addEventListener("pageshow", fix); addEventListener("orientationchange", function(){ setTimeout(fix, 300); });
-})();
-</script>
 <style>
 /* Launcher: stone theme (the photo-dump palette), one cover-style tile per app, each in its own colours. */
 :root{
@@ -40,7 +28,7 @@
 html,body{min-height:100%}
 body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased;
   background:radial-gradient(60% 45% at 0% 0%,rgba(184,149,63,.08),transparent 70%),var(--bg)}
-.wrap{max-width:1180px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top,0px)) 28px calc(40px + env(safe-area-inset-bottom,0px) + var(--vgap,0px))}
+.wrap{max-width:1180px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top,0px)) 28px calc(40px + env(safe-area-inset-bottom,0px))}
 .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:20px}
 .seal{display:inline-grid;place-items:center;min-width:40px;height:40px;padding:0 6px;border-radius:8px;font:700 19px/1 var(--serif);color:#fff;flex:none}
 .sync{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
@@ -85,7 +73,7 @@ body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:ant
 /* Ascend: a 3 s gate opening before the app opens (tap to skip). The gate kanji is brushed across two
    sliding screens in the tile's colours; they part, and the screen fades into the app. */
 body.ascending .tile:not(.chosen){opacity:.15;transition:opacity .4s}
-.asc{position:fixed;inset:0;bottom:calc(-1 * var(--vgap,0px));z-index:50;overflow:hidden;cursor:pointer;background:#0b0910;animation:fadeIn .3s both}
+.asc{position:fixed;inset:0;bottom:0;z-index:50;overflow:hidden;cursor:pointer;background:#0b0910;animation:fadeIn .3s both}
 .asc::after{content:"";position:absolute;inset:0;background:#0b0910;opacity:0;pointer-events:none;animation:fadeIn .6s 2.4s forwards}
 .asc .glow{position:absolute;inset:0;background:radial-gradient(40% 50% at 50% 50%,rgba(var(--glow-rgb),.45),transparent 70%);opacity:0;animation:fadeIn .6s 1.6s forwards}
 .asc .pane{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;
