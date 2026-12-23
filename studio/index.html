@@ -378,9 +378,7 @@ const BT = {text: "Text", heading: "Heading", list: "List", quote: "Quote", card
 const KW = 584, KH = {s: 280, m: 400, l: 560};
 
 function weeklyCover(p, d){
-  const kicker = p === "blossom"
-    ? `${Seal(p)}<span>Weekly update</span>`
-    : `${Seal(p)}<span>HEAVENLY PATH</span>`;
+  const kicker = `${Seal(p)}<span>${PROJECTS[p].name}</span>`;
   const stat = (label, v) => `<div class="t-stat"><div class="t-stat-k">${label}</div><div class="t-stat-v">${v}</div></div>`;
   const time = `${val(d, "hours", "00", v => esc(pad(v)))}<span class="t-unit" style="margin:0 14px 0 4px">h</span>${val(d, "minutes", "00", v => esc(pad(v)))}<span class="t-unit" style="margin-left:4px">m</span>`;
   return Post(p,

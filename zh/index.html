@@ -19,8 +19,8 @@
   --bg:#0d0908; --panel:#150e0c; --card:#1e1310; --card-hi:#271915;
   --fg:#f6ebe2; --muted:#b9a398; --dim:#7b675e;
   --violet:#8e1414; --violet-2:#b8322a; --lav:#f08a7c;
-  --gold:#d6a21e; --gold-soft:rgba(214,162,30,.42); --sakura:#7fc8a9;
-  --fg-rgb:246,235,226; --glow-rgb:170,36,28; --gold-rgb:214,162,30; --lav-rgb:240,138,124; --halo-rgb:255,176,46; --sakura-rgb:127,200,169; --panel-rgb:21,14,12;
+  --gold:#d6a21e; --gold-soft:rgba(214,162,30,.42); --sakura:#ff7b72;
+  --fg-rgb:246,235,226; --glow-rgb:170,36,28; --gold-rgb:214,162,30; --lav-rgb:240,138,124; --halo-rgb:255,176,46; --sakura-rgb:255,123,114; --panel-rgb:21,14,12;
   --p1:#a81d17; --p-hi:#bf2a20; --p-hi2:#7d1010; --p-mid:#6a0e0e; --p-deep:#4a0808; --gold-deep:#8a6410; --pillar:#c0392b; --dot:#ffb02e; --tag-fg:#ffd9c2;
   --cjk:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Hiragino Sans GB";
 } below overrides it per app. System fonts only, so the page works offline. */
@@ -46,8 +46,8 @@
   --bg:#0d0908; --panel:#150e0c; --card:#1e1310; --card-hi:#271915;
   --fg:#f6ebe2; --muted:#b9a398; --dim:#7b675e;
   --violet:#8e1414; --violet-2:#b8322a; --lav:#f08a7c;
-  --gold:#d6a21e; --gold-soft:rgba(214,162,30,.42); --sakura:#7fc8a9;
-  --fg-rgb:246,235,226; --glow-rgb:170,36,28; --gold-rgb:214,162,30; --lav-rgb:240,138,124; --halo-rgb:255,176,46; --sakura-rgb:127,200,169; --panel-rgb:21,14,12;
+  --gold:#d6a21e; --gold-soft:rgba(214,162,30,.42); --sakura:#ff7b72;
+  --fg-rgb:246,235,226; --glow-rgb:170,36,28; --gold-rgb:214,162,30; --lav-rgb:240,138,124; --halo-rgb:255,176,46; --sakura-rgb:255,123,114; --panel-rgb:21,14,12;
   --p1:#a81d17; --p-hi:#bf2a20; --p-hi2:#7d1010; --p-mid:#6a0e0e; --p-deep:#4a0808; --gold-deep:#8a6410; --pillar:#c0392b; --dot:#ffb02e; --tag-fg:#ffd9c2;
   --cjk:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Hiragino Sans GB";
 }
@@ -103,12 +103,9 @@ h1{font:600 clamp(34px,4.2vw,48px)/1.08 var(--serif);letter-spacing:-.01em;margi
 .head:not(:has(.btn:not(.hidden))){display:none}
 .head:has(.btn:not(.hidden))+.toolbar{margin-top:16px}
 #v-units .toolbar{margin-top:0;padding:12px;background:var(--card);border:1px solid var(--line-hi);border-radius:var(--r)}
-#v-units .head{justify-content:flex-end}
+#v-units .head{justify-content:center}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
-.orn{display:flex;align-items:center;gap:8px;color:var(--gold);margin:14px 0 0;max-width:240px}
-.orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold-soft))}
-.orn i:last-child{background:linear-gradient(90deg,var(--gold-soft),transparent)}
-.orn svg{width:46px;height:12px;flex:none}
+.orn{display:block;width:100%;max-width:240px;height:10px;margin:14px 0 0;fill:var(--gold)}   /* the gate screen's divider */
 
 /* ---- pills, chips, buttons ---- */
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:28px 0 16px}
@@ -167,13 +164,13 @@ h1{font:600 clamp(34px,4.2vw,48px)/1.08 var(--serif);letter-spacing:-.01em;margi
 .cvL{flex:1;min-width:0;padding:16px 6px 16px 20px;display:flex;flex-direction:column}
 .cvTop{display:flex;align-items:center;gap:12px;min-height:34px}
 .cvTop .sp{flex:1}
+.cvTop>.label,.cvTop .kb{flex:none;white-space:nowrap}
 .mark{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line-hi);color:var(--muted);cursor:pointer;white-space:nowrap}
 .mark:hover{color:var(--fg);border-color:var(--gold-soft)}
 .mark.on{color:#9be3a8;border-color:rgba(155,227,168,.45);background:rgba(155,227,168,.07)}
 .cvMid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:end;margin-top:10px}
 .cvMid .num{font:700 58px/.9 var(--didone);color:var(--lav);letter-spacing:-.01em;text-shadow:0 0 30px rgba(var(--lav-rgb),.25)}
 .cvMid .orn{margin:8px 0 0;width:96px}
-.cvMid .orn svg{width:36px}
 .stats{border-left:1px solid rgba(var(--gold-rgb),.28);padding-left:14px}
 .srow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
 .srow:last-child{border-bottom:0}
@@ -219,6 +216,7 @@ textarea{min-height:110px;resize:vertical;font-size:21px;line-height:1.55}
 textarea:focus,input[type=number]:focus{outline:none;border-color:var(--gold-soft);box-shadow:0 0 0 3px rgba(var(--glow-rgb),.35)}
 textarea::placeholder{color:var(--dim)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.qarrows{display:flex;gap:8px;margin-left:auto}
 .row.sep{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
 .flash{font-size:13px;color:var(--gold);min-height:20px;margin-top:10px}
 .lbl{width:100%;margin-bottom:-2px}
@@ -344,6 +342,9 @@ dialog p{color:var(--muted);margin:0 0 14px;font-size:14px}
 dialog a{color:var(--lav)}
 dialog input[type=text],dialog input[type=password]{width:100%;background:var(--panel);border:1px solid var(--line-hi);border-radius:10px;padding:10px 12px;color:var(--fg);margin-bottom:12px}
 dialog input:focus{outline:none;border-color:var(--gold-soft)}
+#syncDlg{border-color:var(--line-hi)}
+#syncDlg :focus-visible{outline-color:var(--line-hi)}
+#syncDlg input:focus,#syncDlg textarea:focus{border-color:var(--line-hi);box-shadow:none}
 .dstate{font-size:13px;color:var(--muted);min-height:20px}
 
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--card-hi);border:1px solid var(--gold-soft);color:var(--fg);padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
@@ -380,6 +381,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   .phase .ringwrap{margin-top:18px;justify-content:center}
   .ring{width:100px;height:100px}
   .chip{padding:5px 13px}
+  .cvTop{gap:8px}.mark{font-size:10.5px;padding:4px 8px}
   /* Study, Batch, Review: header, then a card that takes the rest of the screen; long answers and chats scroll inside it */
   .main.fit{display:flex;flex-direction:column;overflow:hidden}
   .fit .studyseg{margin:12px auto 0;flex:none}
@@ -398,7 +400,8 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   .fit .qpane.ask .en{margin:14px 0 16px}
   .fit .qpane.ask textarea{flex:1 0 72px;min-height:72px;resize:none}
   .fit .qpane.ask .row{margin-top:12px}.fit .qpane.ask .lbl{width:auto;margin:0 4px 0 0}
-  .fit .qpane.ask .row.sep{margin-top:14px;padding-top:12px}
+  .fit .qpane.ask .qarrows{display:flex;gap:8px;margin-left:auto}
+.row.sep{margin-top:14px;padding-top:12px}
   .fit .qpane.ai{overflow:hidden}
   .fit .qpane.ai .fb{flex:1;min-height:0;display:flex;flex-direction:column;margin:0;padding:0;border:0;background:none}
   .fit .qpane.ai .chat{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -430,18 +433,15 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   .fit .qpane.ask .en{font-size:19px;margin:10px 0 10px}
   .fit .qpane.ask label{margin-bottom:5px}
   .fit .qpane.ask textarea{flex-basis:56px;min-height:56px;font-size:19px;padding:8px 12px}
-  .fit .qpane.ask .row{margin-top:9px}.fit .qpane.ask .row.sep{margin-top:9px;padding-top:9px}
+  .fit .qpane.ask .row{margin-top:9px}.fit .qpane.ask .qarrows{display:flex;gap:8px;margin-left:auto}
+.row.sep{margin-top:9px;padding-top:9px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<!-- Shared ornaments, after the Insta cover: gold ◆◎◆ divider and the twisted violet/gold pillar. -->
+<!-- Shared ornament, after the Insta cover: the twisted violet/gold pillar. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="ornS" viewBox="0 0 46 12">
-    <path d="M4 6l4-4 4 4-4 4zM34 6l4-4 4 4-4 4z" fill="currentColor"/>
-    <circle cx="23" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="23" cy="6" r="1.6" fill="currentColor"/>
-  </symbol>
   <symbol id="pillar" viewBox="0 0 60 380" preserveAspectRatio="none">
     <path d="M36 26C22 50 17 80 22 106C29 80 33 54 36 26Z" style="fill:var(--violet);stroke:var(--gold)" stroke-width=".8"/>
     <path d="M24 274C38 298 43 328 38 354C31 328 27 302 24 274Z" style="fill:var(--violet);stroke:var(--gold)" stroke-width=".8"/>
@@ -486,8 +486,6 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 
 <section class="view" id="v-units">
   <div class="head">
-    <div>
-    </div>
     <button class="btn primary hidden" id="resumePill"></button>
   </div>
   <div class="toolbar">
@@ -513,7 +511,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
     <div class="crumbs"><button class="btn sm" id="back" aria-label="Pick another unit">←<span> Pick another unit</span></button></div>
     <div class="eyebrow" id="sEyebrow"></div>
     <h1 id="sTitle"></h1>
-    <div class="orn"><i></i><svg><use href="#ornS"/></svg><i></i></div>
+    <svg class="orn" viewBox="0 0 220 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5Q60 3.6 220 5Q60 6.4 0 5z"/></svg>
     <div class="track" aria-hidden="true"><i id="trackFill" style="width:0"></i></div>
 
     <section class="qcard fill" id="quiz">
@@ -526,6 +524,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
       <div class="row">
         <button class="btn primary" id="correct">Correct</button>
         <button class="btn ghost sm" id="copy">Copy</button>
+        <span class="qarrows"><button class="btn sm" id="qPrev" aria-label="Previous question" title="Previous question">←</button><button class="btn sm" id="qNext" aria-label="Next question" title="Next question">→</button></span>
         <span class="flash" id="flash" style="margin:0"></span>
       </div>
       <div class="row sep">
@@ -621,7 +620,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 <section class="view hidden" id="v-notes">
   <div class="eyebrow">Library</div>
   <h1>Notes</h1>
-  <div class="orn"><i></i><svg><use href="#ornS"/></svg><i></i></div>
+  <svg class="orn" viewBox="0 0 220 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5Q60 3.6 220 5Q60 6.4 0 5z"/></svg>
   <div class="ntools">
     <div class="seg" role="group" aria-label="Notes mode"><button id="nEdit" aria-pressed="true">Edit</button><button id="nView" aria-pressed="false">Preview</button></div>
     <span class="nstate" id="nState"></span>
@@ -908,15 +907,14 @@ function renderUnits(){
   const kanji = (PHASE_INFO[UI.phase] || {}).kanji || APP.seal;
   $("grid").innerHTML = list.map(u => {
     const s = stats(u), n = u.rows.length;
-    const status = (s.started && !s.done ? `<span class="pill go">Resume</span>` : "")
-      + `<span class="mark${s.done ? " on" : ""}" role="button" tabindex="0" data-mark="${u.id}" title="${s.done ? "Completed: tap to undo" : "Mark this unit as completed"}">${s.done ? "✓ Completed" : "Mark completed"}</span>`;
+    const status = `<span class="mark${s.done ? " on" : ""}" role="button" tabindex="0" data-mark="${u.id}" title="${s.done ? "Completed: tap to undo" : "Mark this unit as completed"}">${s.done ? "✓ Completed" : "Mark completed"}</span>`;
     return `<button class="ucard" data-id="${u.id}" aria-label="${esc(u.id)} ${esc(cleanTitle(u.title))}">
       <div class="cvL">
         <div class="cvTop"><span class="label mute">${u.rev ? "↺ Review unit" : `Phase ${u.ph}`}</span><span class="kb" lang="${APP.lang}">${kanji}</span><span class="sp"></span>${status}</div>
         <div class="cvMid">
-          <div><div class="label">Unit</div><div class="num">${u.id.slice(1)}</div><div class="orn"><i></i><svg><use href="#ornS"/></svg><i></i></div></div>
+          <div><div class="label">Unit</div><div class="num">${u.id.slice(1)}</div><svg class="orn" viewBox="0 0 220 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5Q60 3.6 220 5Q60 6.4 0 5z"/></svg></div>
           <div class="stats">
-            <div class="srow"><span class="label mute">Done</span><b>${s.did}<small>/${n}</small></b></div>
+            <div class="srow"><span class="label mute">Done</span><b>${s.did}<small>/${n}</small><em>${n ? Math.round(s.did / n * 100) : 0}%</em></b></div>
             <div class="srow"><span class="label mute">Passed</span><b>${s.pass}<small>/${n}</small><em>${n ? Math.round(s.pass / n * 100) : 0}%</em></b></div>
           </div>
         </div>
@@ -1014,6 +1012,7 @@ function show(synced = false){
   $("answer").placeholder = q.ty ? "Type your reply" : "Type your translation";
   $("aloud").classList.toggle("hidden", !APP.aloud);
   $("pos").textContent = `${r.pos + 1} / ${r.queue.length}`;
+  $("qPrev").disabled = r.pos === 0; $("qNext").disabled = r.pos >= r.queue.length - 1;
   $("trackFill").style.width = `${r.pos / r.queue.length * 100}%`;
   $("en").textContent = q.en;
   $("answer").value = r.answers[q.k] || "";
@@ -1037,6 +1036,15 @@ function next(v){
   if (v && SHOWN) r.verdicts[SHOWN] = v;
   r.pos++; save(A); show();
 }
+// Arrows: move through the unit without giving a verdict.
+function step(d){
+  const r = rec(A), rows = byId[A].rows;
+  const i = r.queue.findIndex(ix => rows[ix].k === SHOWN);
+  r.pos = Math.max(0, Math.min((i >= 0 ? i : r.pos) + d, r.queue.length - 1));
+  save(A); show();
+}
+$("qPrev").onclick = () => step(-1);
+$("qNext").onclick = () => step(1);
 $("passed").onclick = () => next("Passed");
 $("rework").onclick = () => next("Rework");
 // Retype the sentences done so far in this unit (Batch tab), then send them to Copilot from there.
