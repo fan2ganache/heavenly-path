@@ -341,6 +341,13 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   .fit #v-session .track{margin:16px 0}
   .fit #v-session .qcard{align-self:start;max-height:100%;min-height:0;overflow-y:auto}
   .fit #v-session .qcard{padding:18px 24px}
+  .fit #v-session .qcard:not(.hidden){display:flex;flex-direction:column}
+  .fit #v-session .qhead{flex:none}
+  .fit #v-session .qpane{flex:0 1 auto;min-height:0;overflow-y:auto}
+  .fit #v-session .qpane.ai:not(.hidden),.fit #v-session .qpane.ai .fb,.fit #v-session .qpane.ai .chat{display:flex;flex-direction:column;min-height:0;flex:0 1 auto}
+  .fit #v-session .qpane.ai .msgs{flex:0 1 auto;min-height:0;height:100vh;max-height:none;overflow-y:auto}
+  .fit #v-session .qpane.ai .chead,.fit #v-session .qpane.ai .ask,.fit #v-session .qpane.ai .aloud{flex:none}
+  .fit #v-session .qpane.ai .msgs>*{flex:none}
   .fit #v-session .qhead{margin-bottom:12px}
   .fit #qAsk .en{margin:12px 0 14px}
   .fit #qAsk textarea{min-height:88px;height:100px}
@@ -1719,6 +1726,28 @@ document.addEventListener("keydown", e => {
   const id = e.target.id === "answer" ? "correct" : e.target.id === "dkAnswer" ? "dkCorrect" : e.target.closest("#rvList") ? "rvCorrect" : "";
   if (id){ e.preventDefault(); $(id).click(); }
 });
+// Arrows: previous / next question (in a box with text they move the cursor, as usual).
+// 1 / 2 on the Gemini pill, outside the chat box: Passed / Rework.
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey && !/^(Digit|Numpad)/.test(e.code) || e.repeat || e.isComposing) return;
+  if (document.querySelector("dialog[open]")) return;
+  const f = document.activeElement, typing = !!f && /^(TEXTAREA|INPUT|SELECT)$/.test(f.tagName) && f.offsetParent !== null;
+  const open = id => !$(id).classList.contains("hidden");
+  const study = open("v-session") && open("quiz"), deck = open("v-deck") && open("dkCard");
+  let id = "";
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight"){
+    if (typing && (f.tagName === "SELECT" || f.value)) return;
+    const back = e.key === "ArrowLeft";
+    if (study) id = back ? "qPrev" : "qNext";
+    else if (open("v-review") && open("rvNav") && open("rvAsk")) id = back ? "rvPrev" : "rvNext";
+  } else if (!typing){
+    // e.code too: on a French keyboard the unshifted digit keys type & and é
+    const n = e.key === "1" || /^(Digit|Numpad)1$/.test(e.code) ? 1 : e.key === "2" || /^(Digit|Numpad)2$/.test(e.code) ? 2 : 0;
+    if (n && study && open("qAi")) id = n === 1 ? "passed" : "rework";
+    else if (n && deck && open("dkAi")) id = n === 1 ? "dkPass" : "dkRework";
+  }
+  if (id){ e.preventDefault(); $(id).click(); }
+});
 
 // ---- sidebar utilities ----
 $("appsLink").onclick = e => { e.preventDefault(); $("gateDlg").showModal(); };
@@ -1784,7 +1813,7 @@ const saveG = () => { try{ localStorage.setItem(GKEY, JSON.stringify(G)); }catch
 const GAPI = "https://generativelanguage.googleapis.com/v1beta/";
 const ZH = APP.id === "zh";
 const SYS = `You are a ${LANGNAME} tutor specialised in English-to-${LANGNAME} translation exercises. You correct the block(s) the learner sends; you never serve or invent questions.
-Always address the user as MacflyEtCarlito-sama. Be warm and encouraging, without emojis: a different but natural choice is not a mistake.
+Address the user as MacflyEtCarlito-sama when you address them, but never open with a greeting or an introduction (no こんにちは, hello or similar): a reply starts directly with its content, a correction with its verdict line. Be warm and encouraging, without emojis: a different but natural choice is not a mistake.
 Favour natural, idiomatic, spoken ${LANGNAME} over literal translation. ${ZH ? "Write simplified characters. Never add pinyin or other romanisation." : "Never use furigana or romanisation."} Explain corrections concisely in English, distinguishing errors from optional stylistic improvements.
 
 Block "CORRECT" (one item: key and tone, English, My answer, Reference, Tags, optional Hints used):
@@ -1880,6 +1909,11 @@ async function fillModels(){
     sel.value = G.pick || ""; sel.disabled = false;
   });
 }
+// A correction starts at its verdict line, whatever the model writes before it.
+function noGreeting(t, cls){
+  const i = cls === "fbOut" ? t.search(/^.*\[U\d+-V?\d+\]\W*(Passed|Rework)/m) : -1;
+  return i >= 0 ? t.slice(i) : t.replace(/^\s*(こんにちは|こんばんは|おはよう|你好|konnichiwa|hello\b|hi\b)[^\n]*(\n+|$)/i, "");
+}
 // Light formatting of the reply: escaped text, **bold**, "- " lists, verdict lines coloured.
 function fbHtml(t){
   const out = []; let list = [];
@@ -1909,19 +1943,21 @@ function openChat(box){
   el.querySelector("select").onchange = e => { G.pick = e.target.value; saveG(); ready(); fillModels(); };
   const convo = [];
   // One turn: the reply (or the error) lands in its own bubble. Returns the reply text, or "" on failure.
+  const toEnd = () => { msgs.scrollTop = msgs.scrollHeight; form.scrollIntoView({block:"nearest"}); };
   async function turn(text, cls){
     const wait = document.createElement("div"); wait.className = "ai busy"; wait.textContent = "Waiting for Gemini…";
-    msgs.appendChild(wait);
+    msgs.appendChild(wait); toEnd();
     convo.push({role:"user", parts:[{text}]}); send.disabled = true;
     try {
       const a = await gemini(convo, (m, n) => { setState(n > 1 ? `Busy, trying ${m}…` : `Asking ${m}…`); });
       convo.push({role:"model", parts:[{text:a.text}]});
-      wait.className = "ai " + cls; wait.innerHTML = fbHtml(a.text); setState(`Working · ${a.model}${G.pick && a.model !== G.pick ? ` (${G.pick} was not available)` : ""}`);
+      wait.className = "ai " + cls; wait.innerHTML = fbHtml(noGreeting(a.text, cls)); setState(`Working · ${a.model}${G.pick && a.model !== G.pick ? ` (${G.pick} was not available)` : ""}`);
+      toEnd();
       return a.text;
     } catch(e){
       convo.pop(); wait.className = "ai err";
       wait.textContent = e.message === "nokey" ? "Add a free Gemini key first: Settings → Corrector (Gemini)." : e.message;
-      setState("Last request failed. Press the button again to retry.", "err");
+      setState("Last request failed. Press the button again to retry.", "err"); toEnd();
       return "";
     } finally { send.disabled = false; }
   }
