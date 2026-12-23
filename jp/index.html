@@ -181,6 +181,9 @@ h1{font:600 clamp(34px,4.2vw,48px)/1.08 var(--serif);letter-spacing:-.01em;margi
 
 /* ---- question screen ---- */
 .wrapq{max-width:820px}
+.qseg{display:flex;margin-bottom:18px}.qseg button{flex:1;padding:8px 14px;font-weight:600}
+.qpane .fb{margin-top:0}
+#qAi .msgs{min-height:180px}
 .crumbs{display:flex;align-items:center;gap:12px;margin-bottom:22px}
 .track{height:5px;border-radius:999px;background:rgba(var(--fg-rgb),.07);overflow:hidden;margin:24px 0 20px}
 .track i{display:block;height:100%;background:linear-gradient(90deg,var(--violet-2),var(--gold));transition:width .25s}
@@ -202,8 +205,6 @@ textarea::placeholder{color:var(--dim)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .row.sep{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
 .flash{font-size:13px;color:var(--gold);min-height:20px;margin-top:10px}
-.jump{display:flex;gap:8px;align-items:center;margin-left:auto}
-.jump input{width:76px;padding:6px 10px;border-radius:999px;text-align:center}
 .lbl{width:100%;margin-bottom:-2px}
 pre{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0 0;font:14px/1.6 var(--mono)}
 .dtitle{font:600 22px/1.3 var(--ui)}
@@ -353,7 +354,6 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   .nav[aria-current="page"]{background:none;box-shadow:none;color:var(--gold)}
   .main{order:1;margin:calc(6px + env(safe-area-inset-top,0px)) 6px 6px;border-radius:16px}
   .toast{bottom:84px}
-  .jump{margin-left:0}
   .view{padding:24px 18px 28px}
   .bar{margin:18px -18px -28px;padding:12px 18px}
   .phase{display:block;padding:20px}
@@ -362,7 +362,40 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   .phase .ringwrap{margin-top:18px;justify-content:center}
   .ring{width:100px;height:100px}
   .chip{padding:5px 13px}
+  /* Study: header, then a card that takes the rest of the screen; long answers and chats scroll inside it */
+  .main.fit{display:flex;flex-direction:column;overflow:hidden}
+  .fit .studyseg{margin:12px auto 0;flex:none}
+  .fit #v-session{flex:1;min-height:0;padding:12px 12px 12px}
+  .fit #v-session .wrapq{height:100%;display:grid;grid-template:auto auto minmax(0,1fr)/auto minmax(0,1fr);align-items:center;column-gap:12px;overflow-y:auto}
+  .fit .track,.fit .qcard{grid-column:1/-1}.fit .qcard{align-self:start}
+  .fit #back span{display:none}
+  .fit .crumbs{margin:0}
+  .fit #v-session .eyebrow,.fit #v-session .orn{display:none}
+  .fit #v-session h1{font-size:19px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+  .fit .track{margin:10px 0 12px;flex:none}
+  .fit #quiz{height:100%;min-height:0;display:flex;flex-direction:column;padding:14px 16px}
+  .fit .qseg{flex:none;margin-bottom:14px}
+  .fit .qpane{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;margin:-3px;padding:3px}
+  .fit .qpane>*{flex:none}
+  .fit #qAsk .en{margin:14px 0 16px}
+  .fit #answer{flex:1 0 72px;min-height:72px;resize:none}
+  .fit #qAsk .row{margin-top:12px}.fit #qAsk .lbl{width:auto;margin:0 4px 0 0}
+  .fit #qAsk .row.sep{margin-top:14px;padding-top:12px}
+  .fit #qAi{overflow:hidden}
+  .fit #qAi .fb{flex:1;min-height:0;display:flex;flex-direction:column;padding:0;border:0;background:none}
+  .fit #qAi .chat{flex:1;min-height:0;display:flex;flex-direction:column}
+  .fit #qAi .msgs{flex:1;min-height:0;overflow-y:auto;margin-bottom:10px}
+  .fit #qAi .aloud{margin-top:10px}
   .collapsed .brand span,.collapsed .nav span{display:inline}
+}
+/* phone in the browser (address bar showing): tighter question card */
+@media (max-width:820px) and (max-height:720px){
+  .fit .studyseg{margin-top:8px}.fit #v-session{padding:8px 10px 8px}
+  .fit #quiz{padding:10px 14px}.fit .qseg{margin-bottom:10px}
+  .fit #qAsk .en{font-size:19px;margin:10px 0 10px}
+  .fit #qAsk label{margin-bottom:5px}
+  .fit #answer{flex-basis:56px;min-height:56px;font-size:19px;padding:8px 12px}
+  .fit #qAsk .row{margin-top:9px}.fit #qAsk .row.sep{margin-top:9px;padding-top:9px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -443,13 +476,15 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 <!-- 2. Question screen -->
 <section class="view hidden" id="v-session">
   <div class="wrapq">
-    <div class="crumbs"><button class="btn sm" id="back">← Pick another unit</button></div>
+    <div class="crumbs"><button class="btn sm" id="back" aria-label="Pick another unit">←<span> Pick another unit</span></button></div>
     <div class="eyebrow" id="sEyebrow"></div>
     <h1 id="sTitle"></h1>
     <div class="orn"><i></i><svg><use href="#ornS"/></svg><i></i></div>
     <div class="track" aria-hidden="true"><i id="trackFill" style="width:0"></i></div>
 
     <section class="qcard" id="quiz">
+      <div class="seg qseg" id="qSeg" role="group" aria-label="Question or Gemini"><button data-q="ask" aria-pressed="true">Question</button><button data-q="ai" aria-pressed="false">Gemini</button></div>
+      <div class="qpane" id="qAsk">
       <div class="meta"><span class="k" id="key"></span><span class="t" id="tone"></span><span class="ty hidden" id="qtype"></span><span class="st" id="status"></span><span class="sp"></span><span id="pos"></span></div>
       <div class="en" id="en"></div>
       <label for="answer" id="answerLbl">Your Japanese</label>
@@ -459,19 +494,13 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
         <button class="btn ghost sm" id="copy">Copy</button>
         <span class="flash" id="flash" style="margin:0"></span>
       </div>
-      <div class="fb hidden" id="fb" aria-live="polite"></div>
-      <div class="aloud hidden" id="aloud"><b>Out loud:</b> say the corrected sentence three times, then once more with one thing changed (person, time, place or object).</div>
       <div class="row sep">
         <div class="lbl label mute">Verdict</div>
         <button class="btn ok" id="passed">Passed</button>
         <button class="btn warn" id="rework">Rework</button>
       </div>
-      <div class="row">
-        <button class="btn ghost sm" id="prev">← Previous</button>
-        <button class="btn ghost sm" id="skipq">Skip</button>
-        <button class="btn ghost sm" id="copyUpTo">Batch so far</button>
-        <span class="jump"><label for="jumpTo" style="margin:0">Go to #</label><input id="jumpTo" type="number" min="1" inputmode="numeric"><button class="btn sm" id="jump">Go</button></span>
       </div>
+      <div class="qpane hidden" id="qAi"><div class="fb hidden" id="fb" aria-live="polite"></div><div class="aloud hidden" id="aloud"><b>Out loud:</b> say the corrected sentence three times, then once more with one thing changed (person, time, place or object).</div></div>
     </section>
 
     <section class="qcard hidden" id="done">
@@ -1131,7 +1160,7 @@ const PHASE_INFO = APP.phaseInfo;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const K = name => `${APP.id}-${name}`;
-const STORE = K("progress-v2"), OLDSTORE = K("session-v1"), VIEWSTORE = K("view"), COLSTORE = K("collapsed"), UISTORE = K("ui");
+const STORE = K("progress-v2"), OLDSTORE = K("session-v1"), COLSTORE = K("collapsed"), UISTORE = K("ui");
 const byId = Object.fromEntries(UNITS.map(u => [u.id, u]));
 const cleanTitle = t => t.replace(/^↺\s*/, "");
 
@@ -1187,7 +1216,7 @@ function resumable(){
 let UI = {phase:null, hideDoneOverview:false, hideDoneSession:true};
 try { Object.assign(UI, JSON.parse(localStorage.getItem(UISTORE)) || {}); } catch(e){}
 function saveUI(){ try{ localStorage.setItem(UISTORE, JSON.stringify(UI)); }catch(e){} }
-if (UI.phase !== 0 && !PHASES.some(p => p.n === UI.phase)){ const r = resumable() || byId[P.last]; UI.phase = r ? r.ph : (PHASES[0] ? PHASES[0].n : 1); }
+UI.phase = 0;            // the app always opens on Overview
 
 let SHOWN = null;        // key of the question on screen (verdicts go to it even if a sync moved the queue)
 let A = null;            // unit picked in Session; none at startup, so Session opens on the picker
@@ -1220,13 +1249,14 @@ function seenRows(id){
 
 // ---- views ----
 const PHONE = matchMedia("(max-width:820px)");   // no Path tab there
-function showView(name, remember = true){
+function showView(name){
   if (name === "overview" && PHONE.matches) name = "session";
   let sec = name;
   if (name === "overview" || (name === "session" && !A)){ sec = "units"; pickMode = name; }
   document.querySelectorAll(".nav[data-view]").forEach(b => b.dataset.view === name ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("hidden", v.id !== `v-${sec}`));
   $("main").classList.toggle("flush", sec === "path");
+  $("main").classList.toggle("fit", sec === "session");
   $("main").scrollTop = 0;
   if (sec === "units") renderUnits();
   if (sec === "review") renderReview();
@@ -1244,7 +1274,6 @@ function showView(name, remember = true){
   PHONE.matches && (name === "path" || name === "anki") ? $("syncBtn").setAttribute("aria-current", "page") : $("syncBtn").removeAttribute("aria-current");
   if (sec === "session" && !$("quiz").classList.contains("hidden")) focusAnswer();
   if (sec === "deck" && !$("dkCard").classList.contains("hidden") && !TOUCH) $("dkAnswer").focus();
-  if (remember) try{ localStorage.setItem(VIEWSTORE, name); }catch(e){}
 }
 document.querySelectorAll(".nav[data-view]").forEach(b => b.onclick = () => showView(b.dataset.view));
 document.querySelectorAll(".studyseg button").forEach(b => b.onclick = () => showView(b.dataset.go));
@@ -1376,7 +1405,7 @@ function openUnit(id){
   const u = byId[id], ph = PHASES.find(p => p.n === u.ph);
   $("sEyebrow").textContent = `${u.id} · Phase ${u.ph}${ph ? " · " + ph.name : ""}`;
   $("sTitle").textContent = cleanTitle(u.title);
-  showView("session", false);
+  showView("session");
   show();
 }
 // Hold a unit card: a scrollable pop-up of its English sentences; a tap outside closes it.
@@ -1411,17 +1440,23 @@ function openList(id){
     const off = b.nextElementSibling.classList.toggle("hidden");
     b.textContent = off ? "Show translation" : "Hide translation"; b.setAttribute("aria-expanded", String(!off));
   });
-  showView("list", false);
+  showView("list");
   document.querySelector('.nav[data-view="overview"]').setAttribute("aria-current", "page");
 }
 $("liBack").onclick = () => showView("overview");
 function cur(){ const r = rec(A); return byId[A].rows[r.queue[r.pos]]; }
 
-function show(){
-  const r = rec(A), u = byId[A];
+function setPane(p){
+  $("qAsk").classList.toggle("hidden", p !== "ask"); $("qAi").classList.toggle("hidden", p !== "ai");
+  $("qSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.q === p)));
+}
+$("qSeg").querySelectorAll("button").forEach(b => b.onclick = () => setPane(b.dataset.q));
+// synced = redraw after a background sync: if the question is still the same, keep its chat and the open pill.
+function show(synced = false){
+  const r = rec(A);
   if (r.pos >= r.queue.length){ finish(); return; }
   $("quiz").classList.remove("hidden"); $("done").classList.add("hidden");
-  const q = cur(); SHOWN = q.k;
+  const q = cur(), same = synced && SHOWN === q.k; SHOWN = q.k;
   $("key").textContent = q.k; $("tone").textContent = q.tone;
   $("qtype").textContent = q.ty ? TYNAME[q.ty] || q.ty : ""; $("qtype").classList.toggle("hidden", !q.ty);
   $("answerLbl").textContent = q.ty ? `${TYHINT[q.ty] || "Your reply"}, in ${LANGNAME}` : `Your ${LANGNAME}`;
@@ -1430,14 +1465,12 @@ function show(){
   $("pos").textContent = `${r.pos + 1} / ${r.queue.length}`;
   $("trackFill").style.width = `${r.pos / r.queue.length * 100}%`;
   $("en").textContent = q.en;
-  $("answer").value = r.answers[q.k] || ""; $("flash").textContent = "";
-  openChat("fb"); suggest(null);
+  $("answer").value = r.answers[q.k] || "";
+  if (!same){ $("flash").textContent = ""; openChat("fb"); suggest(null); setPane("ask"); }
   const v = r.verdicts[q.k];
   $("status").textContent = v ? `· marked ${v}` : "";
   $("status").style.color = v === "Passed" ? "var(--gold)" : v === "Rework" ? "var(--sakura)" : "";
-  $("prev").disabled = r.pos === 0;
-  $("jumpTo").max = u.rows.length; $("jumpTo").placeholder = String(+q.k.split("-")[1]);
-  focusAnswer();
+  if (!same) focusAnswer();
 }
 $("answer").oninput = () => { if (A && SHOWN){ rec(A).answers[SHOWN] = $("answer").value; save(A); } };
 $("copy").onclick = () => {
@@ -1455,17 +1488,8 @@ function next(v){
 }
 $("passed").onclick = () => next("Passed");
 $("rework").onclick = () => next("Rework");
-$("skipq").onclick = () => next(null);
-$("prev").onclick = () => { const r = rec(A); if (r.pos > 0){ r.pos--; save(A); show(); } };
-$("jump").onclick = () => {
-  const from = parseInt($("jumpTo").value, 10), u = byId[A], r = rec(A);
-  if (!from) return;
-  const queue = u.rows.map((_,i) => i).filter(i => +u.rows[i].k.split("-")[1] >= from);
-  if (!queue.length){ $("flash").textContent = "No question that high in this unit."; return; }
-  r.queue = queue; r.pos = 0; $("jumpTo").value = ""; save(A); show();
-};
 // Retype the sentences done so far in this unit (Batch tab), then send them to Copilot from there.
-$("copyUpTo").onclick = $("copyUpTo2").onclick = () => showView("review");
+$("copyUpTo2").onclick = () => showView("review");
 $("back").onclick = $("back2").onclick = () => { A = null; showView("session"); };
 
 function resultLines(ids){
@@ -1893,7 +1917,7 @@ function suggest(v, pass = "passed", re = "rework"){ $(pass).classList.toggle("s
 $("correct").onclick = () => {
   const a = $("answer").value.trim();
   if (!a){ $("flash").textContent = "Type your answer first."; return; }
-  $("flash").textContent = "";
+  $("flash").textContent = ""; setPane("ai");
   runFb("fb", `CORRECT\n${block(studyItem(), a)}`, out => { const m = out.match(/\b(Passed|Rework)\b/); suggest(m && m[1]); });
 };
 $("rvCorrect").onclick = () => {
@@ -2121,7 +2145,7 @@ function refreshAfterSync(){
   else if (!$("v-deck").classList.contains("hidden") && !typing) renderDeck();
   else if (!$("v-anki").classList.contains("hidden")) renderAnki();
   else if (!$("v-notes").classList.contains("hidden")) renderNotes();
-  else if (!$("v-session").classList.contains("hidden") && A && !typing && !$("quiz").classList.contains("hidden")) show();
+  else if (!$("v-session").classList.contains("hidden") && A && !typing && !$("quiz").classList.contains("hidden")) show(true);
 }
 async function syncNow(){
   clearTimeout(pushT);
@@ -2185,8 +2209,7 @@ try{ localStorage.setItem("hp-last-app", APP.id); }catch(e){}
 if (!APP.path){ document.querySelector('.nav[data-view="path"]').classList.add("hidden"); $("setTheory").classList.add("hidden"); }
 if (location.protocol === "file:"){ $("appsLink").classList.add("hidden"); }
 
-let first = "session"; try{ first = localStorage.getItem(VIEWSTORE) || "session"; }catch(e){}
-showView(["overview","session","deck","review","anki"].concat(APP.path ? ["path"] : []).includes(first) ? first : "session");
+showView("session");     // no unit picked yet: the picker, on Overview
 syncNow();
 </script>
 </body>
