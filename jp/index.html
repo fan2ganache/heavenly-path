@@ -222,6 +222,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1p
 .ritem{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:12px}
 .ritem .en{font-size:19px;margin:8px 0 12px}
 .ritem textarea{min-height:62px;font-size:19px}
+.ritem.li .en{margin:8px 0 6px}
+.ritem .ref{font-size:18px;line-height:1.6;color:var(--lav)}
 .ritem.filled{border-color:var(--gold-soft)}
 .bar{position:sticky;bottom:0;z-index:5;margin:18px -40px -40px;padding:14px 40px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
   background:rgba(var(--panel-rgb),.88);backdrop-filter:blur(10px);border-top:1px solid rgba(var(--gold-rgb),.25)}
@@ -313,6 +315,11 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1p
 @keyframes pulse{to{opacity:.3}}
 dialog{background:var(--card);color:var(--fg);border:1px solid var(--gold-soft);border-radius:18px;padding:26px 28px;width:min(520px,92vw);box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
 dialog::backdrop{background:rgba(5,4,8,.7);backdrop-filter:blur(3px)}
+.sethome{display:grid;gap:10px}
+.sethome .btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:18px;text-align:left}
+.sethome .btn b{font-size:17px}
+.sethome .btn span{font-size:13px;font-weight:400;color:var(--muted)}
+.sethome.hidden{display:none}
 dialog h2{font:600 24px/1.2 var(--serif);margin:6px 0 10px}
 dialog p{color:var(--muted);margin:0 0 14px;font-size:14px}
 dialog a{color:var(--lav)}
@@ -414,7 +421,6 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   <div class="head">
     <div>
       <div class="eyebrow" id="uEyebrow"></div>
-      <h1 id="uTitle"></h1>
     </div>
     <button class="btn primary hidden" id="resumePill"></button>
   </div>
@@ -424,6 +430,16 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   </div>
   <section class="phase" id="phaseCard" aria-live="polite"></section>
   <div class="grid" id="grid"></div>
+</section>
+
+<!-- Sentences of one unit, opened from Path (read only: no progress change) -->
+<section class="view hidden" id="v-list">
+  <div class="wrapq">
+    <div class="crumbs"><button class="btn sm" id="liBack">← Path</button></div>
+    <div class="eyebrow" id="liEyebrow"></div>
+    <h1 id="liTitle"></h1>
+    <div id="liList" style="margin-top:20px"></div>
+  </div>
 </section>
 
 <!-- 2. Question screen -->
@@ -477,8 +493,6 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 <!-- 3. Review deck: sentences of completed units not passed yet, plus their variants -->
 <section class="view hidden" id="v-deck">
   <div class="wrapq">
-    <h1>Review</h1>
-    <div class="orn"><i></i><svg><use href="#ornS"/></svg><i></i></div>
     <div class="dkstats" id="dkStats"></div>
     <div class="track" aria-hidden="true"><i id="dkFill" style="width:0"></i></div>
 
@@ -519,8 +533,6 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 <!-- 4. Batch (view id stays "review"): retype every sentence so far in the unit, then correct them together -->
 <section class="view hidden" id="v-review">
   <div class="rv">
-    <h1>Batch</h1>
-    <div class="orn"><i></i><svg><use href="#ornS"/></svg><i></i></div>
     <div class="label hidden" id="rvTitle" style="margin-top:24px"></div>
     <div id="rvEmpty" class="empty hidden">Nothing to batch yet. <button class="btn sm" id="rvGo">Pick a unit</button></div>
     <div id="rvList" style="margin-top:16px"></div>
@@ -1066,8 +1078,12 @@ html,body{background:#12101a!important;color:#ece6f8}
 
 <dialog id="syncDlg">
   <h2>Settings</h2>
-  <div class="seg" role="group" aria-label="Settings section" style="margin-bottom:16px"><button id="tabCon" aria-pressed="true">Connections</button><button id="tabIns" aria-pressed="false">Instructions</button></div>
-  <div id="setCon">
+  <div id="setHome" class="sethome">
+    <button class="btn" id="tabIns"><b>Instructions</b><span>How the corrector answers</span></button>
+    <button class="btn" id="tabCon"><b>Connections</b><span>Gemini key, GitHub sync, Anki deck</span></button>
+  </div>
+  <button class="btn ghost sm hidden" id="setBack" style="margin-bottom:14px">← Settings</button>
+  <div id="setCon" class="hidden">
   <div class="label">Corrector (Gemini)</div>
   <p style="margin:6px 0 8px">Corrects your answers in the app. One key for both apps. Free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. The key stays on this device; on the free tier Google may use what you send to improve its models.</p>
   <input type="password" id="gKey" autocomplete="off" spellcheck="false" placeholder="Gemini API key">
@@ -1280,7 +1296,6 @@ function renderUnits(){
   $("phaseCard").classList.toggle("hidden", empty);
   if (empty){
     $("uEyebrow").textContent = pickMode === "session" ? "Study" : "Library";
-    $("uTitle").textContent = pickMode === "session" ? "Pick a unit" : "Path";
     $("resumePill").classList.add("hidden");
     $("grid").innerHTML = `<div class="empty">${esc(APP.emptyText || "No units yet.")}</div>`;
     return;
@@ -1289,7 +1304,6 @@ function renderUnits(){
   const hide = !!UI[hideKey()];
   $("hideDone").setAttribute("aria-checked", String(hide));
   $("uEyebrow").textContent = pickMode === "session" ? "Study" : "Library";
-  $("uTitle").textContent = pickMode === "session" ? "Pick a unit" : "Path";
   const inPhase = UNITS.filter(u => u.ph === UI.phase);
   const over = UI.phase === 0;
   $("phaseCard").classList.toggle("hidden", over);
@@ -1337,7 +1351,7 @@ function renderUnits(){
   $("grid").querySelectorAll(".ucard").forEach(b => b.onclick = e => {
     const m = e.target.closest("[data-mark]");
     if (m){ e.stopPropagation(); markDone(m.dataset.mark); return; }
-    openUnit(b.dataset.id);
+    (pickMode === "overview" ? openList : openUnit)(b.dataset.id);
   });
   $("grid").querySelectorAll("[data-mark]").forEach(m => m.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); e.stopPropagation(); markDone(m.dataset.mark); } });
 }
@@ -1359,6 +1373,15 @@ function openUnit(id){
   showView("session", false);
   show();
 }
+function openList(id){
+  const u = byId[id], ph = PHASES.find(p => p.n === u.ph);
+  $("liEyebrow").textContent = `${u.id} · Phase ${u.ph}${ph ? " · " + ph.name : ""} · ${u.rows.length} sentences`;
+  $("liTitle").textContent = cleanTitle(u.title);
+  $("liList").innerHTML = u.rows.map(q => `<div class="ritem li"><div class="meta"><span class="k">${esc(q.k)}</span><span class="t">${esc(q.tone)}</span></div><div class="en">${esc(q.en)}</div><div class="ref" lang="${APP.lang}">${esc(q.ja)}</div></div>`).join("");
+  showView("list", false);
+  document.querySelector('.nav[data-view="overview"]').setAttribute("aria-current", "page");
+}
+$("liBack").onclick = () => showView("overview");
 function cur(){ const r = rec(A); return byId[A].rows[r.queue[r.pos]]; }
 
 function show(){
@@ -1927,7 +1950,7 @@ $("sDeck").onchange = async () => {
   $("sDeckState").textContent = await ankiRefresh(true) ? `Following “${deck}”.` : "Saved; statistics will load when Anki is reachable.";
 };
 $("akRefresh").onclick = () => ankiRefresh(false);
-$("akDeck").onclick = () => { $("syncBtn").click(); $("sDecks").click(); };
+$("akDeck").onclick = () => { $("syncBtn").click(); setTab("con"); $("sDecks").click(); };
 
 // Sample statistics for the preview, clearly labelled; never saved.
 function sampleAK(){
@@ -2103,12 +2126,13 @@ async function syncNow(){
   } catch(e){ setSync("err", e.message); }
   finally { syncing = false; if (again){ again = false; syncNow(); } }
 }
-function setTab(ins){
-  $("setCon").classList.toggle("hidden", ins); $("setIns").classList.toggle("hidden", !ins);
-  $("tabCon").setAttribute("aria-pressed", !ins); $("tabIns").setAttribute("aria-pressed", ins);
+// null = the choice screen, "ins" or "con" = that panel.
+function setTab(tab){
+  $("setHome").classList.toggle("hidden", !!tab); $("setBack").classList.toggle("hidden", !tab);
+  $("setCon").classList.toggle("hidden", tab !== "con"); $("setIns").classList.toggle("hidden", tab !== "ins");
 }
-$("tabCon").onclick = () => setTab(false); $("tabIns").onclick = () => setTab(true);
-$("syncBtn").onclick = () => { setTab(false); showPrompt(); $("sRepo").value = SC.repo; $("sBranch").value = SC.branch; $("sToken").value = SC.token; deckOptions([]);
+$("tabCon").onclick = () => setTab("con"); $("tabIns").onclick = () => setTab("ins"); $("setBack").onclick = () => setTab(null);
+$("syncBtn").onclick = () => { setTab(null); showPrompt(); $("sRepo").value = SC.repo; $("sBranch").value = SC.branch; $("sToken").value = SC.token; deckOptions([]);
   $("gKey").value = G.key; $("gState").textContent = G.key ? `Key saved${G.model ? " · model " + G.model : ""}` : ""; $("syncDlg").showModal(); };
 $("sSave").onclick = () => {
   SC.repo = $("sRepo").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/\.git$|\/$/g, "");
