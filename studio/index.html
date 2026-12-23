@@ -11,7 +11,7 @@
 <title>Hubris</title>
 <link rel="stylesheet" href="../fonts/fonts.css" id="fontsCss">
 <style>
-/* ===== duo design system: tokens.css (Heavenly Path × Spirit Blossom) ===== */
+/* ===== duo design system: tokens.css (Crimson Ascent × Amethyst Dawn) ===== */
 :root, [data-theme="heavenly"] {
   --paper: #fbf3e6; --paper-raised: #ffffff; --wash: #f6dccf; --line: #e3cdb9; --ink: #1e1412; --ink-muted: #5f4a43;
   --primary: #8e1414; --primary-deep: #5a0b0b; --primary-soft: #e4605a; --petal: #f2a7a0; --gold: #d6a21e; --gold-deep: #8a6410;
@@ -317,8 +317,8 @@ function toast(msg, ms = 2600){ const t = $("toast"); t.textContent = msg; t.cla
 
 /* ===== duo components, rewritten as HTML/SVG string helpers (from bundle.js) ===== */
 const PROJECTS = {
-  blossom:  {name: "Spirit Blossom", short: "SB",   seal: "気",   sw: "#4a1d8c"},
-  heavenly: {name: "Heavenly Path",  short: "HP",   seal: "天", sw: "#8e1414"},
+  blossom:  {name: "Amethyst Dawn", short: "AD",   seal: "暁",   sw: "#4a1d8c"},
+  heavenly: {name: "Crimson Ascent", short: "CA",   seal: "火", sw: "#8e1414"},
   stone:    {name: "Hubris",         short: "Hubris", seal: "録",   sw: "#2b2a2e"},
 };
 // The twin braid on the 1080 × 1350 canvas, centred on x = 880; side "left" mirrors it.
@@ -912,7 +912,7 @@ async function syncNow(){
   } catch(e){ syncState("err", "Sync: " + e.message); }
   finally { syncing = false; }
 }
-$("syncBtn").onclick = () => { if (syncCfg()) syncNow(); else toast("Set up sync once in Spirit Blossom (Sync button); the Studio uses the same settings.", 5000); };
+$("syncBtn").onclick = () => { if (syncCfg()) syncNow(); else toast("Set up sync once in Amethyst Dawn (Sync button); the Studio uses the same settings.", 5000); };
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && SS.dirty && syncCfg()) syncNow(); });
 
 $("tabs").onclick = e => {
