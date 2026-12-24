@@ -72,6 +72,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .util:hover{color:var(--fg)}
 a.nav{text-decoration:none}
 .apps{margin:-10px 0 6px}
+.brand{display:none}
+@media (min-width:821px){ .side{position:relative} .brand{display:block;position:absolute;top:0;right:8px} .brand .kb{width:36px;height:36px} }
 .ki{display:inline-grid;place-items:center;width:18px;height:18px;flex:none;font:600 17px/1 "Yu Mincho","Hiragino Mincho ProN",var(--serif);font-style:normal}
 /* phone: Study / Review / Batch switch at the top of the study views (the tab bar has one Study tab) */
 .seg.studyseg{display:none}
@@ -511,6 +513,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 <div class="app" id="app">
 
 <aside class="side">
+  <div class="brand" aria-hidden="true"><span class="kb" lang="ja">天</span></div>
   <a class="nav util apps" id="appsLink" href="../" title="Back to the gate (all apps)"><i class="ki" lang="ja">門</i><span>Gate</span></a>
 
   <button class="nav" data-view="session"><svg class="i" viewBox="0 0 24 24"><path d="M12 6.5C10.3 5 7.8 4.5 3 4.5v14c4.8 0 7.3.5 9 2 1.7-1.5 4.2-2 9-2v-14c-4.8 0-7.3.5-9 2z"/><path d="M12 6.5v14"/></svg><span>Study</span></button>
@@ -558,7 +561,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
       <div class="row">
         <button class="btn primary" id="correct">Correct</button>
         <button class="btn ghost sm" id="copy">Copy</button>
-        <span class="qarrows"><button class="btn sm" id="qPrev" aria-label="Previous question" title="Previous question (Ctrl+←)">←</button><button class="btn sm" id="qNext" aria-label="Next question" title="Next question (Ctrl+→)">→</button></span>
+        <span class="qarrows"><button class="btn sm" id="qPrev" aria-label="Previous question" title="Previous question (Alt+←)">←</button><button class="btn sm" id="qNext" aria-label="Next question" title="Next question (Alt+→)">→</button></span>
         <span class="flash" id="flash" style="margin:0"></span>
       </div>
       <div class="row sep">
@@ -1773,14 +1776,14 @@ document.addEventListener("keydown", e => {
   const id = e.target.id === "answer" ? "correct" : e.target.id === "dkAnswer" ? "dkCorrect" : e.target.closest("#rvList") ? rv : "";
   if (id){ e.preventDefault(); $(id).click(); }
 });
-// Ctrl + arrows (Cmd on a Mac): previous / next question in Study and Batch, wherever the cursor is.
+// Alt + arrows (Option on a Mac): previous / next question in Study and Batch, wherever the cursor is.
 document.addEventListener("keydown", e => {
-  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.repeat || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+  if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
   if (document.querySelector("dialog[open]")) return;
   const open = id => !$(id).classList.contains("hidden"), back = e.key === "ArrowLeft";
   const id = open("v-session") && open("quiz") ? (back ? "qPrev" : "qNext")
     : ["v-review", "rvNav", "rvAsk"].every(open) ? (back ? "rvPrev" : "rvNext") : "";
-  if (id){ e.preventDefault(); $(id).click(); }
+  if (id){ e.preventDefault(); if (!e.repeat) $(id).click(); }
 });
 // 1 / 2 on the Gemini pill, outside the chat box: Passed / Rework.
 document.addEventListener("keydown", e => {
@@ -1888,11 +1891,17 @@ Block "CORRECT" (one item: key and tone, English, My answer, Reference, Tags, op
 - The key line may name a prompt type. No type: translate the English. "Respond": the line is "Situation:" instead of "English:"; the learner replies to it as they would in conversation, so judge whether the reply fits the situation and sounds natural, not whether it matches the Reference word for word. "Turn": a reply of two or three connected sentences; also check that they link naturally.
 - Words in brackets in the English or Situation, such as (考虑), are hint words the learner was given: using them is expected.
 - Target spoken Mainland Mandarin. Accept common colloquial forms (挺, 有点儿, 咋, 啥, 吧, 呢, 嘛); never penalise erhua or its absence. Flag written or literary words (因此, 然而, 若, 于是, 之) as unnatural in speech and give the spoken one.` : ""}
-- A more polite register than the Tone asks for is never an error: if meaning and grammar are correct the verdict stays Passed, and show the casual version under Optional improvements. Only a less polite register than asked counts as an error.
-- The Reference is a guide, not the only right answer: accept any correct and natural alternative. If the answer avoids a pattern in Tags, say so briefly and show how the pattern fits.
-- Reply in this order: 1. "[KEY] Passed" or "[KEY] Rework" (Passed = correct and natural; if "Hints used" is present and above 0, the verdict is Rework). 2. The most natural ${LANGNAME} version (the learner's answer if already natural). 3. Errors: only the important ones. 4. "Compared with the Reference": whenever the learner's grammar or key words differ from the Reference's (${ZH ? "for example 会 and 要, or 了 and 过" : "for example たら, と, ば and なら"}), explain the nuance in one or two lines, even when Passed: what each implies and which fits this sentence better. 5. Optional improvements, if any. Keep it short. The app already shows the learner's answer and the Reference above your reply, so do not repeat them or the English sentence.
+- Verdict: "Passed" when the answer is grammatically correct, natural, and means what the English says. "Rework" only for a grammar error, unnatural wording, a wrong or missing meaning, a register less polite than the Tone asks for, or "Hints used" above 0.
+- These never cause Rework: a register more polite than asked (for example Polite when the Tone is Casual); not using a pattern in Tags when the translation is still correct; wording different from the Reference. The Reference is a guide, not the only right answer.
+- Reply in this order:
+  "[KEY] Passed" or "[KEY] Rework"
+  "1. Grammar and naturalness:" always say whether the sentence is grammatically correct and whether it feels natural, and why if not.
+  "2. Meaning:" always say whether it means what the English says. Explain the errors, if any. Whenever the learner did not use a pattern in Tags, or their grammar or key words differ from the Reference's (${ZH ? "for example 会 and 要, or 了 and 过" : "for example たら, と, ば and なら"}), explain the difference in meaning between what they used and the target pattern, show how the target pattern fits, and say which suits this sentence better, even when Passed.
+  "Natural version:" the most natural ${LANGNAME} version, only when it differs from the learner's answer. When the register differs from the Tone, give the version in the asked Tone.
+  "Optional:" style improvements, only if any.
+- Keep it short. The app already shows the learner's answer and the Reference above your reply, so do not repeat them or the English sentence.
 
-Block "CORRECT BATCH" (several items): apply the same rules to each item in order. For each, compact: "[KEY] Passed" or "[KEY] Rework"; "Yours:" with My answer and "Reference:" with the Reference; if Rework, the most natural version; one or two lines on the key error, and on the nuance wherever the learner's grammar differs from the Reference's. End with two lines: "Passed: <keys>" and "Rework: <keys>" ("none" if empty).
+Block "CORRECT BATCH" (several items): apply the same rules to each item in order. For each, compact: "[KEY] Passed" or "[KEY] Rework"; "Yours:" with My answer and "Reference:" with the Reference; if Rework, the most natural version; "1." one line on grammar and naturalness; "2." one or two lines on the meaning, the errors, and the difference in meaning from the target pattern wherever the learner used something else. End with two lines: "Passed: <keys>" and "Rework: <keys>" ("none" if empty).
 
 After a correction the learner may ask follow-up questions about it: answer briefly in English, with short ${LANGNAME} examples where useful.
 
