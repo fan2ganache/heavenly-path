@@ -51,6 +51,17 @@
   --p1:#a81d17; --p-hi:#bf2a20; --p-hi2:#7d1010; --p-mid:#6a0e0e; --p-deep:#4a0808; --gold-deep:#8a6410; --pillar:#c0392b; --dot:#ffb02e; --tag-fg:#ffd9c2;
   --cjk:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Hiragino Sans GB";
 }
+/* "Discreet colours" (Amethyst Dawn, computer): warm charcoal and cream like the Claude app, with a terracotta accent */
+@media (min-width:821px){
+  html.sober{
+    --bg:#1f1e1d; --panel:#262624; --card:#30302e; --card-hi:#3a3a37;
+    --fg:#f5f4ee; --muted:#bfbdb2; --dim:#8f8d83;
+    --violet:#b0532f; --violet-2:#c96442; --lav:#e3a48b;
+    --gold:#d97757; --sakura:#f08c84;
+    --fg-rgb:222,220,209; --glow-rgb:20,20,19; --gold-rgb:217,119,87; --lav-rgb:227,164,139; --halo-rgb:217,119,87; --sakura-rgb:240,140,132; --panel-rgb:38,38,36;
+    --p1:#b85b38; --p-hi:#c96442; --p-hi2:#b85b38; --p-mid:#3a3a37; --p-deep:#30302e; --gold-deep:#8a5340; --pillar:#8a5340; --dot:#d97757; --tag-fg:#f0d9d0;
+  }
+}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased;
@@ -110,6 +121,8 @@ h1{font:600 clamp(34px,4.2vw,48px)/1.08 var(--serif);letter-spacing:-.01em;margi
 .switch[aria-checked="true"]{color:var(--fg)}
 .switch[aria-checked="true"] .tk{background:var(--violet);border-color:var(--gold-soft)}
 .switch[aria-checked="true"] .tk::after{left:18px;background:var(--gold)}
+@media (min-width:821px){#soberBtn{display:flex;gap:12px;padding:11px 12px;font-size:inherit;border:1px solid transparent}}
+@media (max-width:820px){#soberBtn{display:none}}   /* sidebar only: not in the bottom bar */
 .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line-hi);color:var(--muted)}
 .pill.go{background:var(--violet);border-color:var(--gold-soft);color:#fff}
 .pill.done{color:var(--gold);border-color:var(--gold-soft)}
@@ -235,13 +248,14 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1p
 .rvnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
 
 /* ---- review deck ---- */
-.dkstats{display:flex;gap:10px 22px;flex-wrap:wrap;margin:22px 0 0;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dkstats{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin:22px 0 0;padding:12px 16px;background:var(--card);border:1px solid var(--line-hi);border-radius:var(--r);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .dkstats b{color:var(--fg);font-weight:600}
 .dkstats .today b{color:var(--gold)}
+.dkphases{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.dkphases span{border:1px solid var(--line-hi);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.dkphases span.none{opacity:.45}
 .meta .vr{border:1px solid rgba(var(--lav-rgb),.4);color:var(--lav);border-radius:999px;padding:2px 10px}
 .dkdone p{color:var(--muted);margin:8px 0 0}
-#dkTrend{margin-top:22px}
-#dkTrend .bars{height:90px}
 
 /* ---- corrector ---- */
 .fb{margin-top:16px;padding:14px 16px;border:1px solid var(--line-hi);border-radius:var(--r);background:var(--panel);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
@@ -366,7 +380,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   .fit #v-session .orn{display:none}
   .fit #v-session .track,.fit #v-session .qcard{grid-column:1/-1}
   .fit #v-session .track{margin:16px 0}
-  .fit #v-session .qcard{align-self:start;max-height:100%;min-height:0;overflow-y:auto}
+  .fit #v-session .qcard{align-self:stretch;min-height:0;overflow-y:auto}
   .fit #v-session .qcard{padding:18px 24px}
   .fit #v-session .qcard:not(.hidden){display:flex;flex-direction:column}
   .fit #v-session .qhead{flex:none}
@@ -380,6 +394,24 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   .fit #qAsk textarea{min-height:88px;height:100px}
   .fit #qAsk .row{margin-top:12px}.fit #qAsk .row.sep{margin-top:14px;padding-top:12px}
   .fit #qAsk .lbl{width:auto;margin:0 4px 0 0}
+  /* app-like: the cards take the whole window, and the answer box takes the spare height */
+  .wrapq,.rv,.fit #v-review .bar{max-width:none}
+  .fit #v-session .qpane:not(.hidden){flex:1 1 0}
+  .fit #qAsk:not(.hidden){display:flex;flex-direction:column}
+  .fit #qAsk>*{flex:none}
+  .fit #qAsk textarea{flex:1 0 100px;resize:none}
+  .fit .rv,.fit #rvCard:not(.hidden),.fit #rvAsk:not(.hidden),.fit #rvList{flex:1}
+  .fit #rvAsk:not(.hidden),.fit #rvList{display:flex;flex-direction:column}
+  .fit #rvList>.ritem:not(.hidden){flex:1 0 auto;display:flex;flex-direction:column}
+  .fit #rvList textarea{flex:1 0 62px;resize:none}
+  .fit #rvAi:not(.hidden),.fit #rvAi .fb,.fit #rvAi .chat,.fit #rvAi .msgs{flex:1 1 0}
+  #v-deck:not(.hidden){min-height:100%;display:flex;flex-direction:column}
+  #v-deck .wrapq{flex:1;display:flex;flex-direction:column}
+  #v-deck .wrapq>*{flex:none}
+  #v-deck .wrapq>#dkCard:not(.hidden){flex:1 0 auto;display:flex;flex-direction:column}
+  #dkAsk:not(.hidden){flex:1;display:flex;flex-direction:column}
+  #dkAsk>*{flex:none}
+  #dkAsk textarea{flex:1 0 100px}
 }
 @media (max-width:820px){
   /* phone: content on top, app-style tab bar at the bottom */
@@ -439,10 +471,10 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   /* Review */
   .fit #v-deck .wrapq{height:100%;display:flex;flex-direction:column;overflow-y:auto}
   .fit #v-deck .wrapq>*{flex:none}
-  .fit #v-deck .dkstats{margin:0}
+  .fit #v-deck .dkstats{margin:0;padding:8px 12px;gap:6px 16px;font-size:13px}
+  .fit .dkphases{width:100%;margin:0;flex-wrap:nowrap;gap:4px}.fit .dkphases span{flex:1;text-align:center;padding:1px 2px;font-size:12px}
   .fit #v-deck .wrapq>#dkCard{flex:1;height:auto}
   .fit #dkAsk .lbl.label{display:none}.fit #dkAsk .row.sep .btn{padding-left:16px;padding-right:16px}
-  .fit #dkCard:not(.hidden)~#dkTrend{display:none}
   .fit #dkUnit{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* Batch: the sentences scroll in the card, the actions stay under it */
   .fit .rv{min-height:0;display:flex;flex-direction:column}
@@ -493,6 +525,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   <button class="nav" data-view="deck"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg><span>Review</span></button>
 
   <div class="grow"></div>
+  <button class="nav util switch hidden" id="soberBtn" role="switch" aria-checked="false"><span class="tk" aria-hidden="true"></span><span>Focus Mode</span></button>
   <button class="nav util hidden" id="fsBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
   <button class="nav util" id="syncBtn" title="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><span>Settings</span><i class="dot" id="syncDot"></i></button>
 </aside>
@@ -532,7 +565,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
       <div class="row">
         <button class="btn primary" id="correct">Correct</button>
         <button class="btn ghost sm" id="copy">Copy</button>
-        <span class="qarrows"><button class="btn sm" id="qPrev" aria-label="Previous question" title="Previous question">←</button><button class="btn sm" id="qNext" aria-label="Next question" title="Next question">→</button></span>
+        <span class="qarrows"><button class="btn sm" id="qPrev" aria-label="Previous question" title="Previous question (Ctrl+←)">←</button><button class="btn sm" id="qNext" aria-label="Next question" title="Next question (Ctrl+→)">→</button></span>
         <span class="flash" id="flash" style="margin:0"></span>
       </div>
       <div class="row sep">
@@ -540,7 +573,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
         <span class="vg"><button class="btn ok" id="passed">Passed</button><button class="btn warn" id="rework">Rework</button></span>
       </div>
       </div>
-      <div class="qpane ai hidden" id="qAi"><div class="fb hidden" id="fb" aria-live="polite"></div><div class="aloud hidden" id="aloud"><b>Out loud:</b> say the corrected sentence three times, then once more with one thing changed (person, time, place or object).</div></div>
+      <div class="qpane ai hidden" id="qAi"><div class="cmp" id="qRef"><span>Reference</span><b></b></div><div class="fb hidden" id="fb" aria-live="polite"></div><div class="aloud hidden" id="aloud"><b>Out loud:</b> say the corrected sentence three times, then once more with one thing changed (person, time, place or object).</div></div>
     </section>
 
     <section class="qcard hidden" id="done">
@@ -595,7 +628,6 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
       </div>
     </section>
 
-    <div class="akc hidden" id="dkTrend"></div>
   </div>
 </section>
 
@@ -1002,6 +1034,7 @@ function show(synced = false){
   $("qPrev").disabled = r.pos === 0; $("qNext").disabled = r.pos >= r.queue.length - 1;
   $("trackFill").style.width = `${r.pos / r.queue.length * 100}%`;
   $("en").textContent = q.en;
+  const ref = $("qRef").querySelector("b"); ref.lang = APP.lang; ref.textContent = q.ja;
   $("answer").value = r.answers[q.k] || "";
   if (!same){ $("flash").textContent = ""; openChat("fb"); suggest(null); setPane("ask"); }
   const v = r.verdicts[q.k];
@@ -1157,9 +1190,9 @@ function renderDeck(){
   if (d.size !== items.length){ d.size = items.length; save(); }
   const nDue = items.filter(x => x.due <= now).length;
   $("dkStats").innerHTML = `<span class="today">Today <b>${Math.min(d.n, d.goal)} / ${d.goal}</b>${d.n > d.goal ? ` (+${d.n - d.goal})` : ""}</span>`
-    + `<span>Deck <b>${items.length}</b></span>${d.out ? `<span><b>${d.out}</b> passed today</span>` : ""}`;
+    + `<span>Deck <b>${items.length}</b></span>${d.out ? `<span><b>${d.out}</b> passed today</span>` : ""}`
+    + `<span class="dkphases">${PHASES.map(p => { const n = items.filter(x => x.u.ph === p.n).length; return `<span class="${n ? "" : "none"}" title="${n} in the deck from phase ${p.n}">Phase ${p.n} <b>${n}</b></span>`; }).join("")}</span>`;
   $("dkFill").style.width = `${Math.min(1, d.n / d.goal) * 100}%`;
-  renderTrend(items.length);
   const next = d.n < d.goal ? deckNext(items) : null;
   // keep the question on screen when re-rendering (sync, coming back to the tab)
   const keep = DKCUR && items.find(x => x.q.k === DKCUR.q.k && x.due <= now);
@@ -1194,23 +1227,6 @@ function renderDeck(){
   $("dkEn").textContent = q.en; $("dkAnswer").value = ""; $("dkFlash").textContent = "";
   openChat("dkFb"); suggest(null, "dkPass", "dkRework"); setPane("ask", "dk");
   if (!TOUCH && !$("v-deck").classList.contains("hidden")) $("dkAnswer").focus();
-}
-// Deck size per week (last recorded size of each week), last 8 weeks, and this week's in / out.
-function renderTrend(size){
-  const days = (P.dk || {}).days || {}, keys = Object.keys(days).sort();
-  if (keys.length < 2){ $("dkTrend").classList.add("hidden"); return; }
-  const wk = [], labels = [], today0 = midnight();
-  for (let w = 7; w >= 0; w--){
-    const end = dayKey(today0 - w * 7 * DAY), last = keys.filter(k => k <= end).pop();
-    wk.push(last ? days[last].size || 0 : 0);
-    labels.push(w === 0 ? "now" : w === 7 ? "8 wk" : "");
-  }
-  const weekAgo = dayKey(today0 - 7 * DAY), base = keys.filter(k => k <= weekAgo).pop() || keys[0];
-  const out = keys.filter(k => k > base).reduce((s, k) => s + (days[k].out || 0), 0);
-  const net = size - (days[base].size || 0), inn = Math.max(0, net + out);
-  $("dkTrend").classList.remove("hidden");
-  $("dkTrend").innerHTML = `<h3>Deck size</h3><p>Since ${new Date(midnight(Date.parse(base + "T00:00"))).toLocaleDateString([], {month:"short", day:"numeric"})}: +${inn} in · −${out} passed out · ${net > 0 ? `growing by ${net}` : net < 0 ? `shrinking by ${-net}` : "steady"}</p>`
-    + bars(wk, labels, (v, i) => `${i === 7 ? "Now" : `${7 - i} week${7 - i > 1 ? "s" : ""} ago`}: ${v} in the deck`, "gold");
 }
 function deckVerdict(v){
   const it = DKCUR; if (!it) return;
@@ -1259,7 +1275,15 @@ document.addEventListener("keydown", e => {
   const id = e.target.id === "answer" ? "correct" : e.target.id === "dkAnswer" ? "dkCorrect" : e.target.closest("#rvList") ? rv : "";
   if (id){ e.preventDefault(); $(id).click(); }
 });
-// Arrows: previous / next question. In a box with text they move the cursor until it reaches that end.
+// Ctrl + arrows (Cmd on a Mac): previous / next question in Study and Batch, wherever the cursor is.
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.repeat || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+  if (document.querySelector("dialog[open]")) return;
+  const open = id => !$(id).classList.contains("hidden"), back = e.key === "ArrowLeft";
+  const id = open("v-session") && open("quiz") ? (back ? "qPrev" : "qNext")
+    : ["v-review", "rvNav", "rvAsk"].every(open) ? (back ? "rvPrev" : "rvNext") : "";
+  if (id){ e.preventDefault(); $(id).click(); }
+});
 // 1 / 2 on the Gemini pill, outside the chat box: Passed / Rework.
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey && !/^(Digit|Numpad)/.test(e.code) || e.repeat || e.isComposing) return;
@@ -1268,12 +1292,7 @@ document.addEventListener("keydown", e => {
   const open = id => !$(id).classList.contains("hidden");
   const study = open("v-session") && open("quiz"), deck = open("v-deck") && open("dkCard");
   let id = "";
-  if (e.key === "ArrowLeft" || e.key === "ArrowRight"){
-    const back = e.key === "ArrowLeft", edge = back ? 0 : (f && f.value || "").length;
-    if (typing && (f.tagName === "SELECT" || e.shiftKey || f.selectionStart !== edge || f.selectionEnd !== edge)) return;
-    if (study) id = back ? "qPrev" : "qNext";
-    else if (open("v-review") && open("rvNav") && open("rvAsk")) id = back ? "rvPrev" : "rvNext";
-  } else if (!typing){
+  if (!typing){
     // e.code too: on a French keyboard the unshifted digit keys type & and é
     const n = e.key === "1" || /^(Digit|Numpad)1$/.test(e.code) ? 1 : e.key === "2" || /^(Digit|Numpad)2$/.test(e.code) ? 2 : 0;
     if (n && study && open("qAi")) id = n === 1 ? "passed" : "rework";
@@ -1281,12 +1300,19 @@ document.addEventListener("keydown", e => {
   }
   if (!id) return;
   e.preventDefault(); $(id).click();
-  // leave the cursor at the far end, so pressing the same arrow again keeps going
-  const box = document.activeElement;
-  if (box && box.tagName === "TEXTAREA" && e.key.startsWith("Arrow")){ const at = e.key === "ArrowLeft" ? 0 : box.value.length; box.setSelectionRange(at, at); }
 });
 
 // ---- sidebar utilities ----
+// Focus Mode (charcoal colours): a choice kept on this device. The CSS applies it on computer widths only.
+if (APP.lang === "ja"){
+  const paint = on => {
+    document.documentElement.classList.toggle("sober", on);
+    $("soberBtn").setAttribute("aria-checked", String(on));
+  };
+  $("soberBtn").classList.remove("hidden");
+  $("soberBtn").onclick = () => { const on = !document.documentElement.classList.contains("sober"); paint(on); try { localStorage.setItem("hp-sober", on ? "1" : ""); } catch(e){} };
+  try { paint(!!localStorage.getItem("hp-sober")); } catch(e){}
+}
 // Full screen (computer only: the phone's tab bar hides the utility buttons). Esc leaves it too.
 if (document.fullscreenEnabled){
   $("fsBtn").classList.remove("hidden");
@@ -1515,7 +1541,7 @@ function openChat(box){
 }
 async function runFb(box, text, onDone, cmp){
   const chat = openChat(box);
-  if (cmp) chat.msgs.insertAdjacentHTML("beforeend", `<div class="cmp"><span>Yours</span><b lang="${APP.lang}">${esc(cmp[0])}</b><span>Reference</span><b lang="${APP.lang}">${esc(cmp[1])}</b></div>`);
+  if (cmp) chat.msgs.insertAdjacentHTML("beforeend", `<div class="cmp"><span>Yours</span><b lang="${APP.lang}">${esc(cmp[0])}</b>${cmp[1] ? `<span>Reference</span><b lang="${APP.lang}">${esc(cmp[1])}</b>` : ""}</div>`);
   chat.el.scrollIntoView({block:"nearest", behavior:"smooth"});
   const out = await chat.turn(text, "fbOut");
   // Ignore a reply that arrives after the panel moved on to another question.
@@ -1527,7 +1553,7 @@ $("correct").onclick = () => {
   const a = $("answer").value.trim();
   if (!a){ $("flash").textContent = "Type your answer first."; return; }
   $("flash").textContent = ""; setPane("ai");
-  runFb("fb", `CORRECT\n${block(studyItem(), a)}`, out => { const m = out.match(/\b(Passed|Rework)\b/); suggest(m && m[1]); }, [a, studyItem().ja]);
+  runFb("fb", `CORRECT\n${block(studyItem(), a)}`, out => { const m = out.match(/\b(Passed|Rework)\b/); suggest(m && m[1]); }, [a]);   // the reference already sits above the chat
 };
 $("rvCorrect").onclick = () => {
   const r = P.units[P.last];
