@@ -60,10 +60,12 @@ body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:ant
 .tile:hover .open{background:rgba(255,255,255,.11)}
 
 .prog{margin-top:22px}
-.prog .bar{height:6px;border-radius:99px;background:rgba(var(--gold-rgb),.14);overflow:hidden}
-.prog .bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,rgba(var(--gold-rgb),.65),rgb(var(--gold-rgb)))}
+.prog .bar{display:flex;height:6px;border-radius:99px;background:rgba(var(--gold-rgb),.14);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,rgba(var(--gold-rgb),.65),rgb(var(--gold-rgb)))}
 .prog p{display:flex;justify-content:space-between;margin:8px 0 0;font-size:12.5px;color:var(--tmuted)}
 .prog b{color:var(--tlight);font-weight:700}
+.prog .bar i.ok{background:#9be3a8}
+.prog p.more{margin-top:2px}
 .pillar{width:56px;flex:none;align-self:stretch;margin-right:6px}
 
 /* palettes */
@@ -168,19 +170,22 @@ void main(){
 </script>
 
 <script>
-const LAUNCH = {"apps": [{"id": "jp", "name": "Amethyst Dawn", "seal": "暁", "lang": "ja", "kicker": "Japanese", "cls": "sb", "desc": "Spoken Japanese grammar, N4 to N1: translate, check with Copilot, review from memory.", "units": 55, "questions": 1228}, {"id": "zh", "name": "Crimson Ascent", "seal": "火", "lang": "zh-Hans", "kicker": "Chinese", "cls": "hp", "desc": "Everyday spoken Mandarin, from first sentences to nuanced opinions: translate, respond, say it aloud, review.", "units": 39, "questions": 830}], "studio": true};
+const LAUNCH = {"apps": [{"id": "jp", "name": "Amethyst Dawn", "seal": "天", "lang": "ja", "kicker": "Japanese", "cls": "sb", "desc": "Spoken Japanese grammar, N4 to N1: translate, check with Copilot, review from memory.", "units": 55, "questions": 1228}, {"id": "zh", "name": "Crimson Ascent", "seal": "火", "lang": "zh-Hans", "kicker": "Chinese", "cls": "hp", "desc": "Everyday spoken Mandarin, from first sentences to nuanced opinions: translate, respond, say it aloud, review.", "units": 39, "questions": 830}], "studio": true};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
 
-// Units completed in a practice app, from its own saved progress on this device (synced by the app).
-function completed(id){
-  const p = read(`${id}-progress-v2`) || {};
-  return Object.values(p.units || {}).filter(r => r && r.queue && r.queue.length && r.pos >= r.queue.length).length;
+// A practice app's progress, from its own saved progress on this device (synced by the app):
+// units completed, and questions given a verdict (Passed or Rework; variants don't count).
+function progress(id){
+  const units = Object.values((read(`${id}-progress-v2`) || {}).units || {}).filter(Boolean);
+  const verdicts = units.flatMap(r => Object.entries(r.verdicts || {}).filter(([k]) => !/-V/.test(k)).map(([,v]) => v));
+  return {units: units.filter(r => r.queue && r.queue.length && r.pos >= r.queue.length).length,
+    pass: verdicts.filter(v => v === "Passed").length, rework: verdicts.filter(v => v === "Rework").length};
 }
 const tiles = LAUNCH.apps.map(a => {
   const soon = !a.units;
   return {cls:a.cls, href:`${a.id}/`, id:a.id, seal:a.seal, lang:a.lang, name:a.name,
-    pill: soon ? "Coming soon" : "", prog: soon ? null : [Math.min(completed(a.id), a.units), a.units]};
+    pill: soon ? "Coming soon" : "", prog: soon ? null : {...progress(a.id), of: a.units, q: a.questions}};
 });
 tiles.push({cls:"st", href:"studio/", id:"studio", seal:"鏡", lang:"ja", name:"Hubris",
   pill: !LAUNCH.studio ? "Coming soon" : "", prog:null});
@@ -192,7 +197,7 @@ document.getElementById("grid").innerHTML = tiles.map(t => `
       <div class="tName">${esc(t.name)}</div>
       <svg class="orn" viewBox="0 0 220 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5Q60 3.6 220 5Q60 6.4 0 5z"/></svg>
       <span class="open"><b>Ascend</b></span>
-      ${t.prog ? (([n, of]) => `<div class="prog"><div class="bar"><i style="width:${Math.round(100 * n / of)}%"></i></div><p><span><b>${n}</b> / ${of} units</span><span>${Math.round(100 * n / of)}%</span></p></div>`)(t.prog) : `<div class="prog" style="visibility:hidden" aria-hidden="true"><div class="bar"></div><p><span>0</span></p></div>`}
+      ${t.prog ? (({units, pass, rework, of, q}) => `<div class="prog"><div class="bar"><i class="ok" style="width:${100 * pass / q}%"></i><i style="width:${100 * rework / q}%"></i></div><p><span><b>${pass + rework}</b> / ${q} questions</span><span>${Math.round(100 * (pass + rework) / q)}%</span></p><p class="more"><span>${Math.min(units, of)} / ${of} units</span><span>${rework} rework</span></p></div>`)(t.prog) : `<div class="prog" style="visibility:hidden" aria-hidden="true"><div class="bar"></div><p><span>0</span></p></div>`}
     </div>
     <svg class="pillar" aria-hidden="true"><use href="#pillar"/></svg>
   </a>`).join("");
