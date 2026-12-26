@@ -218,6 +218,8 @@ h1{font:600 clamp(34px,4.2vw,48px)/1.08 var(--serif);letter-spacing:-.01em;margi
 .meta .t{border:1px solid var(--line-hi);border-radius:999px;padding:2px 10px}
 .meta .st{font-weight:600}
 .meta .ty{border:1px solid var(--gold-soft);color:var(--gold);border-radius:999px;padding:2px 10px}
+.ideas{margin:10px 0 0;padding:0 0 0 1.1em;font-size:.82em;line-height:1.45;font-weight:500}.ideas li{margin:3px 0}.ideas li::marker{color:var(--gold)}
+.drbar{align-self:stretch;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}.drbar span{flex:1 1 180px}
 .aloud{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5}
 .aloud b{color:var(--gold);font-weight:600}
 .en{font:600 clamp(21px,2.3vw,26px)/1.4 var(--ui);letter-spacing:-.005em;margin:18px 0 22px}
@@ -509,6 +511,18 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   .fit .qpane.ask .row{margin-top:9px}.fit .qpane.ask .qarrows{display:flex;gap:8px;margin-left:auto}
 .row.sep{margin-top:9px;padding-top:9px}
 }
+/* phone: guided prompts carry a list of ideas, so the text is smaller and the answer box keeps the room */
+@media (max-width:820px){
+  .fit .qpane.ask.guided .en{font-size:17px;line-height:1.3;margin:10px 0 8px}
+  .fit .qpane.ask.guided .ideas{font-size:15px;line-height:1.3;margin-top:6px}.fit .qpane.ask.guided .ideas li{margin:2px 0}
+  .fit .qpane.ask.guided label{display:none}
+  .fit .qpane.ask.guided textarea{font-size:17px;padding:8px 12px}
+  .fit .qpane.ask .row:not(.sep){gap:6px}.fit .qpane.ask .row:not(.sep) .btn.sm{padding-left:10px;padding-right:10px}.fit .qpane.ask .row:not(.sep) .btn.primary{padding-left:16px;padding-right:16px}
+}
+@media (max-width:820px) and (max-height:720px){
+  .fit .qpane.ask.guided .en{font-size:16px;margin:7px 0 6px}.fit .qpane.ask.guided .ideas{font-size:14px;line-height:1.25;margin-top:4px}
+  .fit .qpane.ask.guided .ideas li{margin:1px 0}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -577,7 +591,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
       <textarea id="answer" lang="zh-Hans" placeholder="Type your translation"></textarea>
       <div class="row">
         <button class="btn primary" id="correct">Correct</button>
-        <button class="btn ghost sm" id="copy">Copy</button>
+        <button class="btn ghost sm" id="copy">Copy</button><button class="btn ghost sm hidden" id="qPat" title="Show patterns you could use">Hint</button>
         <span class="qarrows"><button class="btn sm" id="qPrev" aria-label="Previous question" title="Previous question (Alt+←)">←</button><button class="btn sm" id="qNext" aria-label="Next question" title="Next question (Alt+→)">→</button></span>
         <span class="flash" id="flash" style="margin:0"></span>
       </div>
@@ -618,7 +632,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
       <textarea id="dkAnswer" lang="zh-Hans" placeholder="Type your translation"></textarea>
       <div class="row">
         <button class="btn primary" id="dkCorrect">Correct</button>
-        <button class="btn ghost sm" id="dkCopy">Copy</button>
+        <button class="btn ghost sm" id="dkCopy">Copy</button><button class="btn ghost sm hidden" id="dkPat" title="Show patterns you could use">Hint</button>
         <span class="flash" id="dkFlash" style="margin:0"></span>
       </div>
       <div class="row sep">
@@ -647,7 +661,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 <!-- 4. Batch (view id stays "review"): retype every sentence so far in the unit, then correct them together -->
 <section class="view hidden" id="v-review">
   <div class="rv">
-    <div id="rvEmpty" class="empty hidden">Nothing to batch yet. <button class="btn sm" id="rvGo">Pick a unit</button></div>
+    <div id="rvEmpty" class="empty hidden">Nothing to batch yet (paragraphs are left out). <button class="btn sm" id="rvGo">Pick a unit</button></div>
     <section class="qcard fill hidden" id="rvCard">
       <div class="seg qseg" id="rvSeg" role="group" aria-label="Sentences or Gemini"><button data-q="ask" aria-pressed="true">Sentences</button><button data-q="ai" aria-pressed="false">Gemini</button></div>
       <div class="qpane" id="rvAsk"><div id="rvList"></div>
@@ -830,20 +844,38 @@ async function copy(text, msg, target){
   catch(e){ const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
   if (target) $(target).textContent = msg; else toast(msg);
 }
-// Prompt types (Chinese bank): T translate (no ty), R respond to a situation, Turn = 2-3 sentence answer.
-const TYNAME = {R:"Respond", Turn:"Turn"};
-const TYHINT = {R:"Reply to the situation", Turn:"Reply in 2-3 sentences"};
-// One question block for the Copilot corrector (without the CORRECT header line).
-function block(r, answer){
-  const ty = r.ty ? ` · ${TYNAME[r.ty] || r.ty}` : "";
-  return `[${r.k} · ${r.tone}${ty}]\n${r.ty ? "Situation" : "English"}: ${r.en}\nMy answer: ${answer}\nReference: ${r.ja}\nTags: ${r.tags}`;
+// Prompt types. Chinese bank: R respond to a situation, Turn = 2-3 sentence answer. Japanese bank: C combo (2-3 linked
+// sentences to translate), G guided combo and P paragraph (a situation, then the ideas to express, separated by "//";
+// a paragraph has no reference). No type = one sentence to translate.
+const TYNAME = {R:"Respond", Turn:"Turn", C:"Combo", G:"Guided combo", P:"Paragraph"};
+const TYHINT = {R:"Reply to the situation", Turn:"Reply in 2-3 sentences", G:"Express these ideas in 2-3 linked sentences", P:"Express these ideas in 3-6 linked sentences"};
+const guided = q => q.ty === "G" || q.ty === "P", translate = q => !q.ty || q.ty === "C";
+const answerLabel = q => translate(q) ? `Your ${LANGNAME}` : `${guided(q) && !q.en.includes("//") ? "Answer in 3-6 linked sentences" : TYHINT[q.ty] || "Your reply"}, in ${LANGNAME}`;
+const answerHint = q => translate(q) ? "Type your translation" : guided(q) ? `${q.ty === "P" ? "3-6" : "2-3"} linked sentences${q.en.includes("//") ? "" : ", your own ideas"}` : "Type your reply";
+// Linked prompts suggest earlier patterns, shown on request only; using them never affects the verdict.
+const hasPatterns = q => (q.ty === "C" || guided(q)) && !!q.tags;
+const showPatterns = (q, el) => { const t = `You could use: ${q.tags.replace(/; /g, "、")}`; $(el).textContent = $(el).textContent === t ? "" : t; };
+// The prompt, with the ideas of a guided one as a list.
+function promptHtml(q){
+  const [first, ...ideas] = q.en.split("//").map(x => esc(x.trim()));
+  return first + (ideas.length ? `<ul class="ideas">${ideas.map(x => `<li>${x}</li>`).join("")}</ul>` : "");
+}
+// One question block for the corrector (without the CORRECT header line). draft = {n, first} in the two-draft flow only.
+function block(r, answer, draft){
+  const ty = r.ty ? ` · ${TYNAME[r.ty] || r.ty}` : "", linked = r.ty === "C" || guided(r);
+  const [first, ...ideas] = guided(r) ? r.en.split("//").map(x => x.trim()) : [r.en];
+  return `[${r.k} · ${r.tone}${ty}]\n${translate(r) ? "English" : "Situation"}: ${first}`
+    + (ideas.length ? `\nIdeas to express:\n${ideas.map(x => "- " + x).join("\n")}` : "")
+    + (draft ? `\nDraft: ${draft.n}` : "") + (draft && draft.n > 1 ? `\nFirst draft: ${draft.first}` : "")
+    + `\nMy answer: ${answer}` + (r.ja ? `\nReference: ${r.ja}` : "")
+    + (r.tags || !linked ? `\n${linked ? "Suggested patterns (optional)" : "Tags"}: ${r.tags}` : "");
 }
 // Every sentence of the unit from its first row up to the current question, whatever its verdict.
 function seenRows(id){
   const r = id && P.units[id];
   if (!r || !r.queue.length) return [];
   const end = r.queue[Math.min(r.pos, r.queue.length - 1)];
-  return byId[id].rows.slice(0, end + 1);
+  return byId[id].rows.slice(0, end + 1).filter(q => q.ty !== "P");   // paragraphs are too long to retype from memory
 }
 
 // ---- views ----
@@ -955,7 +987,7 @@ function renderUnits(){
     const status = `<span class="mark${s.done ? " on" : ""}" role="button" tabindex="0" data-mark="${u.id}" title="${s.done ? "Completed: tap to undo" : "Mark this unit as completed"}">${s.done ? "✓ Completed" : "Mark completed"}</span>`;
     return `<button class="ucard" data-id="${u.id}" aria-label="${esc(u.id)} ${esc(cleanTitle(u.title))}">
       <div class="cvL">
-        <div class="cvTop"><span class="label mute">${u.rev ? "↺ Review unit" : `Phase ${u.ph}`}</span><span class="kb" lang="${APP.lang}">${kanji}</span><span class="sp"></span>${status}</div>
+        <div class="cvTop"><span class="label mute">${u.rev ? "↺ Review unit" : `Phase ${u.ph}`}${u.after ? ` · open after ${u.after}` : ""}</span><span class="kb" lang="${APP.lang}">${kanji}</span><span class="sp"></span>${status}</div>
         <div class="cvMid">
           <div><div class="label">Unit</div><div class="num">${u.id.slice(1)}</div><svg class="orn" viewBox="0 0 220 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5Q60 3.6 220 5Q60 6.4 0 5z"/></svg></div>
           <div class="stats">
@@ -1042,15 +1074,14 @@ function show(synced = false){
   const q = cur(), same = synced && SHOWN === q.k; SHOWN = q.k;
   $("key").textContent = q.k; $("tone").textContent = q.tone;
   $("qtype").textContent = q.ty ? TYNAME[q.ty] || q.ty : ""; $("qtype").classList.toggle("hidden", !q.ty);
-  $("answerLbl").textContent = q.ty ? `${TYHINT[q.ty] || "Your reply"}, in ${LANGNAME}` : `Your ${LANGNAME}`;
-  $("answer").placeholder = q.ty ? "Type your reply" : "Type your translation";
+  $("answerLbl").textContent = answerLabel(q); $("answer").placeholder = answerHint(q); $("qAsk").classList.toggle("guided", guided(q));
   $("aloud").classList.toggle("hidden", !APP.aloud);
   $("pos").textContent = `${r.pos + 1} / ${r.queue.length}`;
   $("qPrev").disabled = r.pos === 0; $("qNext").disabled = r.pos >= r.queue.length - 1;
   $("trackFill").style.width = `${r.pos / r.queue.length * 100}%`;
-  $("en").textContent = q.en;
+  $("en").innerHTML = promptHtml(q); $("qPat").classList.toggle("hidden", !hasPatterns(q));
   const ref = $("qRef").querySelector("b"); ref.lang = APP.lang; ref.textContent = q.ja;
-  if (!same) $("qRef").classList.add("veil");
+  if (!same){ DRAFT.q = null; $("qRef").classList.add("veil"); $("qRef").classList.toggle("hidden", !q.ja || twoDrafts(q, "q")); }
   $("answer").value = r.answers[q.k] || "";
   if (!same){ $("flash").textContent = ""; openChat("fb"); suggest(null); setPane("ask"); }
   const v = r.verdicts[q.k];
@@ -1088,18 +1119,18 @@ $("copyUpTo2").onclick = () => showView("review");
 $("back").onclick = $("back2").onclick = () => { A = null; showView("session"); };
 
 function resultLines(ids){
-  const learned = [], keep = [];
-  ids.forEach(id => { const r = P.units[id]; if (r) byId[id].rows.forEach(q => { const v = r.verdicts[q.k]; if (v) (v === "Passed" ? learned : keep).push(q.k); }); });
-  return {learned, keep};
+  const passed = [], rework = [];
+  ids.forEach(id => { const r = P.units[id]; if (r) byId[id].rows.forEach(q => { const v = r.verdicts[q.k]; if (v) (v === "Passed" ? passed : rework).push(q.k); }); });
+  return {passed, rework};
 }
 function finish(){
   const r = rec(A), u = byId[A];
   $("quiz").classList.add("hidden"); $("done").classList.remove("hidden");
   $("trackFill").style.width = `${r.pos / r.queue.length * 100}%`;
-  const {learned, keep} = resultLines([A]);
+  const {passed, rework} = resultLines([A]);
   const notReached = r.pos < r.queue.length ? u.rows[r.queue[r.pos]].k : "none";
   $("doneTitle").textContent = `${u.id} · ${cleanTitle(u.title)}`;
-  $("result").textContent = `Mark as Learned: ${learned.join(", ") || "none"}\nKeep: ${keep.join(", ") || "none"}\nNot reached: ${notReached}`;
+  $("result").textContent = `Passed: ${passed.join(", ") || "none"}\nRework: ${rework.join(", ") || "none"}\nNot reached: ${notReached}`;
   $("flash2").textContent = "";
 }
 $("copyResult").onclick = () => copy($("result").textContent, "Result copied.", "flash2");
@@ -1149,7 +1180,7 @@ function renderReview(synced = false){
     const t = document.createElement("span"); t.className = "t"; t.textContent = q.tone;
     m.append(k, t);
     if (q.ty){ const y = document.createElement("span"); y.className = "ty"; y.textContent = TYNAME[q.ty] || q.ty; m.append(y); }
-    const e = document.createElement("div"); e.className = "en"; e.textContent = q.en;
+    const e = document.createElement("div"); e.className = "en"; e.innerHTML = promptHtml(q);
     const ta = document.createElement("textarea"); ta.lang = APP.lang; ta.value = r.review[q.k] || "";
     d.classList.toggle("filled", !!ta.value.trim());
     ta.oninput = () => { r.review[q.k] = ta.value; d.classList.toggle("filled", !!ta.value.trim()); save(P.last); updateBar(); };
@@ -1237,10 +1268,9 @@ function renderDeck(){
   $("dkType").textContent = q.ty ? TYNAME[q.ty] || q.ty : ""; $("dkType").classList.toggle("hidden", !q.ty);
   $("dkVar").textContent = q.of ? `Variant of ${q.of}` : ""; $("dkVar").classList.toggle("hidden", !q.of);
   $("dkUnit").textContent = `${DKCUR.u.id} · ${cleanTitle(DKCUR.u.title)}`;
-  $("dkLbl").textContent = q.ty ? `${TYHINT[q.ty] || "Your reply"}, in ${LANGNAME}` : `Your ${LANGNAME}`;
-  $("dkAnswer").placeholder = q.ty ? "Type your reply" : "Type your translation";
+  $("dkLbl").textContent = answerLabel(q); $("dkAnswer").placeholder = answerHint(q); $("dkAsk").classList.toggle("guided", guided(q)); DRAFT.dk = null;
   $("dkAloud").classList.toggle("hidden", !APP.aloud);
-  $("dkEn").textContent = q.en; $("dkAnswer").value = ""; $("dkFlash").textContent = "";
+  $("dkEn").innerHTML = promptHtml(q); $("dkPat").classList.toggle("hidden", !hasPatterns(q)); $("dkAnswer").value = ""; $("dkFlash").textContent = "";
   openChat("dkFb"); suggest(null, "dkPass", "dkRework"); setPane("ask", "dk");
   if (!TOUCH && !$("v-deck").classList.contains("hidden")) $("dkAnswer").focus();
 }
@@ -1272,8 +1302,7 @@ $("dkCopy").onclick = () => {
 $("dkCorrect").onclick = () => {
   const a = $("dkAnswer").value.trim();
   if (!a){ $("dkFlash").textContent = "Type your answer first."; return; }
-  $("dkFlash").textContent = ""; setPane("ai", "dk");
-  runFb("dkFb", `CORRECT\n${block(DKCUR.q, a)}`, out => { const m = out.match(/\b(Passed|Rework)\b/); suggest(m && m[1], "dkPass", "dkRework"); }, [a, DKCUR.q.ja]);
+  $("dkFlash").textContent = ""; correct("dk", DKCUR.q, a);
 };
 
 // Computer: the verdict sits at the top right of the card, reachable from both pills. Phone: under the answer.
@@ -1406,22 +1435,37 @@ const SYS = `You are a ${LANGNAME} tutor specialised in English-to-${LANGNAME} t
 Address the user as MacflyEtCarlito-sama when you address them, but never open with a greeting or an introduction (no こんにちは, hello or similar): a reply starts directly with its content, a correction with its verdict line. Be warm and encouraging, without emojis: a different but natural choice is not a mistake.
 Favour natural, idiomatic, spoken ${LANGNAME} over literal translation. ${ZH ? "Write simplified characters. Never add pinyin or other romanisation." : "Never use furigana or romanisation."} Explain corrections concisely in English, distinguishing errors from optional stylistic improvements.
 
+Verdict principles (every block type and every draft; they come before any other rule):
+- The verdict depends only on whether the answer is grammatically correct, natural, and says what was asked. If it does, it is "Passed".
+- Tags, the Reference and suggested patterns show one possible way, never a requirement. Other grammar, other words or another sentence structure that is correct and carries the same meaning is "Passed". Never give "Rework" because the target pattern is missing or because another pattern would be better.
+- Unnatural means a native speaker would not say it. A choice that is merely less idiomatic than the Reference, or a small shade of difference from the target pattern, is not unnatural and does not change the meaning.
+- A register more polite than the Tone asks for (Polite ${ZH ? "when the Tone is Casual or Neutral" : "when the Tone is Casual, Keigo when it is Polite"}) is correct: it is not an error, never causes "Rework" and never counts against "Grammar and naturalness" or "Meaning".
+
 Block "CORRECT" (one item: key and tone, English, My answer, Reference, Tags, optional Hints used):
 - Evaluate the answer against the English meaning and the Tone (${ZH ? "Casual, Neutral or Polite" : "Polite, Casual or Keigo"}): meaning, grammar, ${ZH ? "word order, aspect particles, measure words" : "particles, conjugation"}, register and naturalness.${ZH ? `
 - The key line may name a prompt type. No type: translate the English. "Respond": the line is "Situation:" instead of "English:"; the learner replies to it as they would in conversation, so judge whether the reply fits the situation and sounds natural, not whether it matches the Reference word for word. "Turn": a reply of two or three connected sentences; also check that they link naturally.
 - Words in brackets in the English or Situation, such as (考虑), are hint words the learner was given: using them is expected.
 - Target spoken Mainland Mandarin. Accept common colloquial forms (挺, 有点儿, 咋, 啥, 吧, 呢, 嘛); never penalise erhua or its absence. Flag written or literary words (因此, 然而, 若, 于是, 之) as unnatural in speech and give the spoken one.` : ""}
-- Verdict: "Passed" when the answer is grammatically correct, natural, and means what the English says. "Rework" only for a grammar error, unnatural wording, a wrong or missing meaning, a register less polite than the Tone asks for, or "Hints used" above 0.
-- ${ZH ? "" : "A katakana spelling slip (for example コンピュタ for コンピューター) is only mentioned, in one line: judge the sentence as if it were spelled right.\n- "}These never cause Rework: a register more polite than asked (for example Polite when the Tone is Casual); not using a pattern in Tags when the translation is still correct; wording different from the Reference. The Reference is a guide, not the only right answer.
+${ZH ? "" : `- The key line may name a prompt type. No type: one sentence to translate. "Combo": two or three linked sentences to translate. "Guided combo": "Situation:" and "Ideas to express:" replace the English, and the learner expresses those ideas in two or three linked sentences. "Paragraph": the same in three to six sentences, with no Reference: judge from the situation, the ideas and the answer alone.
+- Combo, Guided combo and Paragraph follow these rules instead of the verdict and reply rules below:
+  Judge the language, never the quality of the argument or whether you agree. The ideas may come in any order, be worded freely and have extra details. "Suggested patterns" are optional and never affect the verdict. Links should sound spoken (～んですけど, ～し, それで, ただ, しかも); flag essay connectors such as したがって or しかしながら.
+  Combo and Guided combo: "Passed" when every idea is conveyed, the links are logical and there are no mistakes. Paragraph: "Passed" when every idea is conveyed, it flows, and there is at most one minor slip that does not affect the meaning.
+  Reply in this order: "[KEY] Passed" or "[KEY] Rework"; "1. Mistakes:" each one with its correction and why, or "None"; "2. Naturalness and flow:" wording and links between sentences; "3. Ideas:" whether each one is conveyed; "Natural version:" the learner's own text, keeping their wording, order and structure, with only the necessary changes (leave it out when nothing needs changing); "Worth reusing:" only when a suggested pattern was not used and would have sounded natural: one of them, with the learner's own sentence rewritten to use it.
+  A Paragraph without "Ideas to express" leaves the ideas to the learner: skip "3. Ideas:" and check only that the answer fits the situation.
+- A block may have a "Draft:" line. "Draft: 1" with a "Rework" verdict overrides every reply rule: the learner will fix the text without seeing the answer. Quote the learner's own words for each problem and explain what is wrong and which rule applies, but never write the corrected word, form or sentence, never quote the Reference, and leave out "Natural version:", "Worth reusing:" and "Optional:". You may name a grammar pattern or say which English meaning their words give. Example: instead of "use 止まった", write "止めた needs someone who stops the train; use the intransitive partner of this verb". "Draft: 1" with "Passed": reply as usual.
+- "Draft: 2": reply in full, corrections included. "First draft:" is the earlier text: first say in one line what the learner fixed.
+- The message "SHOW ANSWER" means the learner gives up on the draft just explained: give the correction of each problem, then "Natural version:".
+`}- Verdict (see the Verdict principles): "Rework" only for a grammar error, unnatural wording, a wrong or missing meaning, a register less polite than the Tone asks for, or "Hints used" above 0.
+${ZH ? "" : "- A katakana spelling slip (for example コンピュタ for コンピューター) is only mentioned, in one line: judge the sentence as if it were spelled right."}
 - Reply in this order:
   "[KEY] Passed" or "[KEY] Rework"
   "1. Grammar and naturalness:" always say whether the sentence is grammatically correct and whether it feels natural, and why if not.
-  "2. Meaning:" always say whether it means what the English says. Explain the errors, if any. Whenever the learner did not use a pattern in Tags, or their grammar or key words differ from the Reference's (${ZH ? "for example 会 and 要, or 了 and 过" : "for example たら, と, ば and なら"}), explain the difference in meaning between what they used and the target pattern, show how the target pattern fits, and say which suits this sentence better, even when Passed.
-  "Natural version:" the most natural ${LANGNAME} version, only when it differs from the learner's answer. When the register differs from the Tone, give the version in the asked Tone.
+  "2. Meaning:" always say whether it means what the English says. Explain the errors, if any. Whenever the learner did not use a pattern in Tags, or their grammar or key words differ from the Reference's (${ZH ? "for example 会 and 要, or 了 and 过" : "for example たら, と, ば and なら"}), add one or two lines on how it differs from the target pattern and how the target pattern would fit. This is for learning only: it is not an error and does not affect the verdict.
+  "Natural version:" the most natural ${LANGNAME} version, only when it differs from the learner's answer. When the register is less polite than the Tone, give the version in the asked Tone; a more polite one needs no rewrite.
   "Optional:" style improvements, only if any.
 - Keep it short. The app already shows the learner's answer and the Reference above your reply, so do not repeat them or the English sentence.
 
-Block "CORRECT BATCH" (several items): apply the same rules to each item in order. For each, compact: "[KEY] Passed" or "[KEY] Rework"; "Yours:" with My answer and "Reference:" with the Reference; then "1. Grammar and naturalness:" and "2. Meaning:". Start each of the two with a clear judgement ("Good" or "Not good"), then describe why in one to three full sentences, so it is obvious whether the sentence works and what is wrong with it; under "2.", include the errors and the difference in meaning from the target pattern wherever the learner used something else. In a batch, never add a natural version or any other rewrite of the sentence. End with two lines: "Passed: <keys>" and "Rework: <keys>" ("none" if empty).
+Block "CORRECT BATCH" (several items): apply the same rules to each item in order. For each, compact: "[KEY] Passed" or "[KEY] Rework"; "Yours:" with My answer and "Reference:" with the Reference; then "1. Grammar and naturalness:" and "2. Meaning:". Start each of the two with a clear judgement ("Good" or "Not good"), then describe why in one to three full sentences, so it is obvious whether the sentence works and what is wrong with it; under "2.", include the errors and, for learning only, the difference from the target pattern wherever the learner used something else. A correct alternative is "Good". In a batch, never add a natural version or any other rewrite of the sentence. End with two lines: "Passed: <keys>" and "Rework: <keys>" ("none" if empty).
 
 After a correction the learner may ask follow-up questions about it: answer briefly in English, with short ${LANGNAME} examples where useful.
 
@@ -1442,12 +1486,14 @@ function setPrompt(text){
 }
 $("pSave").onclick = () => setPrompt($("pText").value);
 $("pReset").onclick = () => { if (!PR.text || confirm("Replace your instructions with the default ones?")) setPrompt(""); };
-async function gemini(contents, onTry){
+async function gemini(contents, onTry, strong){
   if (typeof contents === "string") contents = [{role:"user", parts:[{text:contents}]}];
   if (!G.key) throw new Error("nokey");
   const body = JSON.stringify({systemInstruction:{parts:[{text:PR.text || SYS}]}, contents, generationConfig:{temperature:.3}});
   if (!G.pick){ G.model = (await (MODELS = MODELS || listModels()))[0]; saveG(); }   // Auto: the latest lite model
-  const queue = [G.pick || G.model], tried = [], fails = [];
+  // Paragraphs have no reference, so Auto starts with the newest full flash model for them.
+  const full = strong && !G.pick ? (await (MODELS = MODELS || listModels())).find(m => !m.endsWith("-lite")) : "";
+  const queue = [G.pick || full || G.model], tried = [], fails = [];
   let widened = false, why = "";
   while (queue.length){
     const model = queue.shift(); tried.push(model);
@@ -1510,12 +1556,16 @@ function noGreeting(t, cls){
   const i = cls === "fbOut" ? t.search(/^.*\[U\d+-V?\d+\]\W*(Passed|Rework)/m) : -1;
   return i >= 0 ? t.slice(i) : t.replace(/^\s*(こんにちは|こんばんは|おはよう|你好|konnichiwa|hello\b|hi\b)[^\n]*(\n+|$)/i, "");
 }
+// A failed first draft is explained without its corrected text: drop those parts if the model writes them anyway.
+function hideAnswer(t){
+  return /\bRework\b/.test(t.split("\n").find(l => /\b(Passed|Rework)\b/.test(l)) || "") ? t.replace(/^\W*(Natural version|Worth reusing|Optional|Corrected version|Reference)\b[\s\S]*$/im, "").trim() : t;
+}
 // Light formatting of the reply: escaped text, **bold**, "- " lists, verdict lines coloured.
 function fbHtml(t){
   const out = []; let list = [];
   const flush = () => { if (list.length){ out.push(`<ul>${list.join("")}</ul>`); list = []; } };
   const inl = x => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-    .replace(/(\[[A-Z]\d+-\d+\])\s*(Passed|Rework)/g, (m, k, v) => `<span class="vd ${v === "Passed" ? "pass" : "re"}">${k} ${v}</span>`);
+    .replace(/(\[[A-Z]\d+-V?\d+\])\s*(Passed|Rework)/g, (m, k, v) => `<span class="vd ${v === "Passed" ? "pass" : "re"}">${k} ${v}</span>`);
   for (const line of t.split(/\n/)){
     const l = line.trim();
     if (/^[-*•]\s+/.test(l)) list.push(`<li>${inl(l.replace(/^[-*•]\s+/, ""))}</li>`);
@@ -1526,7 +1576,7 @@ function fbHtml(t){
 // The chat panel is always open, so the corrector's state is visible. A correction starts a new exchange;
 // the whole exchange is sent each time, nothing is stored.
 const CHATS = {};
-function openChat(box){
+function openChat(box, {strong = false, first = false} = {}){   // strong: see gemini(); first: first draft, answer hidden
   const el = $(box);
   el.className = "fb";
   el.innerHTML = `<div class="chead"><div class="cstate"></div><select aria-label="Gemini model" title="Gemini model" disabled><option value="">Auto</option></select></div><div class="chat"><div class="msgs"></div>
@@ -1545,7 +1595,8 @@ function openChat(box){
     msgs.appendChild(wait); toEnd();
     convo.push({role:"user", parts:[{text}]}); send.disabled = true;
     try {
-      const a = await gemini(convo, (m, n) => { setState(n > 1 ? `Busy, trying ${m}…` : `Asking ${m}…`); });
+      const a = await gemini(convo, (m, n) => { setState(n > 1 ? `Busy, trying ${m}…` : `Asking ${m}…`); }, strong);
+      if (first && cls === "fbOut") a.text = hideAnswer(a.text);
       convo.push({role:"model", parts:[{text:a.text}]});
       wait.className = "ai " + cls; wait.innerHTML = fbHtml(noGreeting(a.text, cls)); setState(`Working · ${a.model}${G.pick && a.model !== G.pick ? ` (${G.pick} was not available)` : ""}`);
       toEnd();
@@ -1566,8 +1617,8 @@ function openChat(box){
   fillModels();
   return CHATS[box] = {el, msgs, turn};
 }
-async function runFb(box, text, onDone, cmp){
-  const chat = openChat(box);
+async function runFb(box, text, onDone, cmp, opts){
+  const chat = openChat(box, opts);
   if (cmp) chat.msgs.insertAdjacentHTML("beforeend", `<div class="cmp"><span>Yours</span><b lang="${APP.lang}">${esc(cmp[0])}</b>${cmp[1] ? `<span>Reference</span><b lang="${APP.lang}">${esc(cmp[1])}</b>` : ""}</div>`);
   chat.el.scrollIntoView({block:"nearest", behavior:"smooth"});
   const out = await chat.turn(text, "fbOut");
@@ -1576,11 +1627,50 @@ async function runFb(box, text, onDone, cmp){
 }
 function studyItem(){ return byId[A].rows.find(x => x.k === SHOWN) || cur(); }
 function suggest(v, pass = "passed", re = "rework"){ $(pass).classList.toggle("suggest", v === "Passed"); $(re).classList.toggle("suggest", v === "Rework"); }
+// Two drafts (Japanese app): what you have already learned, you fix yourself. Guided prompts in Study, and everything in
+// Review. A failed first draft is explained without the corrected text; the second one, or Show answer, reveals it.
+// The suggested verdict then stays Rework, so the item comes back in Review.
+const DRAFT = {q:null, dk:null};   // {k, first} once the first draft of the question on screen has failed
+const twoDrafts = (q, x) => !ZH && (x === "dk" || guided(q));
+const PANEL = {q:{box:"fb", answer:"answer", pass:"passed", re:"rework"}, dk:{box:"dkFb", answer:"dkAnswer", pass:"dkPass", re:"dkRework"}};
+function reveal(x, q){
+  if (!q.ja) return;
+  if (x === "q"){ $("qRef").classList.remove("veil", "hidden"); return; }
+  const c = CHATS[PANEL.dk.box].msgs.querySelector(".cmp");
+  if (c && c.children.length < 3) c.insertAdjacentHTML("beforeend", `<span>Reference</span><b lang="${APP.lang}">${esc(q.ja)}</b>`);
+}
+function correct(x, q, a){
+  const p = PANEL[x], two = twoDrafts(q, x), failed = two && DRAFT[x] && DRAFT[x].k === q.k ? DRAFT[x] : null;
+  const draft = two ? {n:failed ? 2 : 1, first:failed ? failed.first : ""} : null;
+  setPane("ai", x);
+  const run = runFb(p.box, `CORRECT\n${block(q, a, draft)}`, out => {
+    const m = out.match(/\b(Passed|Rework)\b/), v = m && m[1];
+    suggest(failed ? "Rework" : v, p.pass, p.re);
+    if (!two) return;
+    if (draft.n === 1 && v !== "Passed"){ DRAFT[x] = {k:q.k, first:a}; askRewrite(x, q); }
+    else reveal(x, q);
+  }, [a], {strong:q.ty === "P", first:!!draft && draft.n === 1});
+  if (!two) reveal(x, q);
+  return run;
+}
+function askRewrite(x, q){
+  const p = PANEL[x], chat = CHATS[p.box], bar = document.createElement("div");
+  bar.className = "drbar";
+  bar.innerHTML = `<span>Fix your text, then press Correct again.</span><button type="button" class="btn sm primary">Rewrite</button><button type="button" class="btn sm">Show answer</button>`;
+  const [again, answer] = bar.querySelectorAll("button");
+  again.onclick = () => { setPane("ask", x); $(p.answer).focus(); };
+  answer.onclick = async () => {
+    answer.disabled = true; reveal(x, q);
+    if (await chat.turn("SHOW ANSWER", "")) answer.remove(); else answer.disabled = false;
+  };
+  chat.msgs.appendChild(bar); chat.msgs.scrollTop = chat.msgs.scrollHeight;
+}
+$("qPat").onclick = () => showPatterns(studyItem(), "flash");
+$("dkPat").onclick = () => { if (DKCUR) showPatterns(DKCUR.q, "dkFlash"); };
 $("correct").onclick = () => {
   const a = $("answer").value.trim();
   if (!a){ $("flash").textContent = "Type your answer first."; return; }
-  $("flash").textContent = ""; setPane("ai"); $("qRef").classList.remove("veil");
-  runFb("fb", `CORRECT\n${block(studyItem(), a)}`, out => { const m = out.match(/\b(Passed|Rework)\b/); suggest(m && m[1]); }, [a]);   // the reference already sits above the chat
+  $("flash").textContent = ""; correct("q", studyItem(), a);
 };
 $("rvCorrect").onclick = () => {
   const r = P.units[P.last];
