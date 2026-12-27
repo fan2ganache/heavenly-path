@@ -46,6 +46,31 @@
     --p1:#b85b38; --p-hi:#c96442; --p-hi2:#b85b38; --p-mid:#3a3a37; --p-deep:#30302e; --gold-deep:#8a5340; --pillar:#8a5340; --dot:#d97757; --tag-fg:#f0d9d0;
   }
 }
+/* "Kinari" (Amethyst Dawn, computer): unbleached paper, ink and a deep flag red; flat like Focus Mode */
+@media (min-width:821px){
+  html.kinari{
+    color-scheme:light;
+    --bg:#efebe0; --panel:#e8e3d5; --card:#f8f6ef; --card-hi:#ece7da;
+    --line:rgba(80,70,45,.13); --line-hi:rgba(80,70,45,.24);
+    --fg:#33302a; --muted:#6e695c; --dim:#98927f;
+    --violet:#a5283c; --violet-2:#b83a4d; --lav:#a5283c;
+    --gold:#a5283c; --gold-soft:rgba(80,70,45,.24); --sakura:#b4530a;
+    --fg-rgb:61,57,41; --glow-rgb:0,0,0; --gold-rgb:150,130,110; --lav-rgb:150,130,110; --halo-rgb:150,130,110; --sakura-rgb:180,83,10; --panel-rgb:250,249,245;
+    --p1:#a5283c; --p-hi:#a5283c; --p-hi2:#a5283c; --p-mid:#ecd9d5; --p-deep:#ecd9d5; --gold-deep:#a5283c; --pillar:#a5283c; --dot:#a5283c; --tag-fg:#a5283c;
+  }
+  html.kinari body{background:var(--bg)}
+  html.kinari .main{background:var(--panel)}
+  html.kinari .qcard,html.kinari .ucard,html.kinari .phase{background:var(--card);border-color:var(--line);border-radius:12px;box-shadow:none}
+  html.kinari .ucard:hover,html.kinari .phase.pick:hover{transform:none;box-shadow:none;border-color:var(--line-hi)}
+  html.kinari .kb,html.kinari .btn.primary,html.kinari .chat .me{background:var(--violet);border-color:transparent;box-shadow:none;color:#fff}
+  html.kinari .btn.primary:hover:not(:disabled){background:var(--violet);border-color:transparent;filter:brightness(1.08)}
+  html.kinari .btn,html.kinari .chip{border-radius:10px;box-shadow:none}
+  html.kinari .btn.suggest{box-shadow:0 0 0 2px currentColor}
+  html.kinari .chip[aria-pressed="true"]{background:var(--card);border-color:var(--violet);color:var(--violet)}
+  html.kinari .btn.ok{color:#2f6b43;border-color:rgba(47,107,67,.4);background:transparent}
+  html.kinari textarea:focus{box-shadow:0 0 0 3px rgba(150,130,110,.25)}
+  html.kinari .en,html.kinari .phase h2{font-family:ui-serif,Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500}
+}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased;
@@ -106,8 +131,8 @@ h1{font:600 clamp(34px,4.2vw,48px)/1.08 var(--serif);letter-spacing:-.01em;margi
 .switch[aria-checked="true"]{color:var(--fg)}
 .switch[aria-checked="true"] .tk{background:var(--violet);border-color:var(--gold-soft)}
 .switch[aria-checked="true"] .tk::after{left:18px;background:var(--gold)}
-@media (min-width:821px){#soberBtn{display:flex;gap:12px;padding:11px 12px;font-size:inherit;border:1px solid transparent}}
-@media (max-width:820px){#soberBtn{display:none}}   /* sidebar only: not in the bottom bar */
+@media (min-width:821px){#soberBtn,#kinariBtn{display:flex;gap:12px;padding:11px 12px;font-size:inherit;border:1px solid transparent}}
+@media (max-width:820px){#soberBtn,#kinariBtn{display:none}}   /* sidebar only: not in the bottom bar */
 .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line-hi);color:var(--muted)}
 .pill.go{background:var(--violet);border-color:var(--gold-soft);color:#fff}
 .pill.done{color:var(--gold);border-color:var(--gold-soft)}
@@ -556,6 +581,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
 
   <div class="grow"></div>
   <button class="nav util switch hidden" id="soberBtn" role="switch" aria-checked="false"><span class="tk" aria-hidden="true"></span><span>Focus Mode</span></button>
+  <button class="nav util switch hidden" id="kinariBtn" role="switch" aria-checked="false"><span class="tk" aria-hidden="true"></span><span>Kinari</span></button>
   <button class="nav util hidden" id="fsBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
   <button class="nav util" id="syncBtn" title="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><span>Settings</span><i class="dot" id="syncDot"></i></button>
 </aside>
@@ -1380,7 +1406,7 @@ const UNITS = [{"id": "U01", "title": "Explaining and quoting", "ph": 1, "rev": 
 const PHASES = [{"n": 1, "name": "Spoken foundations", "level": "single sentences"}, {"n": 2, "name": "Everyday nuance", "level": "single sentences"}, {"n": 3, "name": "Linking ideas", "level": "combo sentences"}, {"n": 4, "name": "Expressing ideas", "level": "guided paragraphs"}];
 // Short phase notes for the phase card; the kanji is the phase badge.
 // App config injected by the build (id, name, seal, lang, sync folder, phase notes…).
-const APP = {"id": "jp", "name": "Amethyst Dawn", "seal": "天", "lang": "ja", "dir": "jp/", "path": true, "legacyRoot": true, "aloud": false, "emptyText": "No units yet.", "phaseInfo": {"1": {"kanji": "基", "text": "The backbone of everyday speech. By the end, a solid N4 heading into N3: you can explain yourself, make plans, ask for favours and permission, and get through daily life politely and naturally."}, "2": {"kanji": "日", "text": "Nuance for daily conversation, with the N2 patterns people really say. By the end, N3 and beyond: you can share regrets, feelings and opinions with the right shade, and hold your own in polite work exchanges."}, "3": {"kanji": "繋", "text": "Linking ideas. Two or three connected sentences: causes, contrasts, plans and small stories. By the end, you can carry a thought from one sentence to the next without stopping. The first units open right after phase 1."}, "4": {"kanji": "語", "text": "Expressing ideas. Short paragraphs from a few ideas, in your own words. By the end, you can tell a story, explain a problem and defend an opinion so that it flows."}}};
+const APP = {"id": "jp", "name": "Amethyst Dawn", "seal": "天", "lang": "ja", "dir": "jp/", "path": true, "legacyRoot": true, "aloud": false, "emptyText": "No units yet.", "phaseInfo": {"1": {"kanji": "基", "text": "The backbone of everyday Japanese. By the end you can say who, what, when and where, what happened and how it turned out, ask, offer and refuse, and give a reason or a condition."}, "2": {"kanji": "日", "text": "Nuance for daily conversation. By the end you can compare, react, soften, guess, report what people said and give opinions, with the patterns people use every day, and speak politely at work."}, "3": {"kanji": "繋", "text": "Linking ideas. Two or three connected sentences: causes, contrasts, plans and small stories. By the end, you can carry a thought from one sentence to the next without stopping. The first units open right after phase 1."}, "4": {"kanji": "語", "text": "Expressing ideas. Short paragraphs from a few ideas, in your own words. By the end, you can tell a story, explain a problem and defend an opinion so that it flows."}}};
 // Short phase notes for the phase card; the kanji is the phase badge.
 const PHASE_INFO = APP.phaseInfo;
 const $ = id => document.getElementById(id);
@@ -1607,7 +1633,7 @@ function renderUnits(){
     const status = `<span class="mark${s.done ? " on" : ""}" role="button" tabindex="0" data-mark="${u.id}" title="${s.done ? "Completed: tap to undo" : "Mark this unit as completed"}">${s.done ? "✓ Completed" : "Mark completed"}</span>`;
     return `<button class="ucard" data-id="${u.id}" aria-label="${esc(u.id)} ${esc(cleanTitle(u.title))}">
       <div class="cvL">
-        <div class="cvTop"><span class="label mute">${u.rev ? "↺ Review unit" : `Phase ${u.ph}`}${u.after ? ` · open after ${u.after}` : ""}</span><span class="kb" lang="${APP.lang}">${kanji}</span><span class="sp"></span>${status}</div>
+        <div class="cvTop"><span class="label mute">${u.rev ? "↺ Review unit" : `Phase ${u.ph}`}</span><span class="kb" lang="${APP.lang}">${kanji}</span><span class="sp"></span>${status}</div>
         <div class="cvMid">
           <div><div class="label">Unit</div><div class="num">${u.id.slice(1)}</div><svg class="orn" viewBox="0 0 220 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5Q60 3.6 220 5Q60 6.4 0 5z"/></svg></div>
           <div class="stats">
@@ -2093,15 +2119,17 @@ document.addEventListener("keydown", e => {
 });
 
 // ---- sidebar utilities ----
-// Focus Mode (charcoal colours): a choice kept on this device. The CSS applies it on computer widths only.
+// Focus Mode (charcoal) and Kinari (paper and red): one at most, kept on this device. The CSS applies them on computer widths only.
 if (APP.lang === "ja"){
-  const paint = on => {
-    document.documentElement.classList.toggle("sober", on);
-    $("soberBtn").setAttribute("aria-checked", String(on));
-  };
-  $("soberBtn").classList.remove("hidden");
-  $("soberBtn").onclick = () => { const on = !document.documentElement.classList.contains("sober"); paint(on); try { localStorage.setItem("hp-sober", on ? "1" : ""); } catch(e){} };
-  try { paint(!!localStorage.getItem("hp-sober")); } catch(e){}
+  const MODES = [["sober", "soberBtn", "hp-sober"], ["kinari", "kinariBtn", "hp-kinari"]];
+  const paint = (mode, keep) => MODES.forEach(([cls, btn, key]) => {
+    const on = cls === mode;
+    document.documentElement.classList.toggle(cls, on);
+    $(btn).setAttribute("aria-checked", String(on));
+    if (keep) try { localStorage.setItem(key, on ? "1" : ""); } catch(e){}
+  });
+  MODES.forEach(([cls, btn]) => { $(btn).classList.remove("hidden"); $(btn).onclick = () => paint(document.documentElement.classList.contains(cls) ? "" : cls, true); });
+  try { paint((MODES.find(m => localStorage.getItem(m[2])) || [""])[0]); } catch(e){}
 }
 // Full screen (computer only: the phone's tab bar hides the utility buttons). Esc leaves it too.
 if (document.fullscreenEnabled){

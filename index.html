@@ -178,9 +178,9 @@ const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e)
 // A practice app's progress, from its own saved progress on this device (synced by the app):
 // units completed, and questions given a verdict (Passed or Rework; variants don't count).
 // Done = as in the app's Study screen: given a verdict, or gone past in the unit's queue (or unit marked completed).
-function progress(id, keys){
+function progress(units, keys){
   const out = {units:0, did:0, pass:0, rework:0};
-  for (const [u, r] of Object.entries((read(`${id}-progress-v2`) || {}).units || {})){
+  for (const [u, r] of Object.entries(units)){
     if (!r) continue;
     const verdicts = Object.entries(r.verdicts || {}).filter(([k]) => !/-V/.test(k));
     for (const [, v] of verdicts) v === "Passed" ? out.pass++ : out.rework++;
@@ -190,14 +190,16 @@ function progress(id, keys){
   }
   return out;
 }
+const local = id => read(`${id}-progress-v2`) || {};
 const tiles = LAUNCH.apps.map(a => {
   const soon = !a.units;
   return {cls:a.cls, href:`${a.id}/`, id:a.id, seal:a.seal, lang:a.lang, name:a.name,
-    pill: soon ? "Coming soon" : "", prog: soon ? null : {...progress(a.id, a.keys || {}), of: a.units, q: a.questions}};
+    pill: soon ? "Coming soon" : "", prog: soon ? null : {...progress(local(a.id).units || {}, a.keys || {}), of: a.units, q: a.questions}};
 });
 tiles.push({cls:"st", href:"studio/", id:"studio", seal:"鏡", lang:"ja", name:"Hubris",
   pill: !LAUNCH.studio ? "Coming soon" : "", prog:null});
 
+const progHtml = ({units, did, pass, rework, of, q}) => `<div class="prog"><div class="bar"><i class="ok" style="width:${100 * pass / q}%"></i><i style="width:${100 * rework / q}%"></i><i class="seen" style="width:${100 * (did - pass - rework) / q}%"></i></div><p><span><b>${did}</b> / ${q} questions</span><span>${Math.round(100 * did / q)}%</span></p><p class="more"><span>${Math.min(units, of)} / ${of} units</span><span>${rework} rework</span></p></div>`;
 document.getElementById("grid").innerHTML = tiles.map(t => `
   <a class="tile ${t.cls}" href="${t.href}" data-id="${t.id}">
     <div class="tL">
@@ -205,10 +207,29 @@ document.getElementById("grid").innerHTML = tiles.map(t => `
       <div class="tName">${esc(t.name)}</div>
       <svg class="orn" viewBox="0 0 220 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5Q60 3.6 220 5Q60 6.4 0 5z"/></svg>
       <span class="open"><b>Ascend</b></span>
-      ${t.prog ? (({units, did, pass, rework, of, q}) => `<div class="prog"><div class="bar"><i class="ok" style="width:${100 * pass / q}%"></i><i style="width:${100 * rework / q}%"></i><i class="seen" style="width:${100 * (did - pass - rework) / q}%"></i></div><p><span><b>${did}</b> / ${q} questions</span><span>${Math.round(100 * did / q)}%</span></p><p class="more"><span>${Math.min(units, of)} / ${of} units</span><span>${rework} rework</span></p></div>`)(t.prog) : `<div class="prog" style="visibility:hidden" aria-hidden="true"><div class="bar"></div><p><span>0</span></p></div>`}
+      ${t.prog ? progHtml(t.prog) : `<div class="prog" style="visibility:hidden" aria-hidden="true"><div class="bar"></div><p><span>0</span></p></div>`}
     </div>
     <svg class="pillar" aria-hidden="true"><use href="#pillar"/></svg>
   </a>`).join("");
+// What this device saved can be behind the other one until the app is opened, so the counts are redrawn with the
+// synced progress merged in (per unit, newest wins; a reset drops older records). Read only: the app does the saving.
+async function syncedProgress(){
+  const sc = read("hp-sync") || read("jp-sync");
+  if (!sc || !sc.token) return;
+  for (const a of LAUNCH.apps.filter(a => a.units)){
+    try {
+      const r = await fetch(`https://api.github.com/repos/${sc.repo || "fan2ganache/heavenly-path-progress"}/contents/${a.id}/progress.json?ref=${encodeURIComponent(sc.branch || "main")}`,
+        {cache:"no-store", headers:{Authorization:`Bearer ${sc.token}`, Accept:"application/vnd.github+json"}});
+      if (!r.ok) continue;
+      const remote = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob((await r.json()).content.replace(/\s/g, "")), c => c.charCodeAt(0))));
+      const mine = local(a.id), resetAt = Math.max(mine.resetAt || 0, remote.resetAt || 0), units = {...mine.units};
+      for (const [u, x] of Object.entries(remote.units || {})) if (!units[u] || (x.t || 0) > (units[u].t || 0)) units[u] = x;
+      for (const [u, x] of Object.entries(units)) if (resetAt && (x.t || 0) < resetAt) delete units[u];
+      document.querySelector(`.tile[data-id="${a.id}"] .prog`).outerHTML = progHtml({...progress(units, a.keys || {}), of: a.units, q: a.questions});
+    } catch(e){}   // offline: the local counts stay
+  }
+}
+syncedProgress();
 // Ascend: a 3 s opening (see the CSS note), then the app opens. A tap skips it.
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Per app: gold, second strand, leaf fill of the ornament; dark and lit glass, glow behind it (0-1 rgb).
