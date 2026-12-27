@@ -260,6 +260,25 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1p
 .meta .vr{border:1px solid rgba(var(--lav-rgb),.4);color:var(--lav);border-radius:999px;padding:2px 10px}
 .dkdone p{color:var(--muted);margin:8px 0 0}
 
+/* ---- speak ---- */
+#spSeg{max-width:420px;margin:14px 0 16px}
+.spgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.spgrid .en{font-size:20px;margin:14px 0}
+.spgrid textarea{margin-top:14px;min-height:150px;font-size:18px}
+.spgrid select{width:100%;background:var(--panel);border:1px solid var(--line-hi);border-radius:12px;padding:9px 12px;color:var(--fg);font:inherit;font-size:16px;text-overflow:ellipsis}
+.sphow{color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0 14px}
+.spclock{display:flex;align-items:center;gap:16px;font-size:14px;color:var(--muted);line-height:1.4}
+.spclock b{font:700 38px/1 var(--ui);color:var(--fg);font-variant-numeric:tabular-nums;min-width:2.4em}.spclock b.over{color:var(--sakura)}
+.sprate [aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+@media (min-width:821px){#spSeg{display:none}#v-speak .spgrid{margin-top:18px}}
+@media (max-width:820px){
+  .spgrid{display:block}.spgrid .off,#spUnit,.spgrid .qcard>.label{display:none}
+  .view#v-speak{padding:20px 10px 12px}#spSeg{max-width:none;margin:0 0 10px}#spSeg button{white-space:nowrap;padding:7px 10px}
+  .spgrid .qcard{padding:14px}.spgrid .sphow{margin:0 0 10px;font-size:13px}.spgrid .en{font-size:17px;line-height:1.3;margin:10px 0}
+  .spgrid .ideas{font-size:15px;line-height:1.3;margin-top:6px}.spgrid textarea{min-height:110px;margin-top:10px;font-size:17px}
+  .spclock b{font-size:32px}.spgrid .row{margin-top:12px}
+}
+
 /* ---- corrector ---- */
 .fb{margin-top:16px;padding:14px 16px;border:1px solid var(--line-hi);border-radius:var(--r);background:var(--panel);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
 .fb .chead{display:flex;align-items:center;gap:10px;margin:0}.fb .chead .cstate{flex:1;min-width:0}
@@ -679,6 +698,37 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   </div>
 </section>
 
+<!-- Speak (Japanese phase 4, in place of Batch): one passed paragraph said three times, one new question answered cold -->
+<section class="view hidden" id="v-speak">
+  <div class="eyebrow" id="spUnit"></div>
+  <div class="seg qseg" id="spSeg" role="group" aria-label="Monologue or oral prompt"><button data-sp="mono">Monologue</button><button data-sp="oral">Oral prompt</button></div>
+  <div class="spgrid">
+    <section class="qcard" id="spMono">
+      <div class="label">Monologue</div>
+      <p class="sphow">One paragraph you passed, said aloud three times.</p>
+      <p class="sphow hidden" id="smEmpty">Pass a paragraph of this unit in Study first.</p>
+      <div id="smBody">
+        <select id="smPick" aria-label="Paragraph"></select>
+        <div class="en" id="smEn"></div>
+        <div class="spclock"><b id="smTime">0:00</b><span id="smNote" aria-live="polite"></span></div>
+        <div class="row"><button class="btn primary" id="smGo"></button><button class="btn ghost sm" id="smText" aria-expanded="false">My text</button><button class="btn ghost sm" id="smReset">Start over</button></div>
+        <textarea class="hidden" id="smAns" lang="zh-Hans" aria-label="Your text"></textarea>
+        <div class="row sep sprate" id="smRate"></div>
+      </div>
+    </section>
+    <section class="qcard" id="spOral">
+      <div class="label">Oral prompt</div>
+      <p class="sphow">A new question on the same theme: 20 seconds to prepare, 60 to speak. Dictate your answer with the keyboard's microphone.</p>
+      <div class="en hidden" id="soEn"></div>
+      <div class="spclock"><b id="soTime">0:20</b><span id="soNote" aria-live="polite"></span></div>
+      <textarea class="hidden" id="soAns" lang="zh-Hans" aria-label="Your answer" placeholder="Tap here, then the microphone"></textarea>
+      <div class="row"><button class="btn primary" id="soGo"></button><button class="btn hidden" id="soCorrect">Correct</button><button class="btn ghost sm" id="soReset">Start over</button></div>
+      <div class="row sep sprate" id="soRate"></div>
+      <div class="fb hidden" id="spFb" aria-live="polite"></div>
+    </section>
+  </div>
+</section>
+
 <!-- Notes: one markdown document, synced as notes.md -->
 <section class="view hidden" id="v-notes">
   <div class="eyebrow">Library</div>
@@ -846,10 +896,10 @@ async function copy(text, msg, target){
 }
 // Prompt types. Chinese bank: R respond to a situation, Turn = 2-3 sentence answer. Japanese bank: C combo (2-3 linked
 // sentences to translate), G guided combo and P paragraph (a situation, then the ideas to express, separated by "//";
-// a paragraph has no reference). No type = one sentence to translate.
-const TYNAME = {R:"Respond", Turn:"Turn", C:"Combo", G:"Guided combo", P:"Paragraph"};
+// a paragraph has no reference), O oral prompt (Speak tab only). No type = one sentence to translate.
+const TYNAME = {R:"Respond", Turn:"Turn", C:"Combo", G:"Guided combo", P:"Paragraph", O:"Oral prompt"};
 const TYHINT = {R:"Reply to the situation", Turn:"Reply in 2-3 sentences", G:"Express these ideas in 2-3 linked sentences", P:"Express these ideas in 3-6 linked sentences"};
-const guided = q => q.ty === "G" || q.ty === "P", translate = q => !q.ty || q.ty === "C";
+const guided = q => q.ty === "G" || q.ty === "P" || q.ty === "O", translate = q => !q.ty || q.ty === "C";
 const answerLabel = q => translate(q) ? `Your ${LANGNAME}` : `${guided(q) && !q.en.includes("//") ? "Answer in 3-6 linked sentences" : TYHINT[q.ty] || "Your reply"}, in ${LANGNAME}`;
 const answerHint = q => translate(q) ? "Type your translation" : guided(q) ? `${q.ty === "P" ? "3-6" : "2-3"} linked sentences${q.en.includes("//") ? "" : ", your own ideas"}` : "Type your reply";
 // Linked prompts suggest earlier patterns, shown on request only; using them never affects the verdict.
@@ -883,6 +933,9 @@ const PHONE = matchMedia("(max-width:820px)");
 function showView(name){
   let sec = name;
   if (name === "session" && !A) sec = "units";
+  if (name === "review" && speakUnit()) sec = "speak";   // phase 4 speaks instead of retyping
+  if (sec !== "speak") spStop();
+  document.querySelectorAll('.nav[data-view="review"] span, .studyseg [data-go="review"]').forEach(b => { b.textContent = speakUnit() ? "Speak" : "Batch"; });
   document.querySelectorAll(".nav[data-view]").forEach(b => b.dataset.view === name ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("hidden", v.id !== `v-${sec}`));
   $("main").classList.toggle("flush", sec === "path");
@@ -890,6 +943,7 @@ function showView(name){
   $("main").scrollTop = 0;
   if (sec === "units") renderUnits();
   if (sec === "review") renderReview();
+  if (sec === "speak") renderSpeak();
   if (sec === "deck") renderDeck();
   if (sec === "anki") renderAnki();
   if (sec === "notes") renderNotes();
@@ -1131,7 +1185,7 @@ function finish(){
   const notReached = r.pos < r.queue.length ? u.rows[r.queue[r.pos]].k : "none";
   $("doneTitle").textContent = `${u.id} · ${cleanTitle(u.title)}`;
   $("result").textContent = `Passed: ${passed.join(", ") || "none"}\nRework: ${rework.join(", ") || "none"}\nNot reached: ${notReached}`;
-  $("flash2").textContent = "";
+  $("flash2").textContent = ""; $("copyUpTo2").textContent = speakUnit() ? "Speak" : "Batch so far";
 }
 $("copyResult").onclick = () => copy($("result").textContent, "Result copied.", "flash2");
 $("restart").onclick = () => {
@@ -1198,9 +1252,117 @@ $("rvCopy").onclick = () => {
 $("rvClear").onclick = () => { if (confirm("Clear all batch answers?")){ P.units[P.last].review = {}; save(P.last); renderReview(); } };
 $("rvGo").onclick = () => showView("session");
 
+// ---- 5. speak (Japanese phase 4, in place of Batch) ----
+// r.sp = {mono:{k, v, t}, oral:{a, v, t}}: the paragraph picked, the oral answer and the last rating of each.
+// Ratings are separate from the written verdicts. Nothing is recorded; rounds and timers live in memory only.
+const speakUnit = () => { const u = byId[P.last]; return u && u.oral ? u : null; };
+const PREP = 20, TALK = 60, FASTER = .85, FEEL = ["Smooth", "Hesitated", "Blocked"];
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+let SPID = null, SPT = null, SPTAB = "mono";
+let SM = {}, SO = {};      // SM: r rounds finished, on, t0, first and last durations. SO: st idle|prep|talk|done, t0, fixed
+const spRec = () => { const r = rec(SPID); r.sp = r.sp || {}; r.sp.mono = r.sp.mono || {}; r.sp.oral = r.sp.oral || {}; return r.sp; };
+const spBusy = () => !!SM.on || SO.st === "prep" || SO.st === "talk";
+const passedParas = u => { const r = P.units[u.id]; return u.rows.filter(q => q.ty === "P" && r && r.verdicts[q.k] === "Passed"); };
+const newMono = () => ({r:0, on:false, t0:0, first:0, last:0}), newOral = () => ({st:"idle", t0:0, fixed:false});
+function renderSpeak(){
+  const u = speakUnit(); if (!u) return;
+  if (SPID !== u.id){
+    SPID = u.id; SM = newMono(); SO = newOral(); $("smAns").classList.add("hidden"); openChat("spFb"); $("spFb").classList.add("hidden");
+    if ((spRec().oral.a || "").trim()) SO.st = "done";
+  }
+  $("spUnit").textContent = `${u.id} · ${cleanTitle(u.title)}`;
+  $("spSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.sp === SPTAB)));
+  $("spMono").classList.toggle("off", SPTAB !== "mono"); $("spOral").classList.toggle("off", SPTAB !== "oral");
+  const paras = passedParas(u), sp = spRec();
+  $("smEmpty").classList.toggle("hidden", paras.length > 0); $("smBody").classList.toggle("hidden", !paras.length);
+  if (paras.length){
+    if (!paras.some(q => q.k === sp.mono.k)){ sp.mono = {k:paras[0].k}; SM = newMono(); }
+    $("smPick").innerHTML = paras.map(q => `<option value="${q.k}">${q.k} · ${esc(q.en.split("//")[0].trim())}</option>`).join("");
+    $("smPick").value = sp.mono.k; $("smAns").value = rec(SPID).answers[sp.mono.k] || "";
+  }
+  $("soEn").textContent = u.oral.en; $("soAns").value = sp.oral.a || "";
+  drawMono(); drawOral();
+}
+function rating(el, what, open){
+  const o = spRec()[what];
+  $(el).innerHTML = `<div class="lbl label mute">${open ? "How did it feel?" : "Last time"}</div>` + (open ? FEEL.map(f => `<button class="btn sm" aria-pressed="${o.v === f}">${f}</button>`).join("") : `<span>${esc(o.v || "")}${o.t ? ` · ${new Date(o.t).toLocaleDateString([], {month:"short", day:"numeric"})}` : ""}</span>`);
+  $(el).classList.toggle("hidden", !open && !o.v);
+  $(el).querySelectorAll("button").forEach(b => b.onclick = () => { o.v = b.textContent; o.t = Date.now(); save(SPID); rating(el, what, true); });
+}
+function drawMono(){
+  const q = byId[SPID].rows.find(x => x.k === spRec().mono.k); if (!q) return;
+  const target = Math.max(1, Math.round(SM.first * FASTER));
+  $("smEn").innerHTML = SM.r === 2 ? esc(q.en.split("//")[0].trim()) : promptHtml(q);   // round 3: only the question
+  $("smNote").textContent = ["Round 1 of 3: get to the end without stopping.", `Round 2 of 3: the same, in ${mmss(target)}.`, "Round 3 of 3: only the question. Speak freely.", "All three rounds done."][SM.r];
+  $("smGo").textContent = SM.on ? "Stop" : `Start round ${SM.r + 1}`; $("smGo").classList.toggle("hidden", SM.r > 2);
+  $("smPick").disabled = $("smText").disabled = SM.on;
+  $("smReset").classList.toggle("hidden", !SM.on && !SM.r);
+  if (SM.on) $("smAns").classList.add("hidden");
+  $("smText").textContent = $("smAns").classList.contains("hidden") ? "My text" : "Hide my text";
+  $("smText").setAttribute("aria-expanded", String(!$("smAns").classList.contains("hidden")));
+  rating("smRate", "mono", SM.r > 2);
+  spTick();
+}
+function drawOral(){
+  const st = SO.st;
+  $("soEn").classList.toggle("hidden", st === "idle"); $("soAns").classList.toggle("hidden", st === "idle");
+  $("soNote").textContent = {idle:"The question stays hidden until you start.", prep:"Prepare: ideas only, no full sentences.", talk:"Speak. If you get stuck, simplify and keep going.",
+    done:SO.fixed ? "Read the correction, then say it once more." : "Correct your answer, then say it once more."}[st];
+  $("soGo").textContent = {idle:"Show the question", prep:"Speak now", talk:"Stop", done:"Second take"}[st];
+  $("soGo").classList.toggle("hidden", st === "done" && !SO.fixed); $("soGo").classList.toggle("primary", st !== "done" || SO.fixed);
+  $("soCorrect").classList.toggle("hidden", st !== "done"); $("soCorrect").classList.toggle("primary", !SO.fixed);
+  $("soReset").classList.toggle("hidden", st === "idle");
+  rating("soRate", "oral", st === "done");
+  spTick();
+}
+// One clock for both cards; it stops by itself when nothing is running.
+function spTick(){
+  const now = Date.now(), left = (el, s) => { $(el).textContent = s >= 0 ? mmss(Math.ceil(s)) : `+${mmss(-s)}`; $(el).classList.toggle("over", s < 0); };
+  if (SM.on && SM.r === 1) left("smTime", Math.max(1, Math.round(SM.first * FASTER)) - (now - SM.t0) / 1000);
+  else { $("smTime").textContent = mmss(SM.on ? (now - SM.t0) / 1000 : SM.last); $("smTime").classList.remove("over"); }
+  if (SO.st === "prep" && now - SO.t0 >= PREP * 1000){ SO.st = "talk"; SO.t0 = now; drawOral(); return; }
+  if (SO.st === "prep") left("soTime", PREP - (now - SO.t0) / 1000);
+  else if (SO.st === "talk") left("soTime", TALK - (now - SO.t0) / 1000);
+  else left("soTime", SO.st === "idle" ? PREP : TALK);
+  if (spBusy()) SPT = SPT || setInterval(spTick, 250); else { clearInterval(SPT); SPT = null; }
+}
+// Leaving the tab, or starting the other exercise: a running round doesn't count.
+function spStop(){
+  if (!SPID || !spBusy()) return;
+  SM.on = false; if (SO.st === "prep") SO.st = "idle"; else if (SO.st === "talk") SO.st = "done";
+  drawMono(); drawOral();
+}
+$("spSeg").querySelectorAll("button").forEach(b => b.onclick = () => { spStop(); SPTAB = b.dataset.sp; renderSpeak(); });
+$("smPick").onchange = () => { spRec().mono = {k:$("smPick").value}; SM = newMono(); save(SPID); renderSpeak(); };
+$("smGo").onclick = () => {
+  if (!SM.on){ spStop(); SM.on = true; SM.t0 = Date.now(); }
+  else { SM.last = (Date.now() - SM.t0) / 1000; if (!SM.r) SM.first = SM.last; SM.on = false; SM.r++; }
+  drawMono();
+};
+$("smReset").onclick = () => { SM = newMono(); drawMono(); };
+$("smText").onclick = () => { $("smAns").classList.toggle("hidden"); drawMono(); };
+$("smAns").oninput = () => { rec(SPID).answers[spRec().mono.k] = $("smAns").value; save(SPID); };
+$("soGo").onclick = () => {
+  if (SO.st === "done"){ spRec().oral.a = ""; $("soAns").value = ""; save(SPID); }
+  if (SO.st === "talk") SO.st = "done";
+  else { if (SM.on) spStop(); SO.st = SO.st === "idle" ? "prep" : "talk"; SO.t0 = Date.now(); }
+  drawOral();
+};
+$("soAns").oninput = () => { spRec().oral.a = $("soAns").value; save(SPID); };
+$("soReset").onclick = () => {
+  if ($("soAns").value.trim() && !confirm("Start over? Your answer is cleared.")) return;
+  spRec().oral.a = ""; $("soAns").value = ""; SO = newOral(); openChat("spFb"); $("spFb").classList.add("hidden"); save(SPID); drawOral();
+};
+$("soCorrect").onclick = () => {
+  const a = $("soAns").value.trim();
+  if (!a){ $("soNote").textContent = "Dictate or type your answer first."; return; }
+  const id = SPID;
+  runFb("spFb", `CORRECT\n${block(byId[id].oral, a)}`, () => { if (SPID === id && SO.st === "done"){ SO.fixed = true; drawOral(); } }, [a], {strong:true});
+};
+
 // ---- 3. review deck ----
 // Membership is derived: every row and variant of a completed unit whose verdict is not Passed.
-// Per unit, r.dk[key] = {at, due}: at = last shown here (oldest first), due = not before (a fail waits FLOOR days).
+// Per unit, r.dk[key] = {at, due}: at = last shown here, due = not before (a fail waits FLOOR days).
 // P.dk.days[YYYY-MM-DD] = {n reviewed, out passed, size, goal}: counts only, for the daily target and the trend.
 const DAY = 864e5, DAILY = 5, FLOOR = 3;
 function dayKey(t = Date.now()){ const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
@@ -1216,16 +1378,25 @@ function deckItems(){
     const r = P.units[u.id];
     if (!r || !stats(u).done) return;
     const dk = r.dk || {};
-    // originals first, then variants, so a variant doesn't land right after its own sentence
     [...u.rows, ...(u.vars || [])].forEach((q, i) => { if (r.verdicts[q.k] !== "Passed") out.push({u, q, ui, i, at:(dk[q.k] || {}).at || 0, due:(dk[q.k] || {}).due || 0}); });
   });
   return out;
 }
-// Next item: due now, least recently shown first, then unit and row order; not from the unit just shown when there is a choice.
+// Next item among those due: first the siblings of recent fails, then everything not shown today, mixed across units and
+// phases (an order that changes every day but not on reload), last what was shown today; not from the unit just shown when
+// there is a choice.
+function dayHash(k){
+  let h = 2166136261;
+  for (const c of dayKey() + k) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909);
+  return (h ^ h >>> 16) >>> 0;
+}
 let DKCUR = null, DKLAST = null;
 function deckNext(items){
   const now = Date.now();
-  const due = items.filter(x => x.due <= now).sort((a, b) => a.at - b.at || a.ui - b.ui || a.i - b.i);
+  const today = midnight(), tier = x => !x.at && x.due ? 0 : x.at < today ? 1 : 2;
+  const due = items.filter(x => x.due <= now).map(x => ({x, t:tier(x), h:dayHash(x.q.k)}))
+    .sort((a, b) => a.t - b.t || (a.t === 2 ? a.x.at - b.x.at : a.h - b.h)).map(o => o.x);
   return due.find(x => x.u.id !== DKLAST) || due[0] || null;
 }
 function sibling(it){
@@ -1278,7 +1449,10 @@ function deckVerdict(v){
   const it = DKCUR; if (!it) return;
   const r = rec(it.u.id), d = dayRec(), now = Date.now(), k = it.q.k;
   r.dk = r.dk || {};
-  if (v === "Passed"){ r.verdicts[k] = "Passed"; delete r.dk[k]; d.n++; d.out++; }
+  if (v === "Passed"){
+    r.verdicts[k] = "Passed"; delete r.dk[k]; d.n++; d.out++;
+    const a = $("dkAnswer").value.trim(); if (it.q.ty === "P" && a) r.answers[k] = a;   // the Speak tab uses the passed text
+  }
   else if (v === "Rework"){
     r.verdicts[k] = "Rework"; r.dk[k] = {at:now, due:midnight(now) + FLOOR * DAY}; d.n++;
     // its sibling (variant <-> original) comes first from tomorrow: same grammar, a sentence not just seen
@@ -1322,7 +1496,7 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey) || e.isComposing) return;
   // Batch: on to the next sentence; Correct all from the last one (and on touch screens, where all are listed).
   const rv = !TOUCH && !$("rvNext").disabled ? "rvNext" : "rvCorrect";
-  const id = e.target.id === "answer" ? "correct" : e.target.id === "dkAnswer" ? "dkCorrect" : e.target.closest("#rvList") ? rv : "";
+  const id = e.target.id === "answer" ? "correct" : e.target.id === "dkAnswer" ? "dkCorrect" : e.target.id === "soAns" && SO.st === "done" ? "soCorrect" : e.target.closest("#rvList") ? rv : "";
   if (id){ e.preventDefault(); $(id).click(); }
 });
 // Alt + arrows (Option on a Mac): previous / next question in Study and Batch, wherever the cursor is.
@@ -1439,7 +1613,9 @@ Verdict principles (every block type and every draft; they come before any other
 - The verdict depends only on whether the answer is grammatically correct, natural, and says what was asked. If it does, it is "Passed".
 - Tags, the Reference and suggested patterns show one possible way, never a requirement. Other grammar, other words or another sentence structure that is correct and carries the same meaning is "Passed". Never give "Rework" because the target pattern is missing or because another pattern would be better.
 - Unnatural means a native speaker would not say it. A choice that is merely less idiomatic than the Reference, or a small shade of difference from the target pattern, is not unnatural and does not change the meaning.
-- A register more polite than the Tone asks for (Polite ${ZH ? "when the Tone is Casual or Neutral" : "when the Tone is Casual, Keigo when it is Polite"}) is correct: it is not an error, never causes "Rework" and never counts against "Grammar and naturalness" or "Meaning".
+- A register more polite than the Tone asks for (Polite ${ZH ? "when the Tone is Casual or Neutral" : "when the Tone is Casual, Keigo when it is Polite"}) is correct: it is not an error, never causes "Rework" and never counts against "Grammar and naturalness" or "Meaning".${ZH ? "" : `
+- Answers are often dictated, so the text may hold speech-to-text errors the learner never made. Judge what was said, not how it was written: a wrong kanji or word that is read exactly the same (箸 for 橋), kana instead of kanji, odd spacing, missing or extra punctuation, and the way numbers are written are never errors, never cause "Rework" and need no comment.
+- When a word makes no sense there but a word that sounds close would (美容院 for 病院), judge the sentence as if the close one had been written and add one line, "Check your pronunciation:", naming the two words. Particles, conjugation and a wrong word that sounds different are real mistakes and count as usual.`}
 
 Block "CORRECT" (one item: key and tone, English, My answer, Reference, Tags, optional Hints used):
 - Evaluate the answer against the English meaning and the Tone (${ZH ? "Casual, Neutral or Polite" : "Polite, Casual or Keigo"}): meaning, grammar, ${ZH ? "word order, aspect particles, measure words" : "particles, conjugation"}, register and naturalness.${ZH ? `
@@ -1452,6 +1628,7 @@ ${ZH ? "" : `- The key line may name a prompt type. No type: one sentence to tra
   Combo and Guided combo: "Passed" when every idea is conveyed, the links are logical and there are no mistakes. Paragraph: "Passed" when every idea is conveyed, it flows, and there is at most one minor slip that does not affect the meaning.
   Reply in this order: "[KEY] Passed" or "[KEY] Rework"; "1. Mistakes:" each one with its correction and why, or "None"; "2. Naturalness and flow:" wording and links between sentences; "3. Ideas:" whether each one is conveyed; "Natural version:" the learner's own text, keeping their wording, order and structure, with only the necessary changes (leave it out when nothing needs changing); "Worth reusing:" only when a suggested pattern was not used and would have sounded natural: one of them, with the learner's own sentence rewritten to use it.
   A Paragraph without "Ideas to express" leaves the ideas to the learner: skip "3. Ideas:" and check only that the answer fits the situation.
+  "Oral prompt": answered aloud in about a minute, with no ideas and almost no preparation. Follow the Paragraph rules, at any length. Fillers (えっと, あの), a repeated word, a restart or an unfinished last sentence are normal in speech: never errors.
 - A block may have a "Draft:" line. "Draft: 1" with a "Rework" verdict overrides every reply rule: the learner will fix the text without seeing the answer. Quote the learner's own words for each problem and explain what is wrong and which rule applies, but never write the corrected word, form or sentence, never quote the Reference, and leave out "Natural version:", "Worth reusing:" and "Optional:". You may name a grammar pattern or say which English meaning their words give. Example: instead of "use 止まった", write "止めた needs someone who stops the train; use the intransitive partner of this verb". "Draft: 1" with "Passed": reply as usual.
 - "Draft: 2": reply in full, corrections included. "First draft:" is the earlier text: first say in one line what the learner fixed.
 - The message "SHOW ANSWER" means the learner gives up on the draft just explained: give the correction of each problem, then "Natural version:".
@@ -1553,7 +1730,7 @@ async function fillModels(){
 }
 // A correction starts at its verdict line, whatever the model writes before it.
 function noGreeting(t, cls){
-  const i = cls === "fbOut" ? t.search(/^.*\[U\d+-V?\d+\]\W*(Passed|Rework)/m) : -1;
+  const i = cls === "fbOut" ? t.search(/^.*\[U\d+-[VO]?\d+\]\W*(Passed|Rework)/m) : -1;
   return i >= 0 ? t.slice(i) : t.replace(/^\s*(こんにちは|こんばんは|おはよう|你好|konnichiwa|hello\b|hi\b)[^\n]*(\n+|$)/i, "");
 }
 // A failed first draft is explained without its corrected text: drop those parts if the model writes them anyway.
@@ -1565,7 +1742,7 @@ function fbHtml(t){
   const out = []; let list = [];
   const flush = () => { if (list.length){ out.push(`<ul>${list.join("")}</ul>`); list = []; } };
   const inl = x => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-    .replace(/(\[[A-Z]\d+-V?\d+\])\s*(Passed|Rework)/g, (m, k, v) => `<span class="vd ${v === "Passed" ? "pass" : "re"}">${k} ${v}</span>`);
+    .replace(/(\[[A-Z]\d+-[VO]?\d+\])\s*(Passed|Rework)/g, (m, k, v) => `<span class="vd ${v === "Passed" ? "pass" : "re"}">${k} ${v}</span>`);
   for (const line of t.split(/\n/)){
     const l = line.trim();
     if (/^[-*•]\s+/.test(l)) list.push(`<li>${inl(l.replace(/^[-*•]\s+/, ""))}</li>`);
@@ -1894,6 +2071,7 @@ function refreshAfterSync(){
   topUp();
   if (!$("v-units").classList.contains("hidden")) renderUnits();
   else if (!$("v-review").classList.contains("hidden") && !typing) renderReview(true);
+  else if (!$("v-speak").classList.contains("hidden")){ if (!typing && !spBusy()) renderSpeak(); }
   else if (!$("v-deck").classList.contains("hidden") && !typing) renderDeck();
   else if (!$("v-anki").classList.contains("hidden")) renderAnki();
   else if (!$("v-notes").classList.contains("hidden")) renderNotes();
