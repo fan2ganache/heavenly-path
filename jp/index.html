@@ -682,7 +682,7 @@ dialog input:focus{outline:none;border-color:var(--gold-soft)}
   </div>
 </section>
 
-<!-- Speak (Japanese phase 4, in place of Batch): one passed paragraph said three times, one new question answered cold -->
+<!-- Speak (phase 4, in place of Batch): one passed paragraph said three times, one new question answered cold -->
 <section class="view hidden" id="v-speak">
   <div class="eyebrow" id="spUnit"></div>
   <div class="seg qseg" id="spSeg" role="group" aria-label="Monologue or oral prompt"><button data-sp="mono">Monologue</button><button data-sp="oral">Oral prompt</button></div>
@@ -1405,6 +1405,10 @@ function save(id){
 function topUp(){
   for (const [id, r] of Object.entries(P.units)){
     const u = byId[id]; if (!u) continue;
+    if (r.queue.some(i => i >= u.rows.length)){   // the unit was rewritten and is shorter now
+      const at = r.queue[r.pos]; r.queue = r.queue.filter(i => i < u.rows.length);
+      r.pos = at === undefined ? r.queue.length : Math.max(0, r.queue.indexOf(at));
+    }
     let max = r.queue.length ? Math.max(...r.queue) : -1;
     for (let i = max + 1; i < u.rows.length; i++) r.queue.push(i);
   }
@@ -1446,11 +1450,11 @@ async function copy(text, msg, target){
   catch(e){ const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
   if (target) $(target).textContent = msg; else toast(msg);
 }
-// Prompt types. Chinese bank: R respond to a situation, Turn = 2-3 sentence answer. Japanese bank: C combo (2-3 linked
+// Prompt types. R respond to a situation (Chinese bank). C combo (2-3 linked
 // sentences to translate), G guided combo and P paragraph (a situation, then the ideas to express, separated by "//";
 // a paragraph has no reference), O oral prompt (Speak tab only). No type = one sentence to translate.
-const TYNAME = {R:"Respond", Turn:"Turn", C:"Combo", G:"Guided combo", P:"Paragraph", O:"Oral prompt"};
-const TYHINT = {R:"Reply to the situation", Turn:"Reply in 2-3 sentences", G:"Express these ideas in 2-3 linked sentences", P:"Express these ideas in 3-6 linked sentences"};
+const TYNAME = {R:"Respond", C:"Combo", G:"Guided combo", P:"Paragraph", O:"Oral prompt"};
+const TYHINT = {R:"Reply to the situation", G:"Express these ideas in 2-3 linked sentences", P:"Express these ideas in 3-6 linked sentences"};
 const guided = q => q.ty === "G" || q.ty === "P" || q.ty === "O", translate = q => !q.ty || q.ty === "C";
 const answerLabel = q => translate(q) ? `Your ${LANGNAME}` : `${guided(q) && !q.en.includes("//") ? "Answer in 3-6 linked sentences" : TYHINT[q.ty] || "Your reply"}, in ${LANGNAME}`;
 const answerHint = q => translate(q) ? "Type your translation" : guided(q) ? `${q.ty === "P" ? "3-6" : "2-3"} linked sentences${q.en.includes("//") ? "" : ", your own ideas"}` : "Type your reply";
@@ -1804,7 +1808,7 @@ $("rvCopy").onclick = () => {
 $("rvClear").onclick = () => { if (confirm("Clear all batch answers?")){ P.units[P.last].review = {}; save(P.last); renderReview(); } };
 $("rvGo").onclick = () => showView("session");
 
-// ---- 5. speak (Japanese phase 4, in place of Batch) ----
+// ---- 5. speak (phase 4, in place of Batch) ----
 // r.sp = {mono:{k, v, t}, oral:{a, v, t}}: the paragraph picked, the oral answer and the last rating of each.
 // Ratings are separate from the written verdicts. Nothing is recorded; rounds and timers live in memory only.
 const speakUnit = () => { const u = byId[P.last]; return u && u.oral ? u : null; };
@@ -2165,26 +2169,26 @@ Verdict principles (every block type and every draft; they come before any other
 - The verdict depends only on whether the answer is grammatically correct, natural, and says what was asked. If it does, it is "Passed".
 - Tags, the Reference and suggested patterns show one possible way, never a requirement. Other grammar, other words or another sentence structure that is correct and carries the same meaning is "Passed". Never give "Rework" because the target pattern is missing or because another pattern would be better.
 - Unnatural means a native speaker would not say it. A choice that is merely less idiomatic than the Reference, or a small shade of difference from the target pattern, is not unnatural and does not change the meaning.
-- A register more polite than the Tone asks for (Polite ${ZH ? "when the Tone is Casual or Neutral" : "when the Tone is Casual, Keigo when it is Polite"}) is correct: it is not an error, never causes "Rework" and never counts against "Grammar and naturalness" or "Meaning".${ZH ? "" : `
-- Answers are often dictated, so the text may hold speech-to-text errors the learner never made. Judge what was said, not how it was written: a wrong kanji or word that is read exactly the same (箸 for 橋), kana instead of kanji, odd spacing, missing or extra punctuation, and the way numbers are written are never errors, never cause "Rework" and need no comment.
-- When a word makes no sense there but a word that sounds close would (美容院 for 病院), judge the sentence as if the close one had been written and add one line, "Check your pronunciation:", naming the two words. Particles, conjugation and a wrong word that sounds different are real mistakes and count as usual.`}
+- A register more polite than the Tone asks for (Polite ${ZH ? "when the Tone is Casual or Neutral" : "when the Tone is Casual, Keigo when it is Polite"}) is correct: it is not an error, never causes "Rework" and never counts against "Grammar and naturalness" or "Meaning".
+- Answers are often dictated, so the text may hold speech-to-text errors the learner never made. Judge what was said, not how it was written: ${ZH ? "a wrong character or word that is pronounced exactly the same, tones included (在 for 再, 做 for 作, 他 for 她), odd spacing," : "a wrong kanji or word that is read exactly the same (箸 for 橋), kana instead of kanji, odd spacing,"} missing or extra punctuation, and the way numbers are written are never errors, never cause "Rework" and need no comment.
+- When a word makes no sense there but a word that sounds close would (${ZH ? "睡觉 for 水饺, or a word that differs only by its tone" : "美容院 for 病院"}), judge the sentence as if the close one had been written and add one line, "Check your pronunciation:", naming the two words${ZH ? " and the tone if that is the difference" : ""}. ${ZH ? "Word order, particles such as 了 and 的 when they are missing or misplaced," : "Particles, conjugation"} and a wrong word that sounds different are real mistakes and count as usual.
 
 Block "CORRECT" (one item: key and tone, English, My answer, Reference, Tags, optional Hints used):
 - Evaluate the answer against the English meaning and the Tone (${ZH ? "Casual, Neutral or Polite" : "Polite, Casual or Keigo"}): meaning, grammar, ${ZH ? "word order, aspect particles, measure words" : "particles, conjugation"}, register and naturalness.${ZH ? `
-- The key line may name a prompt type. No type: translate the English. "Respond": the line is "Situation:" instead of "English:"; the learner replies to it as they would in conversation, so judge whether the reply fits the situation and sounds natural, not whether it matches the Reference word for word. "Turn": a reply of two or three connected sentences; also check that they link naturally.
+- The key line may name a prompt type. No type: translate the English. "Respond": the line is "Situation:" instead of "English:"; the learner replies to it as they would in conversation, so judge whether the reply fits the situation and sounds natural, not whether it matches the Reference word for word.
 - Words in brackets in the English or Situation, such as (考虑), are hint words the learner was given: using them is expected.
 - Target spoken Mainland Mandarin. Accept common colloquial forms (挺, 有点儿, 咋, 啥, 吧, 呢, 嘛); never penalise erhua or its absence. Flag written or literary words (因此, 然而, 若, 于是, 之) as unnatural in speech and give the spoken one.` : ""}
-${ZH ? "" : `- The key line may name a prompt type. No type: one sentence to translate. "Combo": two or three linked sentences to translate. "Guided combo": "Situation:" and "Ideas to express:" replace the English, and the learner expresses those ideas in two or three linked sentences. "Paragraph": the same in three to six sentences, with no Reference: judge from the situation, the ideas and the answer alone.
+- ${ZH ? "Linked prompt types." : "The key line may name a prompt type. No type: one sentence to translate."} "Combo": two or three linked sentences to translate. "Guided combo": "Situation:" and "Ideas to express:" replace the English, and the learner expresses those ideas in two or three linked sentences. "Paragraph": the same in three to six sentences, with no Reference: judge from the situation, the ideas and the answer alone.
 - Combo, Guided combo and Paragraph follow these rules instead of the verdict and reply rules below:
-  Judge the language, never the quality of the argument or whether you agree. The ideas may come in any order, be worded freely and have extra details. "Suggested patterns" are optional and never affect the verdict. Links should sound spoken (～んですけど, ～し, それで, ただ, しかも); flag essay connectors such as したがって or しかしながら.
+  Judge the language, never the quality of the argument or whether you agree. The ideas may come in any order, be worded freely and have extra details. "Suggested patterns" are optional and never affect the verdict. Links should sound spoken (${ZH ? "不过, 而且, 后来, 那, 就是" : "～んですけど, ～し, それで, ただ, しかも"}); flag essay connectors such as ${ZH ? "因此 or 然而" : "したがって or しかしながら"}.
   Combo and Guided combo: "Passed" when every idea is conveyed, the links are logical and there are no mistakes. Paragraph: "Passed" when every idea is conveyed, it flows, and there is at most one minor slip that does not affect the meaning.
   Reply in this order: "[KEY] Passed" or "[KEY] Rework"; "1. Mistakes:" each one with its correction and why, or "None"; "2. Naturalness and flow:" wording and links between sentences; "3. Ideas:" whether each one is conveyed; "Natural version:" the learner's own text, keeping their wording, order and structure, with only the necessary changes (leave it out when nothing needs changing); "Worth reusing:" only when a suggested pattern was not used and would have sounded natural: one of them, with the learner's own sentence rewritten to use it.
   A Paragraph without "Ideas to express" leaves the ideas to the learner: skip "3. Ideas:" and check only that the answer fits the situation.
-  "Oral prompt": answered aloud in about a minute, with no ideas and almost no preparation. Follow the Paragraph rules, at any length. Fillers (えっと, あの), a repeated word, a restart or an unfinished last sentence are normal in speech: never errors.
-- A block may have a "Draft:" line. "Draft: 1" with a "Rework" verdict overrides every reply rule: the learner will fix the text without seeing the answer. Quote the learner's own words for each problem and explain what is wrong and which rule applies, but never write the corrected word, form or sentence, never quote the Reference, and leave out "Natural version:", "Worth reusing:" and "Optional:". You may name a grammar pattern or say which English meaning their words give. Example: instead of "use 止まった", write "止めた needs someone who stops the train; use the intransitive partner of this verb". "Draft: 1" with "Passed": reply as usual.
+  "Oral prompt": answered aloud in about a minute, with no ideas and almost no preparation. Follow the Paragraph rules, at any length. Fillers (${ZH ? "嗯, 那个" : "えっと, あの"}), a repeated word, a restart or an unfinished last sentence are normal in speech: never errors.
+- A block may have a "Draft:" line. "Draft: 1" with a "Rework" verdict overrides every reply rule: the learner will fix the text without seeing the answer. Quote the learner's own words for each problem and explain what is wrong and which rule applies, but never write the corrected word, form or sentence, never quote the Reference, and leave out "Natural version:", "Worth reusing:" and "Optional:". You may name a grammar pattern or say which English meaning their words give. Example: instead of ${ZH ? `"use 找到了", write "找了 only says you looked; add the part that shows you succeeded"` : `"use 止まった", write "止めた needs someone who stops the train; use the intransitive partner of this verb"`}. "Draft: 1" with "Passed": reply as usual.
 - "Draft: 2": reply in full, corrections included. "First draft:" is the earlier text: first say in one line what the learner fixed.
 - The message "SHOW ANSWER" means the learner gives up on the draft just explained: give the correction of each problem, then "Natural version:".
-`}- Verdict (see the Verdict principles): "Rework" only for a grammar error, unnatural wording, a wrong or missing meaning, a register less polite than the Tone asks for, or "Hints used" above 0.
+- Verdict (see the Verdict principles): "Rework" only for a grammar error, unnatural wording, a wrong or missing meaning, a register less polite than the Tone asks for, or "Hints used" above 0.
 ${ZH ? "" : "- A katakana spelling slip (for example コンピュタ for コンピューター) is only mentioned, in one line: judge the sentence as if it were spelled right."}
 - Reply in this order:
   "[KEY] Passed" or "[KEY] Rework"
@@ -2356,11 +2360,11 @@ async function runFb(box, text, onDone, cmp, opts){
 }
 function studyItem(){ return byId[A].rows.find(x => x.k === SHOWN) || cur(); }
 function suggest(v, pass = "passed", re = "rework"){ $(pass).classList.toggle("suggest", v === "Passed"); $(re).classList.toggle("suggest", v === "Rework"); }
-// Two drafts (Japanese app): what you have already learned, you fix yourself. Guided prompts in Study, and everything in
+// Two drafts: what you have already learned, you fix yourself. Guided prompts in Study, and everything in
 // Review. A failed first draft is explained without the corrected text; the second one, or Show answer, reveals it.
 // The suggested verdict then stays Rework, so the item comes back in Review.
 const DRAFT = {q:null, dk:null};   // {k, first} once the first draft of the question on screen has failed
-const twoDrafts = (q, x) => !ZH && (x === "dk" || guided(q));
+const twoDrafts = (q, x) => x === "dk" || guided(q);
 const PANEL = {q:{box:"fb", answer:"answer", pass:"passed", re:"rework"}, dk:{box:"dkFb", answer:"dkAnswer", pass:"dkPass", re:"dkRework"}};
 function reveal(x, q){
   if (!q.ja) return;
