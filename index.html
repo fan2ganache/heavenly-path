@@ -91,10 +91,31 @@ body.ascending .tile:not(.chosen){opacity:.15;transition:opacity .4s}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes halo{to{filter:drop-shadow(0 0 calc(var(--k)*.023) rgba(236,206,128,.85))}}
 @media (prefers-reduced-motion:reduce){.asc,.asc *,.asc::after{animation-duration:.01s!important;animation-delay:0s!important}}
+/* The look switch, and Amethyst Dawn's "Country" card (unbleached paper and deep flag red). */
+.look{display:flex;justify-content:center;margin:0 0 22px}
+.look div{display:inline-flex;gap:2px;padding:3px;border:1px solid rgba(239,238,236,.16);border-radius:999px}
+.look button{border:0;background:none;color:var(--muted);border-radius:999px;padding:8px 20px;font:600 14px var(--ui);cursor:pointer}
+.look button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.sb.country{--tbg:#f8f6ef;--glow-rgb:165,40,60;--gold-rgb:150,130,110;--p0:#a5283c;--p1:#a5283c;--tlight:#a5283c;--tmuted:#6e695c;--line2:#a5283c;--dot:#a5283c}
+.tile.sb.country{color:#33302a;background:var(--tbg);border-color:rgba(80,70,45,.24);border-radius:12px;box-shadow:none}
+.tile.sb.country .tTop .seal{background:#a5283c;border-color:transparent}
+.tile.sb.country .tName{color:#33302a;text-shadow:none;font-family:ui-serif,Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500}
+.tile.sb.country .orn{fill:#a5283c}
+.tile.sb.country .open{background:#a5283c;border-radius:10px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.tile.sb.country:hover .open{filter:brightness(1.08)}
+.tile.sb.country .open::before{display:none}
+.tile.sb.country .prog .bar{background:rgba(80,70,45,.14)}
+.tile.sb.country .prog .bar i{background:#a5283c}.tile.sb.country .prog .bar i.ok{background:#2f6b43}.tile.sb.country .prog .bar i.seen{background:#98927f;opacity:1}
+.tile.sb.country .prog b{color:#33302a}
+/* Its opening is paper, not dark glass: the ornament fades in faintly and the red kanji splits. */
+.asc.country,.asc.country::after{background:#efebe0}
+.asc.country .half{filter:none;animation:none}
+.asc.country .half svg{fill:#a5283c}
+.asc.country .plain{opacity:.22;animation:none}
 /* Four doors: two by two, or one row on a wide screen. */
 @media (min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{max-width:900px}}
 @media (min-width:1400px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap{max-width:1500px}}
-@media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}.grid{margin-top:28px}}
+@media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}.look{margin-top:4px}}
 </style>
 </head>
 <body>
@@ -114,6 +135,7 @@ body.ascending .tile:not(.chosen){opacity:.15;transition:opacity .4s}
 </svg>
 
 <div class="wrap">
+  <div class="look"><div role="group" aria-label="Look"><button type="button" data-look="">Mystical</button><button type="button" data-look="country">Country</button></div></div>
   <div class="grid" id="grid"></div>
 </div>
 
@@ -237,6 +259,17 @@ async function syncedProgress(){
   }
 }
 syncedProgress();
+// Mystical (the original looks) or Country, kept on this device; the apps read the same key. Only Japanese has a
+// Country look so far.
+function paintLook(){
+  let look = "";
+  try { look = localStorage.getItem("hp-look"); if (look === null) look = localStorage.getItem("hp-kinari") ? "country" : ""; } catch(e){}
+  document.querySelectorAll(".look button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.look === look)));
+  document.querySelector('.tile[data-id="jp"]').classList.toggle("country", look === "country");
+}
+document.querySelectorAll(".look button").forEach(b => b.onclick = () => { try { localStorage.setItem("hp-look", b.dataset.look); } catch(e){} paintLook(); });
+paintLook();
+addEventListener("pageshow", paintLook);
 // Ascend: a 3 s opening (see the CSS note), then the app opens. A tap skips it.
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Per app: gold, second strand, leaf fill of the ornament; dark and lit glass, glow behind it (0-1 rgb).
@@ -307,10 +340,11 @@ function ascend(a){
   document.body.classList.add("ascending"); a.classList.add("chosen");
   const t = tiles.find(x => x.id === a.dataset.id);
   const ov = document.createElement("div");
-  ov.className = `asc ${t.cls}`; ov.setAttribute("aria-hidden", "true");
+  const country = a.classList.contains("country");
+  ov.className = `asc ${t.cls}${country ? " country" : ""}`; ov.setAttribute("aria-hidden", "true");
   ov.innerHTML = ["L", "R"].map(k => `<div class="half"><svg><use href="#gate${k}"/></svg></div>`).join("");
   prepare();
-  const ready = glass && art[t.cls].complete;
+  const ready = !country && glass && art[t.cls].complete;
   if (ready){ glass.dress(t.cls); ov.prepend(glass.cv); }
   else ov.insertAdjacentHTML("afterbegin", `<svg class="plain"><use href="#pillar"/></svg>`);
   document.body.appendChild(ov);
