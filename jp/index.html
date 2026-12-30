@@ -13,35 +13,9 @@
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <title>Amethyst Dawn</title>
-<script>
-// The home screen's Earth / Mystical choice (hp-look; Earth = "country", the default). Apps without a Country look have no rules for the class.
-function setLook(){
-  let country = true;
-  try { country = (localStorage.getItem("hp-look") ?? "country") === "country"; } catch(e){}
-  document.documentElement.classList.toggle("country", country);
-  const earth = {"jp/":"#121114", "zh/":"#121114"}["jp/"];
-  if (earth) document.querySelector('meta[name="theme-color"]').content = country ? earth : "#0b0910";
-}
-setLook();
-</script>
 <meta name="claude:search" content="A dark violet-and-gold language practice app. Pick a unit, translate English sentences, get corrections, and work through a daily review deck of sentences not passed yet. Units are grouped in phases with progress rings.">
 <style>
-/* Practice app shell, dark. Default theme = Amethyst Dawn (violet + gold); @media (max-width:820px){html.country:root:root{color-scheme:dark;
-  --bg:#121114; --panel:#17161a; --card:#1b1a1e; --card-hi:#232227; --fg:#efeeec; --muted:#a9a7ad; --dim:#7d7b82;
-  --violet:#3a383e; --violet-2:#8d8b92; --lav:#d8d4cc; --gold:#b8953f; --gold-soft:rgba(184,149,63,.42); --sakura:#d8c07a;
-  --fg-rgb:239,238,236; --glow-rgb:120,118,126; --gold-rgb:184,149,63; --lav-rgb:216,212,204; --halo-rgb:216,212,204;
-  --sakura-rgb:216,192,122; --panel-rgb:23,22,26;
-  --p1:#46454b; --p-hi:#55535b; --p-hi2:#2b2a2e; --p-mid:#2b2a2e; --p-deep:#1f1e22; --gold-deep:#7a6224; --pillar:#8d8b92;
-  --dot:#d8d4cc; --tag-fg:#efeeec;}
-html.country body .brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}}
-@media (min-width:821px){html.country:not(.sober):root:root{color-scheme:dark;
-  --bg:#121114; --panel:#17161a; --card:#1b1a1e; --card-hi:#232227; --fg:#efeeec; --muted:#a9a7ad; --dim:#7d7b82;
-  --violet:#3a383e; --violet-2:#8d8b92; --lav:#d8d4cc; --gold:#b8953f; --gold-soft:rgba(184,149,63,.42); --sakura:#d8c07a;
-  --fg-rgb:239,238,236; --glow-rgb:120,118,126; --gold-rgb:184,149,63; --lav-rgb:216,212,204; --halo-rgb:216,212,204;
-  --sakura-rgb:216,192,122; --panel-rgb:23,22,26;
-  --p1:#46454b; --p-hi:#55535b; --p-hi2:#2b2a2e; --p-mid:#2b2a2e; --p-deep:#1f1e22; --gold-deep:#7a6224; --pillar:#8d8b92;
-  --dot:#d8d4cc; --tag-fg:#efeeec;}
-html.country:not(.sober) body .brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}} below overrides it per app. System fonts only, so the page works offline. */
+/* Practice app shell, dark. Default theme = Amethyst Dawn (violet + gold); @media (min-width:821px){.brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}} below overrides it per app. System fonts only, so the page works offline. */
 :root{
   --bg:#0b0910; --panel:#12101a; --card:#1a1524; --card-hi:#221b30;
   --line:rgba(var(--fg-rgb),.07); --line-hi:rgba(var(--fg-rgb),.15);
@@ -60,22 +34,7 @@ html.country:not(.sober) body .brand .kb.kb{width:48px;height:32px;padding:0;bor
   --mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
   color-scheme:dark;
 }
-@media (max-width:820px){html.country:root:root{color-scheme:dark;
-  --bg:#121114; --panel:#17161a; --card:#1b1a1e; --card-hi:#232227; --fg:#efeeec; --muted:#a9a7ad; --dim:#7d7b82;
-  --violet:#3a383e; --violet-2:#8d8b92; --lav:#d8d4cc; --gold:#b8953f; --gold-soft:rgba(184,149,63,.42); --sakura:#d8c07a;
-  --fg-rgb:239,238,236; --glow-rgb:120,118,126; --gold-rgb:184,149,63; --lav-rgb:216,212,204; --halo-rgb:216,212,204;
-  --sakura-rgb:216,192,122; --panel-rgb:23,22,26;
-  --p1:#46454b; --p-hi:#55535b; --p-hi2:#2b2a2e; --p-mid:#2b2a2e; --p-deep:#1f1e22; --gold-deep:#7a6224; --pillar:#8d8b92;
-  --dot:#d8d4cc; --tag-fg:#efeeec;}
-html.country body .brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}}
-@media (min-width:821px){html.country:not(.sober):root:root{color-scheme:dark;
-  --bg:#121114; --panel:#17161a; --card:#1b1a1e; --card-hi:#232227; --fg:#efeeec; --muted:#a9a7ad; --dim:#7d7b82;
-  --violet:#3a383e; --violet-2:#8d8b92; --lav:#d8d4cc; --gold:#b8953f; --gold-soft:rgba(184,149,63,.42); --sakura:#d8c07a;
-  --fg-rgb:239,238,236; --glow-rgb:120,118,126; --gold-rgb:184,149,63; --lav-rgb:216,212,204; --halo-rgb:216,212,204;
-  --sakura-rgb:216,192,122; --panel-rgb:23,22,26;
-  --p1:#46454b; --p-hi:#55535b; --p-hi2:#2b2a2e; --p-mid:#2b2a2e; --p-deep:#1f1e22; --gold-deep:#7a6224; --pillar:#8d8b92;
-  --dot:#d8d4cc; --tag-fg:#efeeec;}
-html.country:not(.sober) body .brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}}
+@media (min-width:821px){.brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}}
 /* "Discreet colours" (Amethyst Dawn, computer): warm charcoal and cream like the Claude app, with a terracotta accent */
 @media (min-width:821px){
   html.sober{
@@ -1357,12 +1316,6 @@ html,body{background:#12101a!important;color:#ece6f8}
 .panel,.stats{border-radius:14px!important;border-color:rgba(209,173,95,.18)!important}
 .eyebrow{color:#d1ad5f!important;letter-spacing:.16em!important}
 .stat b{font-family:&quot;Segoe UI&quot;,system-ui,sans-serif!important;font-weight:900!important;color:#b9a3f0}
-html.country:root:root{--bg:#17161a;--surface:#1b1a1e;--ink:#efeeec;--muted:#a9a7ad;--line:#2c2a30;
---accent:#d8d4cc;--keigo:#d8c07a;--casual:#46454b;--ph1:#8d8b92;--ph2:#b8953f;--ph3:#d8c07a;--ph4:#d8d4cc;--chip:#232227}
-html.country,html.country body{background:#17161a!important;color:#efeeec}
-html.country .panel,html.country .stats{border-color:rgba(184,149,63,.18)!important}
-html.country .eyebrow{color:#b8953f!important}
-html.country .stat b{color:#d8d4cc!important}
 &lt;/style&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
 </section>
 
@@ -2149,16 +2102,9 @@ if (APP.lang === "ja"){
     $("soberBtn").setAttribute("aria-checked", String(on));
   };
   $("soberBtn").classList.remove("hidden");
-  $("soberBtn").onclick = () => { const on = !document.documentElement.classList.contains("sober"); paint(on); try { localStorage.setItem("hp-sober", on ? "1" : ""); } catch(e){} paintLook(); };
+  $("soberBtn").onclick = () => { const on = !document.documentElement.classList.contains("sober"); paint(on); try { localStorage.setItem("hp-sober", on ? "1" : ""); } catch(e){} };
   try { paint(!!localStorage.getItem("hp-sober")); } catch(e){}
 }
-// The Theory page is its own document (its iframe), so it is told the look too.
-function paintLook(){
-  const d = $("pathFrame").contentDocument, me = document.documentElement.classList;
-  if (d && d.documentElement) d.documentElement.classList.toggle("country", me.contains("country") && !(me.contains("sober") && matchMedia("(min-width:821px)").matches));
-}
-$("pathFrame").addEventListener("load", paintLook); paintLook();
-addEventListener("pageshow", () => { setLook(); paintLook(); });
 // Full screen (computer only: the phone's tab bar hides the utility buttons). Esc leaves it too.
 if (document.fullscreenEnabled){
   $("fsBtn").classList.remove("hidden");

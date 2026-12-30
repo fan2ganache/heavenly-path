@@ -13,17 +13,6 @@
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <title>Crimson Ascent</title>
-<script>
-// The home screen's Earth / Mystical choice (hp-look; Earth = "country", the default). Apps without a Country look have no rules for the class.
-function setLook(){
-  let country = true;
-  try { country = (localStorage.getItem("hp-look") ?? "country") === "country"; } catch(e){}
-  document.documentElement.classList.toggle("country", country);
-  const earth = {"jp/":"#121114", "zh/":"#121114"}["zh/"];
-  if (earth) document.querySelector('meta[name="theme-color"]').content = country ? earth : "#0d0908";
-}
-setLook();
-</script>
 <meta name="claude:search" content="A dark violet-and-gold language practice app. Pick a unit, translate English sentences, get corrections, and work through a daily review deck of sentences not passed yet. Units are grouped in phases with progress rings.">
 <style>
 /* Practice app shell, dark. Default theme = Amethyst Dawn (violet + gold); :root{
@@ -35,14 +24,7 @@ setLook();
   --p1:#a81d17; --p-hi:#bf2a20; --p-hi2:#7d1010; --p-mid:#6a0e0e; --p-deep:#4a0808; --gold-deep:#8a6410; --pillar:#c0392b; --dot:#ffb02e; --tag-fg:#ffd9c2;
   --cjk:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Hiragino Sans GB";
 }
-html.country:root:root{color-scheme:dark;
-  --bg:#121114; --panel:#17161a; --card:#1b1a1e; --card-hi:#232227; --fg:#efeeec; --muted:#a9a7ad; --dim:#7d7b82;
-  --violet:#3a383e; --violet-2:#8d8b92; --lav:#d8d4cc; --gold:#b8953f; --gold-soft:rgba(184,149,63,.42); --sakura:#d8c07a;
-  --fg-rgb:239,238,236; --glow-rgb:120,118,126; --gold-rgb:184,149,63; --lav-rgb:216,212,204; --halo-rgb:216,212,204;
-  --sakura-rgb:216,192,122; --panel-rgb:23,22,26;
-  --p1:#46454b; --p-hi:#55535b; --p-hi2:#2b2a2e; --p-mid:#2b2a2e; --p-deep:#1f1e22; --gold-deep:#7a6224; --pillar:#8d8b92;
-  --dot:#d8d4cc; --tag-fg:#efeeec;}
-html.country body .brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23de2910%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Cg%20fill%3D%27%23ffde00%27%3E%3Cpolygon%20points%3D%275.0%2C2.0%205.7%2C4.1%207.9%2C4.1%206.1%2C5.4%206.8%2C7.4%205.0%2C6.1%203.2%2C7.4%203.9%2C5.4%202.1%2C4.1%204.3%2C4.1%27/%3E%3Cpolygon%20points%3D%279.1%2C2.5%209.6%2C2.0%209.2%2C1.3%209.9%2C1.6%2010.4%2C1.1%2010.3%2C1.8%2011.0%2C2.1%2010.3%2C2.3%2010.2%2C3.0%209.9%2C2.4%27/%3E%3Cpolygon%20points%3D%2711.0%2C4.1%2011.7%2C3.8%2011.6%2C3.1%2012.1%2C3.6%2012.7%2C3.3%2012.4%2C3.9%2012.9%2C4.5%2012.2%2C4.3%2011.8%2C5.0%2011.7%2C4.3%27/%3E%3Cpolygon%20points%3D%2711.0%2C6.7%2011.8%2C6.7%2012.0%2C6.0%2012.2%2C6.7%2012.9%2C6.7%2012.4%2C7.1%2012.6%2C7.8%2012.0%2C7.4%2011.4%2C7.8%2011.6%2C7.1%27/%3E%3Cpolygon%20points%3D%279.2%2C8.4%209.9%2C8.6%2010.4%2C8.1%2010.3%2C8.8%2011.0%2C9.0%2010.3%2C9.2%2010.3%2C10.0%209.9%2C9.4%209.2%2C9.5%209.6%2C9.0%27/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat} below overrides it per app. System fonts only, so the page works offline. */
+@media (min-width:821px){.brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23de2910%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Cg%20fill%3D%27%23ffde00%27%3E%3Cpolygon%20points%3D%275.0%2C2.0%205.7%2C4.1%207.9%2C4.1%206.1%2C5.4%206.8%2C7.4%205.0%2C6.1%203.2%2C7.4%203.9%2C5.4%202.1%2C4.1%204.3%2C4.1%27/%3E%3Cpolygon%20points%3D%279.1%2C2.5%209.6%2C2.0%209.2%2C1.3%209.9%2C1.6%2010.4%2C1.1%2010.3%2C1.8%2011.0%2C2.1%2010.3%2C2.3%2010.2%2C3.0%209.9%2C2.4%27/%3E%3Cpolygon%20points%3D%2711.0%2C4.1%2011.7%2C3.8%2011.6%2C3.1%2012.1%2C3.6%2012.7%2C3.3%2012.4%2C3.9%2012.9%2C4.5%2012.2%2C4.3%2011.8%2C5.0%2011.7%2C4.3%27/%3E%3Cpolygon%20points%3D%2711.0%2C6.7%2011.8%2C6.7%2012.0%2C6.0%2012.2%2C6.7%2012.9%2C6.7%2012.4%2C7.1%2012.6%2C7.8%2012.0%2C7.4%2011.4%2C7.8%2011.6%2C7.1%27/%3E%3Cpolygon%20points%3D%279.2%2C8.4%209.9%2C8.6%2010.4%2C8.1%2010.3%2C8.8%2011.0%2C9.0%2010.3%2C9.2%2010.3%2C10.0%209.9%2C9.4%209.2%2C9.5%209.6%2C9.0%27/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat}} below overrides it per app. System fonts only, so the page works offline. */
 :root{
   --bg:#0b0910; --panel:#12101a; --card:#1a1524; --card-hi:#221b30;
   --line:rgba(var(--fg-rgb),.07); --line-hi:rgba(var(--fg-rgb),.15);
@@ -70,14 +52,7 @@ html.country body .brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4
   --p1:#a81d17; --p-hi:#bf2a20; --p-hi2:#7d1010; --p-mid:#6a0e0e; --p-deep:#4a0808; --gold-deep:#8a6410; --pillar:#c0392b; --dot:#ffb02e; --tag-fg:#ffd9c2;
   --cjk:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Hiragino Sans GB";
 }
-html.country:root:root{color-scheme:dark;
-  --bg:#121114; --panel:#17161a; --card:#1b1a1e; --card-hi:#232227; --fg:#efeeec; --muted:#a9a7ad; --dim:#7d7b82;
-  --violet:#3a383e; --violet-2:#8d8b92; --lav:#d8d4cc; --gold:#b8953f; --gold-soft:rgba(184,149,63,.42); --sakura:#d8c07a;
-  --fg-rgb:239,238,236; --glow-rgb:120,118,126; --gold-rgb:184,149,63; --lav-rgb:216,212,204; --halo-rgb:216,212,204;
-  --sakura-rgb:216,192,122; --panel-rgb:23,22,26;
-  --p1:#46454b; --p-hi:#55535b; --p-hi2:#2b2a2e; --p-mid:#2b2a2e; --p-deep:#1f1e22; --gold-deep:#7a6224; --pillar:#8d8b92;
-  --dot:#d8d4cc; --tag-fg:#efeeec;}
-html.country body .brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23de2910%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Cg%20fill%3D%27%23ffde00%27%3E%3Cpolygon%20points%3D%275.0%2C2.0%205.7%2C4.1%207.9%2C4.1%206.1%2C5.4%206.8%2C7.4%205.0%2C6.1%203.2%2C7.4%203.9%2C5.4%202.1%2C4.1%204.3%2C4.1%27/%3E%3Cpolygon%20points%3D%279.1%2C2.5%209.6%2C2.0%209.2%2C1.3%209.9%2C1.6%2010.4%2C1.1%2010.3%2C1.8%2011.0%2C2.1%2010.3%2C2.3%2010.2%2C3.0%209.9%2C2.4%27/%3E%3Cpolygon%20points%3D%2711.0%2C4.1%2011.7%2C3.8%2011.6%2C3.1%2012.1%2C3.6%2012.7%2C3.3%2012.4%2C3.9%2012.9%2C4.5%2012.2%2C4.3%2011.8%2C5.0%2011.7%2C4.3%27/%3E%3Cpolygon%20points%3D%2711.0%2C6.7%2011.8%2C6.7%2012.0%2C6.0%2012.2%2C6.7%2012.9%2C6.7%2012.4%2C7.1%2012.6%2C7.8%2012.0%2C7.4%2011.4%2C7.8%2011.6%2C7.1%27/%3E%3Cpolygon%20points%3D%279.2%2C8.4%209.9%2C8.6%2010.4%2C8.1%2010.3%2C8.8%2011.0%2C9.0%2010.3%2C9.2%2010.3%2C10.0%209.9%2C9.4%209.2%2C9.5%209.6%2C9.0%27/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat}
+@media (min-width:821px){.brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23de2910%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Cg%20fill%3D%27%23ffde00%27%3E%3Cpolygon%20points%3D%275.0%2C2.0%205.7%2C4.1%207.9%2C4.1%206.1%2C5.4%206.8%2C7.4%205.0%2C6.1%203.2%2C7.4%203.9%2C5.4%202.1%2C4.1%204.3%2C4.1%27/%3E%3Cpolygon%20points%3D%279.1%2C2.5%209.6%2C2.0%209.2%2C1.3%209.9%2C1.6%2010.4%2C1.1%2010.3%2C1.8%2011.0%2C2.1%2010.3%2C2.3%2010.2%2C3.0%209.9%2C2.4%27/%3E%3Cpolygon%20points%3D%2711.0%2C4.1%2011.7%2C3.8%2011.6%2C3.1%2012.1%2C3.6%2012.7%2C3.3%2012.4%2C3.9%2012.9%2C4.5%2012.2%2C4.3%2011.8%2C5.0%2011.7%2C4.3%27/%3E%3Cpolygon%20points%3D%2711.0%2C6.7%2011.8%2C6.7%2012.0%2C6.0%2012.2%2C6.7%2012.9%2C6.7%2012.4%2C7.1%2012.6%2C7.8%2012.0%2C7.4%2011.4%2C7.8%2011.6%2C7.1%27/%3E%3Cpolygon%20points%3D%279.2%2C8.4%209.9%2C8.6%2010.4%2C8.1%2010.3%2C8.8%2011.0%2C9.0%2010.3%2C9.2%2010.3%2C10.0%209.9%2C9.4%209.2%2C9.5%209.6%2C9.0%27/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat}}
 /* "Discreet colours" (Amethyst Dawn, computer): warm charcoal and cream like the Claude app, with a terracotta accent */
 @media (min-width:821px){
   html.sober{
@@ -1567,16 +1542,9 @@ if (APP.lang === "ja"){
     $("soberBtn").setAttribute("aria-checked", String(on));
   };
   $("soberBtn").classList.remove("hidden");
-  $("soberBtn").onclick = () => { const on = !document.documentElement.classList.contains("sober"); paint(on); try { localStorage.setItem("hp-sober", on ? "1" : ""); } catch(e){} paintLook(); };
+  $("soberBtn").onclick = () => { const on = !document.documentElement.classList.contains("sober"); paint(on); try { localStorage.setItem("hp-sober", on ? "1" : ""); } catch(e){} };
   try { paint(!!localStorage.getItem("hp-sober")); } catch(e){}
 }
-// The Theory page is its own document (its iframe), so it is told the look too.
-function paintLook(){
-  const d = $("pathFrame").contentDocument, me = document.documentElement.classList;
-  if (d && d.documentElement) d.documentElement.classList.toggle("country", me.contains("country") && !(me.contains("sober") && matchMedia("(min-width:821px)").matches));
-}
-$("pathFrame").addEventListener("load", paintLook); paintLook();
-addEventListener("pageshow", () => { setLook(); paintLook(); });
 // Full screen (computer only: the phone's tab bar hides the utility buttons). Esc leaves it too.
 if (document.fullscreenEnabled){
   $("fsBtn").classList.remove("hidden");

@@ -72,9 +72,8 @@ body{margin:0;color:var(--fg);font:15px/1.5 var(--ui);-webkit-font-smoothing:ant
 /* palettes */
 .sb{--tbg:#1a1524;--glow-rgb:106,63,196;--gold-rgb:209,173,95;--p0:#4a1d8f;--p1:#5f2bb3;--tlight:#b9a3f0;--tmuted:#a39bb6;--line2:#7b4fd6;--dot:#9b7be6}
 .hp{--tbg:#1e1310;--glow-rgb:170,36,28;--gold-rgb:214,162,30;--p0:#8e1414;--p1:#a81d17;--tlight:#f08a7c;--tmuted:#b9a398;--line2:#c0392b;--dot:#ffb02e}
-.es{--tbg:#211c0c;--glow-rgb:196,150,0;--gold-rgb:241,191,0;--p0:#aa151b;--p1:#c8191f;--tlight:#ffd95a;--tmuted:#bdb08a;--line2:#d8232a;--dot:#f1bf00}
-/* El Camino Del Rey: the flag's red-yellow-red on the seal and the divider. */
-.es .tTop .seal{background:linear-gradient(#aa151b 22%,#f1bf00 22% 78%,#aa151b 78%);color:#7d0f14;font-size:17px;padding-top:3px}
+.es{--tbg:#2a1d11;--glow-rgb:196,82,31;--gold-rgb:232,163,33;--p0:#9c3a18;--p1:#b3431a;--tlight:#f2a93b;--tmuted:#bda688;--line2:#c4521f;--dot:#ffc04d}
+/* El Camino Del Rey: the flag's red-yellow-red on the divider. */
 .es .orn{height:8px;border-radius:2px;background:linear-gradient(#aa151b 25%,#f1bf00 25% 75%,#aa151b 75%);fill:none}
 .st{--tbg:#1a191c;--glow-rgb:120,118,126;--gold-rgb:184,149,63;--p0:#2b2a2e;--p1:#46454b;--tlight:#d8d4cc;--tmuted:#a9a7ad;--line2:#8d8b92;--dot:#d8d4cc}
 /* Ascend: a 3 s opening before the app opens (tap to skip). One sheet of dark glass (WebGL, see the "glass" shader)
@@ -91,23 +90,15 @@ body.ascending .tile:not(.chosen){opacity:.15;transition:opacity .4s}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes halo{to{filter:drop-shadow(0 0 calc(var(--k)*.023) rgba(236,206,128,.85))}}
 @media (prefers-reduced-motion:reduce){.asc,.asc *,.asc::after{animation-duration:.01s!important;animation-delay:0s!important}}
-/* The look switch. */
-.look{display:flex;justify-content:center;margin:0 0 22px}
-.look div{display:inline-flex;gap:2px;padding:3px;border:1px solid rgba(239,238,236,.16);border-radius:999px}
-.look button{border:0;background:none;color:var(--muted);border-radius:999px;padding:8px 20px;font:600 14px var(--ui);cursor:pointer}
-.look button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-/* Earth: flags for seals, plain language names, and only the two Asian paths. */
-body.earth .tile.es,body.earth .tile.st{display:none}
-body.earth .tile.sb .tTop .seal,body.earth .tile.hp .tTop .seal{width:54px;height:36px;min-width:0;padding:0;border-radius:5px;font-size:0;border:1px solid rgba(80,70,45,.3);background:center/cover no-repeat}
-body.earth .tile.sb .tTop .seal{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E")}
-body.earth .tile.hp .tTop .seal{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23de2910%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Cg%20fill%3D%27%23ffde00%27%3E%3Cpolygon%20points%3D%275.00%2C2.00%205.67%2C4.07%207.85%2C4.07%206.09%2C5.35%206.76%2C7.43%205.00%2C6.15%203.24%2C7.43%203.91%2C5.35%202.15%2C4.07%204.33%2C4.07%27/%3E%3Cpolygon%20points%3D%279.14%2C2.51%209.62%2C1.97%209.25%2C1.34%209.91%2C1.63%2010.39%2C1.08%2010.33%2C1.80%2011.00%2C2.09%2010.29%2C2.25%2010.22%2C2.97%209.85%2C2.35%27/%3E%3Cpolygon%20points%3D%2711.01%2C4.14%2011.66%2C3.82%2011.56%2C3.10%2012.07%2C3.62%2012.72%2C3.30%2012.38%2C3.95%2012.88%2C4.47%2012.17%2C4.34%2011.83%2C4.99%2011.73%2C4.27%27/%3E%3Cpolygon%20points%3D%2711.04%2C6.73%2011.76%2C6.70%2011.96%2C6.00%2012.21%2C6.68%2012.94%2C6.66%2012.37%2C7.10%2012.62%2C7.79%2012.01%2C7.38%2011.44%2C7.83%2011.64%2C7.13%27/%3E%3Cpolygon%20points%3D%279.22%2C8.38%209.90%2C8.63%2010.35%2C8.06%2010.32%2C8.79%2011.00%2C9.05%2010.30%2C9.24%2010.26%2C9.96%209.87%2C9.36%209.16%2C9.55%209.62%2C8.98%27/%3E%3C/g%3E%3C/svg%3E")}
-@media (min-width:1400px){body.earth .grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.earth .wrap{max-width:900px}}
-/* Earth: the two cards keep their design in Hubris's colours (the .st palette below). */
-.tile.sb.country,.tile.hp.country{--tbg:#1a191c;--glow-rgb:120,118,126;--gold-rgb:184,149,63;--p0:#2b2a2e;--p1:#46454b;--tlight:#d8d4cc;--tmuted:#a9a7ad;--line2:#8d8b92;--dot:#d8d4cc}
+/* Flags for seals. */
+.tile.sb .tTop .seal,.tile.hp .tTop .seal,.tile.es .tTop .seal{width:54px;height:36px;min-width:0;padding:0;border-radius:5px;font-size:0;border:1px solid rgba(239,238,236,.22);background:center/cover no-repeat}
+.tile.sb .tTop .seal{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E")}
+.tile.hp .tTop .seal{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23de2910%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Cg%20fill%3D%27%23ffde00%27%3E%3Cpolygon%20points%3D%275.0%2C2.0%205.7%2C4.1%207.9%2C4.1%206.1%2C5.4%206.8%2C7.4%205.0%2C6.1%203.2%2C7.4%203.9%2C5.4%202.1%2C4.1%204.3%2C4.1%27/%3E%3Cpolygon%20points%3D%279.1%2C2.5%209.6%2C2.0%209.2%2C1.3%209.9%2C1.6%2010.4%2C1.1%2010.3%2C1.8%2011.0%2C2.1%2010.3%2C2.3%2010.2%2C3.0%209.9%2C2.4%27/%3E%3Cpolygon%20points%3D%2711.0%2C4.1%2011.7%2C3.8%2011.6%2C3.1%2012.1%2C3.6%2012.7%2C3.3%2012.4%2C3.9%2012.9%2C4.5%2012.2%2C4.3%2011.8%2C5.0%2011.7%2C4.3%27/%3E%3Cpolygon%20points%3D%2711.0%2C6.7%2011.8%2C6.7%2012.0%2C6.0%2012.2%2C6.7%2012.9%2C6.7%2012.4%2C7.1%2012.6%2C7.8%2012.0%2C7.4%2011.4%2C7.8%2011.6%2C7.1%27/%3E%3Cpolygon%20points%3D%279.2%2C8.4%209.9%2C8.6%2010.4%2C8.1%2010.3%2C8.8%2011.0%2C9.0%2010.3%2C9.2%2010.3%2C10.0%209.9%2C9.4%209.2%2C9.5%209.6%2C9.0%27/%3E%3C/g%3E%3C/svg%3E")}
+.tile.es .tTop .seal{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23aa151b%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Cpath%20fill%3D%27%23f1bf00%27%20d%3D%27M0%205h30v10H0z%27/%3E%3C/svg%3E")}
 /* Four doors: two by two, or one row on a wide screen. */
 @media (min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{max-width:900px}}
 @media (min-width:1400px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap{max-width:1500px}}
-@media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}.look{margin-top:4px}}
+@media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}}
 </style>
 </head>
 <body>
@@ -127,7 +118,6 @@ body.earth .tile.hp .tTop .seal{background-image:url("data:image/svg+xml,%3Csvg%
 </svg>
 
 <div class="wrap">
-  <div class="look"><div role="group" aria-label="Look"><button type="button" data-look="country">Earth</button><button type="button" data-look="">Mystical</button></div></div>
   <div class="grid" id="grid"></div>
 </div>
 
@@ -212,9 +202,11 @@ function progress(units, keys){
   return out;
 }
 const local = id => read(`${id}-progress-v2`) || {};
+// The cards name the language; the apps keep their own names.
+const NAMES = {jp:"Japanese", zh:"Mandarin", es:"Spanish"};
 const tiles = LAUNCH.apps.map(a => {
   const soon = !a.units;
-  return {cls:a.cls, href:`${a.id}/`, id:a.id, seal:a.seal, lang:a.lang, name:a.name,
+  return {cls:a.cls, href:`${a.id}/`, id:a.id, seal:a.seal, lang:a.lang, name:NAMES[a.id] || a.name,
     pill: soon ? "Coming soon" : "", prog: soon ? null : {...progress(local(a.id).units || {}, a.keys || {}), of: a.units, q: a.questions}};
 });
 tiles.push({cls:"st", href:"studio/", id:"studio", seal:"鏡", lang:"ja", name:"Hubris",
@@ -251,28 +243,13 @@ async function syncedProgress(){
   }
 }
 syncedProgress();
-// Earth (the default) or Mystical (the original looks), kept on this device as hp-look ("country" or ""); the apps read
-// the same key.
-const EARTH_NAMES = {jp:"Japanese", zh:"Mandarin"};
-function paintLook(){
-  let look = "country";
-  try { look = localStorage.getItem("hp-look") ?? "country"; } catch(e){}
-  const earth = look === "country";
-  document.querySelectorAll(".look button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.look === look)));
-  document.body.classList.toggle("earth", earth);
-  for (const id in EARTH_NAMES) document.querySelector(`.tile[data-id="${id}"]`).classList.toggle("country", earth);
-  for (const t of tiles) if (EARTH_NAMES[t.id]) document.querySelector(`.tile[data-id="${t.id}"] .tName`).textContent = earth ? EARTH_NAMES[t.id] : t.name;
-}
-document.querySelectorAll(".look button").forEach(b => b.onclick = () => { try { localStorage.setItem("hp-look", b.dataset.look); } catch(e){} paintLook(); });
-paintLook();
-addEventListener("pageshow", paintLook);
 // Ascend: a 3 s opening (see the CSS note), then the app opens. A tap skips it.
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Per app: gold, second strand, leaf fill of the ornament; dark and lit glass, glow behind it (0-1 rgb).
 const GLASS = {
   sb:{gold:"#d1ad5f", lit:"#a88af0", leaf:"#4a1d8f", dark:[.034,.030,.044], room:[.085,.068,.135], glow:[.16,.10,.34]},
   hp:{gold:"#d6a21e", lit:"#e0614f", leaf:"#8e1414", dark:[.042,.029,.029], room:[.125,.056,.048], glow:[.34,.075,.05]},
-  es:{gold:"#f1bf00", lit:"#e23a34", leaf:"#aa151b", dark:[.042,.037,.020], room:[.135,.108,.030], glow:[.32,.225,.02]},
+  es:{gold:"#e8a321", lit:"#d9622c", leaf:"#9c3a18", dark:[.046,.032,.022], room:[.142,.086,.040], glow:[.32,.15,.04]},
   st:{gold:"#b8953f", lit:"#b4b1b9", leaf:"#46454b", dark:[.036,.035,.038], room:[.098,.095,.105], glow:[.17,.165,.19]},
 };
 const rgb = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -336,12 +313,11 @@ function ascend(a){
   document.body.classList.add("ascending"); a.classList.add("chosen");
   const t = tiles.find(x => x.id === a.dataset.id);
   const ov = document.createElement("div");
-  const look = a.classList.contains("country") ? "st" : t.cls;          // Earth opens in the stone glass
-  ov.className = `asc ${look}`; ov.setAttribute("aria-hidden", "true");
+  ov.className = `asc ${t.cls}`; ov.setAttribute("aria-hidden", "true");
   ov.innerHTML = ["L", "R"].map(k => `<div class="half"><svg><use href="#gate${k}"/></svg></div>`).join("");
   prepare();
-  const ready = glass && art[look].complete;
-  if (ready){ glass.dress(look); ov.prepend(glass.cv); }
+  const ready = glass && art[t.cls].complete;
+  if (ready){ glass.dress(t.cls); ov.prepend(glass.cv); }
   else ov.insertAdjacentHTML("afterbegin", `<svg class="plain"><use href="#pillar"/></svg>`);
   document.body.appendChild(ov);
   ov.addEventListener("click", go);
