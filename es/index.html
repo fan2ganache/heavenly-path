@@ -14,10 +14,10 @@
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <title>El Camino Del Rey</title>
 <script>
-// The home screen's Mystical / Country choice (hp-look). Apps without a Country look have no rules for the class.
+// The home screen's Earth / Mystical choice (hp-look; Earth = "country", the default). Apps without a Country look have no rules for the class.
 function setLook(){
-  let country = false;
-  try { const l = localStorage.getItem("hp-look"); country = l === null ? !!localStorage.getItem("hp-kinari") : l === "country"; } catch(e){}
+  let country = true;
+  try { country = (localStorage.getItem("hp-look") ?? "country") === "country"; } catch(e){}
   document.documentElement.classList.toggle("country", country);
   if ("es/" === "jp/") document.querySelector('meta[name="theme-color"]').content = country ? "#efebe0" : "#0e0c05";
 }

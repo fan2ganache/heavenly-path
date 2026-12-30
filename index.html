@@ -107,6 +107,12 @@ body.ascending .tile:not(.chosen){opacity:.15;transition:opacity .4s}
 .tile.sb.country .prog .bar{background:rgba(80,70,45,.14)}
 .tile.sb.country .prog .bar i{background:#a5283c}.tile.sb.country .prog .bar i.ok{background:#2f6b43}.tile.sb.country .prog .bar i.seen{background:#98927f;opacity:1}
 .tile.sb.country .prog b{color:#33302a}
+/* Earth: flags for seals, plain language names, and only the two Asian paths. */
+body.earth .tile.es,body.earth .tile.st{display:none}
+body.earth .tile.sb .tTop .seal,body.earth .tile.hp .tTop .seal{width:54px;height:36px;min-width:0;padding:0;border-radius:5px;font-size:0;border:1px solid rgba(80,70,45,.3);background:center/cover no-repeat}
+body.earth .tile.sb .tTop .seal{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E")}
+body.earth .tile.hp .tTop .seal{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23de2910%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Cg%20fill%3D%27%23ffde00%27%3E%3Cpolygon%20points%3D%275.00%2C2.00%205.67%2C4.07%207.85%2C4.07%206.09%2C5.35%206.76%2C7.43%205.00%2C6.15%203.24%2C7.43%203.91%2C5.35%202.15%2C4.07%204.33%2C4.07%27/%3E%3Cpolygon%20points%3D%279.14%2C2.51%209.62%2C1.97%209.25%2C1.34%209.91%2C1.63%2010.39%2C1.08%2010.33%2C1.80%2011.00%2C2.09%2010.29%2C2.25%2010.22%2C2.97%209.85%2C2.35%27/%3E%3Cpolygon%20points%3D%2711.01%2C4.14%2011.66%2C3.82%2011.56%2C3.10%2012.07%2C3.62%2012.72%2C3.30%2012.38%2C3.95%2012.88%2C4.47%2012.17%2C4.34%2011.83%2C4.99%2011.73%2C4.27%27/%3E%3Cpolygon%20points%3D%2711.04%2C6.73%2011.76%2C6.70%2011.96%2C6.00%2012.21%2C6.68%2012.94%2C6.66%2012.37%2C7.10%2012.62%2C7.79%2012.01%2C7.38%2011.44%2C7.83%2011.64%2C7.13%27/%3E%3Cpolygon%20points%3D%279.22%2C8.38%209.90%2C8.63%2010.35%2C8.06%2010.32%2C8.79%2011.00%2C9.05%2010.30%2C9.24%2010.26%2C9.96%209.87%2C9.36%209.16%2C9.55%209.62%2C8.98%27/%3E%3C/g%3E%3C/svg%3E")}
+@media (min-width:1400px){body.earth .grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.earth .wrap{max-width:900px}}
 /* Its opening is paper, not dark glass: the ornament fades in faintly and the red kanji splits. */
 .asc.country,.asc.country::after{background:#efebe0}
 .asc.country .half{filter:none;animation:none}
@@ -135,7 +141,7 @@ body.ascending .tile:not(.chosen){opacity:.15;transition:opacity .4s}
 </svg>
 
 <div class="wrap">
-  <div class="look"><div role="group" aria-label="Look"><button type="button" data-look="">Mystical</button><button type="button" data-look="country">Country</button></div></div>
+  <div class="look"><div role="group" aria-label="Look"><button type="button" data-look="country">Earth</button><button type="button" data-look="">Mystical</button></div></div>
   <div class="grid" id="grid"></div>
 </div>
 
@@ -259,13 +265,17 @@ async function syncedProgress(){
   }
 }
 syncedProgress();
-// Mystical (the original looks) or Country, kept on this device; the apps read the same key. Only Japanese has a
-// Country look so far.
+// Earth (the default) or Mystical (the original looks), kept on this device as hp-look ("country" or ""); the apps read
+// the same key. Only Japanese has an Earth look inside its app so far.
+const EARTH_NAMES = {jp:"Japanese", zh:"Mandarin"};
 function paintLook(){
-  let look = "";
-  try { look = localStorage.getItem("hp-look"); if (look === null) look = localStorage.getItem("hp-kinari") ? "country" : ""; } catch(e){}
+  let look = "country";
+  try { look = localStorage.getItem("hp-look") ?? "country"; } catch(e){}
+  const earth = look === "country";
   document.querySelectorAll(".look button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.look === look)));
-  document.querySelector('.tile[data-id="jp"]').classList.toggle("country", look === "country");
+  document.body.classList.toggle("earth", earth);
+  document.querySelector('.tile[data-id="jp"]').classList.toggle("country", earth);
+  for (const t of tiles) if (EARTH_NAMES[t.id]) document.querySelector(`.tile[data-id="${t.id}"] .tName`).textContent = earth ? EARTH_NAMES[t.id] : t.name;
 }
 document.querySelectorAll(".look button").forEach(b => b.onclick = () => { try { localStorage.setItem("hp-look", b.dataset.look); } catch(e){} paintLook(); });
 paintLook();

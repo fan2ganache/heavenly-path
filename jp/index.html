@@ -14,10 +14,10 @@
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <title>Amethyst Dawn</title>
 <script>
-// The home screen's Mystical / Country choice (hp-look). Apps without a Country look have no rules for the class.
+// The home screen's Earth / Mystical choice (hp-look; Earth = "country", the default). Apps without a Country look have no rules for the class.
 function setLook(){
-  let country = false;
-  try { const l = localStorage.getItem("hp-look"); country = l === null ? !!localStorage.getItem("hp-kinari") : l === "country"; } catch(e){}
+  let country = true;
+  try { country = (localStorage.getItem("hp-look") ?? "country") === "country"; } catch(e){}
   document.documentElement.classList.toggle("country", country);
   if ("jp/" === "jp/") document.querySelector('meta[name="theme-color"]').content = country ? "#efebe0" : "#0b0910";
 }
@@ -48,6 +48,12 @@ html.country .chip[aria-pressed="true"]{background:var(--card);border-color:var(
 html.country .btn.ok{color:#2f6b43;border-color:rgba(47,107,67,.4);background:transparent}
 html.country textarea:focus{box-shadow:0 0 0 3px rgba(150,130,110,.25)}
 html.country .en,html.country .phase h2{font-family:ui-serif,Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500}
+html.country .wbox{background:var(--violet);border-color:transparent;box-shadow:none}
+html.country .wbox .wlab,html.country .wbox .wlab b{color:#fff}
+html.country .wbox .wlab i{background:rgba(255,255,255,.45)}
+html.country .wbox .wt{color:#fff;text-shadow:none}
+html.country .wbox .tag{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12)}
+html.country .brand .kb{width:48px;height:32px;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}
 }
 @media (min-width:821px){
 html.country:not(.sober){
@@ -72,6 +78,12 @@ html.country:not(.sober) .chip[aria-pressed="true"]{background:var(--card);borde
 html.country:not(.sober) .btn.ok{color:#2f6b43;border-color:rgba(47,107,67,.4);background:transparent}
 html.country:not(.sober) textarea:focus{box-shadow:0 0 0 3px rgba(150,130,110,.25)}
 html.country:not(.sober) .en,html.country:not(.sober) .phase h2{font-family:ui-serif,Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500}
+html.country:not(.sober) .wbox{background:var(--violet);border-color:transparent;box-shadow:none}
+html.country:not(.sober) .wbox .wlab,html.country:not(.sober) .wbox .wlab b{color:#fff}
+html.country:not(.sober) .wbox .wlab i{background:rgba(255,255,255,.45)}
+html.country:not(.sober) .wbox .wt{color:#fff;text-shadow:none}
+html.country:not(.sober) .wbox .tag{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12)}
+html.country:not(.sober) .brand .kb{width:48px;height:32px;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}
 } below overrides it per app. System fonts only, so the page works offline. */
 :root{
   --bg:#0b0910; --panel:#12101a; --card:#1a1524; --card-hi:#221b30;
@@ -114,6 +126,12 @@ html.country .chip[aria-pressed="true"]{background:var(--card);border-color:var(
 html.country .btn.ok{color:#2f6b43;border-color:rgba(47,107,67,.4);background:transparent}
 html.country textarea:focus{box-shadow:0 0 0 3px rgba(150,130,110,.25)}
 html.country .en,html.country .phase h2{font-family:ui-serif,Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500}
+html.country .wbox{background:var(--violet);border-color:transparent;box-shadow:none}
+html.country .wbox .wlab,html.country .wbox .wlab b{color:#fff}
+html.country .wbox .wlab i{background:rgba(255,255,255,.45)}
+html.country .wbox .wt{color:#fff;text-shadow:none}
+html.country .wbox .tag{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12)}
+html.country .brand .kb{width:48px;height:32px;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}
 }
 @media (min-width:821px){
 html.country:not(.sober){
@@ -138,6 +156,12 @@ html.country:not(.sober) .chip[aria-pressed="true"]{background:var(--card);borde
 html.country:not(.sober) .btn.ok{color:#2f6b43;border-color:rgba(47,107,67,.4);background:transparent}
 html.country:not(.sober) textarea:focus{box-shadow:0 0 0 3px rgba(150,130,110,.25)}
 html.country:not(.sober) .en,html.country:not(.sober) .phase h2{font-family:ui-serif,Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500}
+html.country:not(.sober) .wbox{background:var(--violet);border-color:transparent;box-shadow:none}
+html.country:not(.sober) .wbox .wlab,html.country:not(.sober) .wbox .wlab b{color:#fff}
+html.country:not(.sober) .wbox .wlab i{background:rgba(255,255,255,.45)}
+html.country:not(.sober) .wbox .wt{color:#fff;text-shadow:none}
+html.country:not(.sober) .wbox .tag{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12)}
+html.country:not(.sober) .brand .kb{width:48px;height:32px;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}
 }
 /* "Discreet colours" (Amethyst Dawn, computer): warm charcoal and cream like the Claude app, with a terracotta accent */
 @media (min-width:821px){
