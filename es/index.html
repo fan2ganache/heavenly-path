@@ -19,7 +19,7 @@ function setLook(){
   let country = true;
   try { country = (localStorage.getItem("hp-look") ?? "country") === "country"; } catch(e){}
   document.documentElement.classList.toggle("country", country);
-  const earth = {"jp/":"#ddd6c4", "zh/":"#0b0908"}["es/"];
+  const earth = {"jp/":"#121114", "zh/":"#121114"}["es/"];
   if (earth) document.querySelector('meta[name="theme-color"]').content = country ? earth : "#0e0c05";
 }
 setLook();

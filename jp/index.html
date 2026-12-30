@@ -19,73 +19,29 @@ function setLook(){
   let country = true;
   try { country = (localStorage.getItem("hp-look") ?? "country") === "country"; } catch(e){}
   document.documentElement.classList.toggle("country", country);
-  const earth = {"jp/":"#ddd6c4", "zh/":"#0b0908"}["jp/"];
+  const earth = {"jp/":"#121114", "zh/":"#121114"}["jp/"];
   if (earth) document.querySelector('meta[name="theme-color"]').content = country ? earth : "#0b0910";
 }
 setLook();
 </script>
 <meta name="claude:search" content="A dark violet-and-gold language practice app. Pick a unit, translate English sentences, get corrections, and work through a daily review deck of sentences not passed yet. Units are grouped in phases with progress rings.">
 <style>
-/* Practice app shell, dark. Default theme = Amethyst Dawn (violet + gold); @media (max-width:820px){
-html.country{
-  color-scheme:light;
-  --bg:#ddd6c4; --panel:#d4ccb8; --card:#e6e0cf; --card-hi:#d8d1bd;
-  --line:rgba(70,60,35,.16); --line-hi:rgba(70,60,35,.3);
-  --fg:#2c2923; --muted:#5b564a; --dim:#7a7463;
-  --violet:#962434; --violet-2:#a83244; --lav:#8d1f2f;
-  --gold:#8d1f2f; --gold-soft:rgba(70,60,35,.3); --sakura:#8f4006;
-  --fg-rgb:61,57,41; --glow-rgb:0,0,0; --gold-rgb:150,130,110; --lav-rgb:150,130,110; --halo-rgb:150,130,110; --sakura-rgb:168,74,8; --panel-rgb:250,249,245;
-  --p1:#962434; --p-hi:#962434; --p-hi2:#962434; --p-mid:#d9c2bb; --p-deep:#d9c2bb; --gold-deep:#8d1f2f; --pillar:#8d1f2f; --dot:#8d1f2f; --tag-fg:#8d1f2f;
-}
-html.country body{background:var(--bg)}
-html.country .main{background:var(--panel)}
-html.country .qcard,html.country .ucard,html.country .phase{background:var(--card);border-color:var(--line);border-radius:12px;box-shadow:none}
-html.country .ucard:hover,html.country .phase.pick:hover{transform:none;box-shadow:none;border-color:var(--line-hi)}
-html.country .kb,html.country .btn.primary,html.country .chat .me{background:var(--violet);border-color:transparent;box-shadow:none;color:#fff}
-html.country .btn.primary:hover:not(:disabled){background:var(--violet);border-color:transparent;filter:brightness(1.08)}
-html.country .btn,html.country .chip{border-radius:10px;box-shadow:none}
-html.country .btn.suggest{box-shadow:0 0 0 2px currentColor}
-html.country .chip[aria-pressed="true"]{background:var(--card);border-color:var(--violet);color:var(--violet)}
-html.country .btn.ok{color:#285c39;border-color:rgba(40,92,57,.45);background:transparent}
-html.country textarea:focus{box-shadow:0 0 0 3px rgba(150,130,110,.25)}
-html.country .en,html.country .phase h2{font-family:ui-serif,Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500}
-html.country .wbox{background:var(--violet);border-color:transparent;box-shadow:none}
-html.country .wbox .wlab,html.country .wbox .wlab b{color:#fff}
-html.country .wbox .wlab i{background:rgba(255,255,255,.45)}
-html.country .wbox .wt{color:#fff;text-shadow:none}
-html.country .wbox .tag{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12)}
-html.country .brand .kb{width:48px;height:32px;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}
-}
-@media (min-width:821px){
-html.country:not(.sober){
-  color-scheme:light;
-  --bg:#ddd6c4; --panel:#d4ccb8; --card:#e6e0cf; --card-hi:#d8d1bd;
-  --line:rgba(70,60,35,.16); --line-hi:rgba(70,60,35,.3);
-  --fg:#2c2923; --muted:#5b564a; --dim:#7a7463;
-  --violet:#962434; --violet-2:#a83244; --lav:#8d1f2f;
-  --gold:#8d1f2f; --gold-soft:rgba(70,60,35,.3); --sakura:#8f4006;
-  --fg-rgb:61,57,41; --glow-rgb:0,0,0; --gold-rgb:150,130,110; --lav-rgb:150,130,110; --halo-rgb:150,130,110; --sakura-rgb:168,74,8; --panel-rgb:250,249,245;
-  --p1:#962434; --p-hi:#962434; --p-hi2:#962434; --p-mid:#d9c2bb; --p-deep:#d9c2bb; --gold-deep:#8d1f2f; --pillar:#8d1f2f; --dot:#8d1f2f; --tag-fg:#8d1f2f;
-}
-html.country:not(.sober) body{background:var(--bg)}
-html.country:not(.sober) .main{background:var(--panel)}
-html.country:not(.sober) .qcard,html.country:not(.sober) .ucard,html.country:not(.sober) .phase{background:var(--card);border-color:var(--line);border-radius:12px;box-shadow:none}
-html.country:not(.sober) .ucard:hover,html.country:not(.sober) .phase.pick:hover{transform:none;box-shadow:none;border-color:var(--line-hi)}
-html.country:not(.sober) .kb,html.country:not(.sober) .btn.primary,html.country:not(.sober) .chat .me{background:var(--violet);border-color:transparent;box-shadow:none;color:#fff}
-html.country:not(.sober) .btn.primary:hover:not(:disabled){background:var(--violet);border-color:transparent;filter:brightness(1.08)}
-html.country:not(.sober) .btn,html.country:not(.sober) .chip{border-radius:10px;box-shadow:none}
-html.country:not(.sober) .btn.suggest{box-shadow:0 0 0 2px currentColor}
-html.country:not(.sober) .chip[aria-pressed="true"]{background:var(--card);border-color:var(--violet);color:var(--violet)}
-html.country:not(.sober) .btn.ok{color:#285c39;border-color:rgba(40,92,57,.45);background:transparent}
-html.country:not(.sober) textarea:focus{box-shadow:0 0 0 3px rgba(150,130,110,.25)}
-html.country:not(.sober) .en,html.country:not(.sober) .phase h2{font-family:ui-serif,Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500}
-html.country:not(.sober) .wbox{background:var(--violet);border-color:transparent;box-shadow:none}
-html.country:not(.sober) .wbox .wlab,html.country:not(.sober) .wbox .wlab b{color:#fff}
-html.country:not(.sober) .wbox .wlab i{background:rgba(255,255,255,.45)}
-html.country:not(.sober) .wbox .wt{color:#fff;text-shadow:none}
-html.country:not(.sober) .wbox .tag{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12)}
-html.country:not(.sober) .brand .kb{width:48px;height:32px;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}
-} below overrides it per app. System fonts only, so the page works offline. */
+/* Practice app shell, dark. Default theme = Amethyst Dawn (violet + gold); @media (max-width:820px){html.country:root:root{color-scheme:dark;
+  --bg:#121114; --panel:#17161a; --card:#1b1a1e; --card-hi:#232227; --fg:#efeeec; --muted:#a9a7ad; --dim:#7d7b82;
+  --violet:#3a383e; --violet-2:#8d8b92; --lav:#d8d4cc; --gold:#b8953f; --gold-soft:rgba(184,149,63,.42); --sakura:#d8c07a;
+  --fg-rgb:239,238,236; --glow-rgb:120,118,126; --gold-rgb:184,149,63; --lav-rgb:216,212,204; --halo-rgb:216,212,204;
+  --sakura-rgb:216,192,122; --panel-rgb:23,22,26;
+  --p1:#46454b; --p-hi:#55535b; --p-hi2:#2b2a2e; --p-mid:#2b2a2e; --p-deep:#1f1e22; --gold-deep:#7a6224; --pillar:#8d8b92;
+  --dot:#d8d4cc; --tag-fg:#efeeec;}
+html.country body .brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}}
+@media (min-width:821px){html.country:not(.sober):root:root{color-scheme:dark;
+  --bg:#121114; --panel:#17161a; --card:#1b1a1e; --card-hi:#232227; --fg:#efeeec; --muted:#a9a7ad; --dim:#7d7b82;
+  --violet:#3a383e; --violet-2:#8d8b92; --lav:#d8d4cc; --gold:#b8953f; --gold-soft:rgba(184,149,63,.42); --sakura:#d8c07a;
+  --fg-rgb:239,238,236; --glow-rgb:120,118,126; --gold-rgb:184,149,63; --lav-rgb:216,212,204; --halo-rgb:216,212,204;
+  --sakura-rgb:216,192,122; --panel-rgb:23,22,26;
+  --p1:#46454b; --p-hi:#55535b; --p-hi2:#2b2a2e; --p-mid:#2b2a2e; --p-deep:#1f1e22; --gold-deep:#7a6224; --pillar:#8d8b92;
+  --dot:#d8d4cc; --tag-fg:#efeeec;}
+html.country:not(.sober) body .brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}} below overrides it per app. System fonts only, so the page works offline. */
 :root{
   --bg:#0b0910; --panel:#12101a; --card:#1a1524; --card-hi:#221b30;
   --line:rgba(var(--fg-rgb),.07); --line-hi:rgba(var(--fg-rgb),.15);
@@ -104,66 +60,22 @@ html.country:not(.sober) .brand .kb{width:48px;height:32px;border-radius:4px;bor
   --mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
   color-scheme:dark;
 }
-@media (max-width:820px){
-html.country{
-  color-scheme:light;
-  --bg:#ddd6c4; --panel:#d4ccb8; --card:#e6e0cf; --card-hi:#d8d1bd;
-  --line:rgba(70,60,35,.16); --line-hi:rgba(70,60,35,.3);
-  --fg:#2c2923; --muted:#5b564a; --dim:#7a7463;
-  --violet:#962434; --violet-2:#a83244; --lav:#8d1f2f;
-  --gold:#8d1f2f; --gold-soft:rgba(70,60,35,.3); --sakura:#8f4006;
-  --fg-rgb:61,57,41; --glow-rgb:0,0,0; --gold-rgb:150,130,110; --lav-rgb:150,130,110; --halo-rgb:150,130,110; --sakura-rgb:168,74,8; --panel-rgb:250,249,245;
-  --p1:#962434; --p-hi:#962434; --p-hi2:#962434; --p-mid:#d9c2bb; --p-deep:#d9c2bb; --gold-deep:#8d1f2f; --pillar:#8d1f2f; --dot:#8d1f2f; --tag-fg:#8d1f2f;
-}
-html.country body{background:var(--bg)}
-html.country .main{background:var(--panel)}
-html.country .qcard,html.country .ucard,html.country .phase{background:var(--card);border-color:var(--line);border-radius:12px;box-shadow:none}
-html.country .ucard:hover,html.country .phase.pick:hover{transform:none;box-shadow:none;border-color:var(--line-hi)}
-html.country .kb,html.country .btn.primary,html.country .chat .me{background:var(--violet);border-color:transparent;box-shadow:none;color:#fff}
-html.country .btn.primary:hover:not(:disabled){background:var(--violet);border-color:transparent;filter:brightness(1.08)}
-html.country .btn,html.country .chip{border-radius:10px;box-shadow:none}
-html.country .btn.suggest{box-shadow:0 0 0 2px currentColor}
-html.country .chip[aria-pressed="true"]{background:var(--card);border-color:var(--violet);color:var(--violet)}
-html.country .btn.ok{color:#285c39;border-color:rgba(40,92,57,.45);background:transparent}
-html.country textarea:focus{box-shadow:0 0 0 3px rgba(150,130,110,.25)}
-html.country .en,html.country .phase h2{font-family:ui-serif,Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500}
-html.country .wbox{background:var(--violet);border-color:transparent;box-shadow:none}
-html.country .wbox .wlab,html.country .wbox .wlab b{color:#fff}
-html.country .wbox .wlab i{background:rgba(255,255,255,.45)}
-html.country .wbox .wt{color:#fff;text-shadow:none}
-html.country .wbox .tag{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12)}
-html.country .brand .kb{width:48px;height:32px;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}
-}
-@media (min-width:821px){
-html.country:not(.sober){
-  color-scheme:light;
-  --bg:#ddd6c4; --panel:#d4ccb8; --card:#e6e0cf; --card-hi:#d8d1bd;
-  --line:rgba(70,60,35,.16); --line-hi:rgba(70,60,35,.3);
-  --fg:#2c2923; --muted:#5b564a; --dim:#7a7463;
-  --violet:#962434; --violet-2:#a83244; --lav:#8d1f2f;
-  --gold:#8d1f2f; --gold-soft:rgba(70,60,35,.3); --sakura:#8f4006;
-  --fg-rgb:61,57,41; --glow-rgb:0,0,0; --gold-rgb:150,130,110; --lav-rgb:150,130,110; --halo-rgb:150,130,110; --sakura-rgb:168,74,8; --panel-rgb:250,249,245;
-  --p1:#962434; --p-hi:#962434; --p-hi2:#962434; --p-mid:#d9c2bb; --p-deep:#d9c2bb; --gold-deep:#8d1f2f; --pillar:#8d1f2f; --dot:#8d1f2f; --tag-fg:#8d1f2f;
-}
-html.country:not(.sober) body{background:var(--bg)}
-html.country:not(.sober) .main{background:var(--panel)}
-html.country:not(.sober) .qcard,html.country:not(.sober) .ucard,html.country:not(.sober) .phase{background:var(--card);border-color:var(--line);border-radius:12px;box-shadow:none}
-html.country:not(.sober) .ucard:hover,html.country:not(.sober) .phase.pick:hover{transform:none;box-shadow:none;border-color:var(--line-hi)}
-html.country:not(.sober) .kb,html.country:not(.sober) .btn.primary,html.country:not(.sober) .chat .me{background:var(--violet);border-color:transparent;box-shadow:none;color:#fff}
-html.country:not(.sober) .btn.primary:hover:not(:disabled){background:var(--violet);border-color:transparent;filter:brightness(1.08)}
-html.country:not(.sober) .btn,html.country:not(.sober) .chip{border-radius:10px;box-shadow:none}
-html.country:not(.sober) .btn.suggest{box-shadow:0 0 0 2px currentColor}
-html.country:not(.sober) .chip[aria-pressed="true"]{background:var(--card);border-color:var(--violet);color:var(--violet)}
-html.country:not(.sober) .btn.ok{color:#285c39;border-color:rgba(40,92,57,.45);background:transparent}
-html.country:not(.sober) textarea:focus{box-shadow:0 0 0 3px rgba(150,130,110,.25)}
-html.country:not(.sober) .en,html.country:not(.sober) .phase h2{font-family:ui-serif,Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500}
-html.country:not(.sober) .wbox{background:var(--violet);border-color:transparent;box-shadow:none}
-html.country:not(.sober) .wbox .wlab,html.country:not(.sober) .wbox .wlab b{color:#fff}
-html.country:not(.sober) .wbox .wlab i{background:rgba(255,255,255,.45)}
-html.country:not(.sober) .wbox .wt{color:#fff;text-shadow:none}
-html.country:not(.sober) .wbox .tag{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12)}
-html.country:not(.sober) .brand .kb{width:48px;height:32px;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}
-}
+@media (max-width:820px){html.country:root:root{color-scheme:dark;
+  --bg:#121114; --panel:#17161a; --card:#1b1a1e; --card-hi:#232227; --fg:#efeeec; --muted:#a9a7ad; --dim:#7d7b82;
+  --violet:#3a383e; --violet-2:#8d8b92; --lav:#d8d4cc; --gold:#b8953f; --gold-soft:rgba(184,149,63,.42); --sakura:#d8c07a;
+  --fg-rgb:239,238,236; --glow-rgb:120,118,126; --gold-rgb:184,149,63; --lav-rgb:216,212,204; --halo-rgb:216,212,204;
+  --sakura-rgb:216,192,122; --panel-rgb:23,22,26;
+  --p1:#46454b; --p-hi:#55535b; --p-hi2:#2b2a2e; --p-mid:#2b2a2e; --p-deep:#1f1e22; --gold-deep:#7a6224; --pillar:#8d8b92;
+  --dot:#d8d4cc; --tag-fg:#efeeec;}
+html.country body .brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}}
+@media (min-width:821px){html.country:not(.sober):root:root{color-scheme:dark;
+  --bg:#121114; --panel:#17161a; --card:#1b1a1e; --card-hi:#232227; --fg:#efeeec; --muted:#a9a7ad; --dim:#7d7b82;
+  --violet:#3a383e; --violet-2:#8d8b92; --lav:#d8d4cc; --gold:#b8953f; --gold-soft:rgba(184,149,63,.42); --sakura:#d8c07a;
+  --fg-rgb:239,238,236; --glow-rgb:120,118,126; --gold-rgb:184,149,63; --lav-rgb:216,212,204; --halo-rgb:216,212,204;
+  --sakura-rgb:216,192,122; --panel-rgb:23,22,26;
+  --p1:#46454b; --p-hi:#55535b; --p-hi2:#2b2a2e; --p-mid:#2b2a2e; --p-deep:#1f1e22; --gold-deep:#7a6224; --pillar:#8d8b92;
+  --dot:#d8d4cc; --tag-fg:#efeeec;}
+html.country:not(.sober) body .brand .kb.kb{width:48px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line-hi);font-size:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M0%200h30v20H0z%27/%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2710%27%20r%3D%276%27%20fill%3D%27%23bc002d%27/%3E%3C/svg%3E") center/cover no-repeat}}
 /* "Discreet colours" (Amethyst Dawn, computer): warm charcoal and cream like the Claude app, with a terracotta accent */
 @media (min-width:821px){
   html.sober{
@@ -1445,11 +1357,12 @@ html,body{background:#12101a!important;color:#ece6f8}
 .panel,.stats{border-radius:14px!important;border-color:rgba(209,173,95,.18)!important}
 .eyebrow{color:#d1ad5f!important;letter-spacing:.16em!important}
 .stat b{font-family:&quot;Segoe UI&quot;,system-ui,sans-serif!important;font-weight:900!important;color:#b9a3f0}
-html.country:root:root{--bg:#d4ccb8;--surface:#e6e0cf;--ink:#2c2923;--muted:#5b564a;--line:#c4bba4;
---accent:#8d1f2f;--keigo:#8a2f5c;--casual:#cfc8b4;--ph1:#8d1f2f;--ph2:#8a6a1f;--ph3:#7a4a2f;--ph4:#3d6b73;--chip:#d8d1bd;color-scheme:light}
-html.country,html.country body{background:#d4ccb8!important;color:#2c2923}
-html.country .panel,html.country .stats{border-color:rgba(80,70,45,.18)!important}
-html.country .eyebrow,html.country .stat b{color:#8d1f2f!important}
+html.country:root:root{--bg:#17161a;--surface:#1b1a1e;--ink:#efeeec;--muted:#a9a7ad;--line:#2c2a30;
+--accent:#d8d4cc;--keigo:#d8c07a;--casual:#46454b;--ph1:#8d8b92;--ph2:#b8953f;--ph3:#d8c07a;--ph4:#d8d4cc;--chip:#232227}
+html.country,html.country body{background:#17161a!important;color:#efeeec}
+html.country .panel,html.country .stats{border-color:rgba(184,149,63,.18)!important}
+html.country .eyebrow{color:#b8953f!important}
+html.country .stat b{color:#d8d4cc!important}
 &lt;/style&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
 </section>
 
